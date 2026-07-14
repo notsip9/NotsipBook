@@ -1,0 +1,108 @@
+{
+  auto_https disable_redirects
+}
+
+(notsip_common) {
+  @apiHost host api.notsip.book
+
+  handle /local-ca.crt {
+    root * /data/caddy/pki/authorities/local
+    rewrite * /root.crt
+    file_server
+  }
+
+  handle @apiHost {
+    handle /storage/* {
+      forward_auth {$API_UPSTREAM} {
+        uri /v1/media/authz
+      }
+      header Cache-Control "private, max-age=604800, immutable"
+      uri strip_prefix /storage
+      reverse_proxy {$STORAGE_UPSTREAM} {
+        transport http {
+          dial_timeout 30s
+          response_header_timeout 600s
+        }
+      }
+    }
+
+    reverse_proxy {$API_UPSTREAM} {
+      transport http {
+        dial_timeout 30s
+        response_header_timeout 600s
+      }
+    }
+  }
+
+  handle /socket.io* {
+    reverse_proxy {$API_UPSTREAM} {
+      transport http {
+        dial_timeout 30s
+        response_header_timeout 600s
+      }
+    }
+  }
+
+  handle /health {
+    reverse_proxy {$API_UPSTREAM} {
+      transport http {
+        dial_timeout 30s
+        response_header_timeout 600s
+      }
+    }
+  }
+
+  handle /docs* {
+    reverse_proxy {$API_UPSTREAM} {
+      transport http {
+        dial_timeout 30s
+        response_header_timeout 600s
+      }
+    }
+  }
+
+  handle_path /api/* {
+    reverse_proxy {$API_UPSTREAM} {
+      transport http {
+        dial_timeout 30s
+        response_header_timeout 600s
+      }
+    }
+  }
+
+  handle /storage/* {
+    forward_auth {$API_UPSTREAM} {
+      uri /v1/media/authz
+    }
+    header Cache-Control "private, max-age=604800, immutable"
+    uri strip_prefix /storage
+    reverse_proxy {$STORAGE_UPSTREAM} {
+      transport http {
+        dial_timeout 30s
+        response_header_timeout 600s
+      }
+    }
+  }
+
+  reverse_proxy {$APP_UPSTREAM} {
+    transport http {
+      dial_timeout 30s
+      response_header_timeout 600s
+    }
+  }
+}
+
+http://notsip, http://notsip.local, http://localhost, http://127.0.0.1, http://app.notsip.book, http://auth.notsip.book, http://api.notsip.book {
+  handle /local-ca.crt {
+    root * /data/caddy/pki/authorities/local
+    rewrite * /root.crt
+    file_server
+  }
+
+  redir https://{host}{uri} permanent
+}
+
+https://notsip, https://notsip.local, https://localhost, https://127.0.0.1, https://app.notsip.book, https://auth.notsip.book, https://api.notsip.book {
+  tls internal
+  import notsip_common
+}

@@ -1,0 +1,42 @@
+import type { PrismaClient } from "@prisma/client";
+
+export async function clearDatabase(prisma: PrismaClient) {
+  await prisma.appOutboxEvent.deleteMany();
+  await prisma.walletLedgerEntry.deleteMany();
+  await prisma.walletTransfer.deleteMany();
+  await prisma.walletAccount.deleteMany();
+  await prisma.chatJoinRequest.deleteMany();
+  await prisma.messageStar.deleteMany();
+  await prisma.hiddenMessage.deleteMany();
+  await prisma.messageReaction.deleteMany();
+  await prisma.messageRead.deleteMany();
+  await prisma.message.deleteMany();
+  await prisma.chatMember.deleteMany();
+  await prisma.chat.deleteMany();
+  await prisma.communityGroup.deleteMany();
+  await prisma.communityMember.deleteMany();
+  await prisma.community.deleteMany();
+  await prisma.call.deleteMany();
+  await prisma.notification.deleteMany();
+  await prisma.updateView.deleteMany();
+  await prisma.update.deleteMany();
+  await prisma.reelLike.deleteMany();
+  await prisma.reelComment.deleteMany();
+  await prisma.reel.deleteMany();
+  await prisma.postBookmark.deleteMany();
+  await prisma.postComment.deleteMany();
+  await prisma.postLike.deleteMany();
+  await prisma.post.deleteMany();
+  await prisma.report.deleteMany();
+  await prisma.block.deleteMany();
+  await prisma.follow.deleteMany();
+  await prisma.friendship.deleteMany();
+  await prisma.passwordResetToken.deleteMany();
+  await prisma.refreshSession.deleteMany();
+  await prisma.verificationApplicationDocument.deleteMany();
+  await prisma.verificationApplication.deleteMany();
+  await prisma.institution.deleteMany();
+  await prisma.mediaObject.deleteMany();
+  await prisma.creatorRollup.deleteMany();
+  await prisma.user.deleteMany();
+}

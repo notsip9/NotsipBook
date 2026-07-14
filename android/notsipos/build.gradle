@@ -1,0 +1,19 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace "com.notsip.os"
+    compileSdk rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        applicationId "com.notsip.os"
+        minSdkVersion 23
+        targetSdkVersion 28
+        versionCode 3
+        versionName "0.3"
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

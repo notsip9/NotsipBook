@@ -1,0 +1,17 @@
+.git
+.next
+.runtime
+backups
+dist-backend
+node_modules
+out
+public/storage
+coverage
+pnpm-debug.log
+*.log
+.env
+.env.*
+!.env.example
+!.env.production.example
+docker-compose.override.yml
+infra/caddy/native-data*

@@ -1,0 +1,186 @@
+version: '3.9'
+
+# Unified Docker Compose for NotsipBookapp + PistonBrowser Integration
+# Place this at the root level when running both projects together
+# Usage: docker-compose -f docker-compose.unified.yml up --build
+
+services:
+  # ============ Shared Infrastructure ============
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_INITDB_ARGS: --encoding=UTF8
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  # ============ NotsipBookapp Services ============
+  minio:
+    image: minio/minio:RELEASE.2025-02-28T09-55-16Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio_data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  notsip-wallet:
+    build:
+      context: ./NotsipBookapp
+      dockerfile: Dockerfile.wallet
+    env_file:
+      - ./NotsipBookapp/.env
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/notsipbook
+      REDIS_URL: redis://redis:6379
+      WALLET_API_HOST: 0.0.0.0
+      WALLET_API_PORT: 4100
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "4100:4100"
+
+  notsip-worker:
+    build:
+      context: ./NotsipBookapp
+      dockerfile: Dockerfile.worker
+    env_file:
+      - ./NotsipBookapp/.env
+    environment:
+      MEDIA_BACKEND: s3
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/notsipbook
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: notsipbook
+      S3_PUBLIC_URL: /storage/notsipbook
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+      redis:
+        condition: service_started
+
+  notsip-api:
+    build:
+      context: ./NotsipBookapp
+      dockerfile: Dockerfile.api
+    env_file:
+      - ./NotsipBookapp/.env
+    environment:
+      MEDIA_BACKEND: s3
+      API_HOST: 0.0.0.0
+      API_PORT: 4000
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/notsipbook
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: notsipbook
+      S3_PUBLIC_URL: /storage/notsipbook
+      REDIS_URL: redis://redis:6379
+      SOCKET_REDIS_ENABLED: "true"
+      WALLET_SERVICE_URL: http://notsip-wallet:4100
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+      redis:
+        condition: service_started
+      notsip-wallet:
+        condition: service_started
+    ports:
+      - "4000:4000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  notsip-app:
+    build:
+      context: ./NotsipBookapp
+      dockerfile: Dockerfile.app
+    environment:
+      NEXT_PUBLIC_API_URL: /api/v1
+      NEXT_PUBLIC_SOCKET_TRANSPORTS: websocket,polling
+      NEXT_PUBLIC_PISTON_URL: http://localhost:3001
+    depends_on:
+      notsip-api:
+        condition: service_started
+    ports:
+      - "3000:3000"
+
+  # ============ PistonBrowser Services ============
+  meilisearch:
+    image: getmeili/meilisearch:v1.15
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: change-me
+      MEILI_ENV: development
+    ports:
+      - "7700:7700"
+    volumes:
+      - meili_data:/meili_data
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:7700/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  piston-origin:
+    build:
+      context: ./PistonBrowser
+      dockerfile: server.Dockerfile
+    env_file:
+      - ./PistonBrowser/server/.env
+    environment:
+      PORT: 4100
+      HOST: 0.0.0.0
+      NODE_ENV: development
+      DATABASE_URL: postgresql://notsip:notsip@postgres:5432/notsipbrowser
+      MEILI_HOST: http://meilisearch:7700
+      MEILI_MASTER_KEY: change-me
+      CORS_ORIGINS: http://localhost:3001,http://127.0.0.1:3001,http://localhost:3000,http://127.0.0.1:3000
+      ALLOW_REMOTE_ADMIN: "false"
+      SERVE_ADMIN_UI: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+      notsip-api:
+        condition: service_started
+    ports:
+      - "4110:4100"
+
+volumes:
+  postgres_data:
+  minio_data:
+  meili_data:
+
+networks:
+  default:
+    name: notsip-network

@@ -1,0 +1,15 @@
+import { buildWalletApp } from "./app";
+import { env } from "../../backend/src/lib/env";
+
+async function start() {
+  const app = await buildWalletApp();
+  await app.listen({
+    host: env.WALLET_API_HOST,
+    port: env.WALLET_API_PORT,
+  });
+}
+
+start().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

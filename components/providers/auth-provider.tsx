@@ -1,0 +1,356 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ApiError, apiFetch, clearStoredAuthTokens } from "@/lib/api/client";
+import { clearMediaAccessToken, setMediaAccessToken } from "@/lib/api/media-access";
+import { clearApiResourceCache, setApiResourceCacheScope } from "@/hooks/use-api-resource";
+import { clearChatLocalStore, setChatLocalStoreScope } from "@/components/chats/chat-local-store";
+import { clearClientUiStorage, dispatchClientStateReset } from "@/lib/client-state";
+
+export type AuthUser = {
+  id: string;
+  username: string;
+  email: string;
+  accountType: "CLINICIAN" | "STUDENT" | "INSTITUTION" | "INSTITUTION_STAFF" | "HEALTH_WORKER" | "OTHER" | null;
+  verificationStatus: "UNVERIFIED" | "PENDING" | "NEEDS_MORE_INFO" | "APPROVED" | "REJECTED" | "REVOKED";
+  verifiedAt: string | null;
+  verifiedCredentialSummary: string | null;
+  bio: string | null;
+  profilePictureUrl: string | null;
+  coverPhotoUrl: string | null;
+  dateOfBirth: string | null;
+  themePreference: "LIGHT" | "DARK" | "SYSTEM";
+  privacySettings: Record<string, unknown>;
+  notificationPreferences: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+  lastActive: string | null;
+  lastLogin: string | null;
+  isOnline: boolean;
+  role: "USER" | "MODERATOR" | "ADMIN";
+};
+
+export type AuthStats = {
+  friends: number;
+  followers: number;
+  following: number;
+  posts: number;
+  reels: number;
+};
+
+export type RuntimeConfig = {
+  webrtcIceServers: RTCIceServer[];
+  mediaAccess: {
+    token: string;
+    expiresAt: string | null;
+  } | null;
+};
+
+type SessionPayload = {
+  authenticated: boolean;
+  user: AuthUser | null;
+  stats: AuthStats | null;
+  runtime: RuntimeConfig;
+};
+
+type AuthState = {
+  user: AuthUser | null;
+  stats: AuthStats | null;
+  runtimeConfig: RuntimeConfig;
+  loading: boolean;
+  sessionResolved: boolean;
+  authenticated: boolean;
+  refresh: () => Promise<void>;
+  applySession: (input: {
+    user: AuthUser | null;
+    stats?: AuthStats | null;
+    runtimeConfig?: RuntimeConfig;
+  }) => void;
+  logout: () => Promise<void>;
+};
+
+const AuthContext = createContext<AuthState | null>(null);
+const SESSION_SNAPSHOT_KEY = "nb:session-snapshot:v1";
+const SESSION_REFRESH_INTERVAL_MS = 15 * 60_000;
+const EMPTY_RUNTIME_CONFIG: RuntimeConfig = {
+  webrtcIceServers: [],
+  mediaAccess: null,
+};
+
+type PersistedSessionSnapshot = {
+  user: AuthUser | null;
+  stats: AuthStats | null;
+  runtimeConfig: RuntimeConfig;
+  savedAt: number;
+};
+
+function readPersistedSessionSnapshot() {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  try {
+    const raw = window.localStorage.getItem(SESSION_SNAPSHOT_KEY);
+    if (!raw) {
+      return null;
+    }
+
+    const parsed = JSON.parse(raw) as PersistedSessionSnapshot;
+    if (!parsed || typeof parsed.savedAt !== "number") {
+      return null;
+    }
+
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writePersistedSessionSnapshot(snapshot: Omit<PersistedSessionSnapshot, "savedAt">) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(
+      SESSION_SNAPSHOT_KEY,
+      JSON.stringify({
+        ...snapshot,
+        savedAt: Date.now(),
+      } satisfies PersistedSessionSnapshot),
+    );
+  } catch {
+    // Ignore local persistence failures and keep the in-memory state.
+  }
+}
+
+function clearPersistedSessionSnapshot() {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.localStorage.removeItem(SESSION_SNAPSHOT_KEY);
+}
+
+function clearClientUiState() {
+  clearApiResourceCache();
+  clearChatLocalStore();
+  clearClientUiStorage();
+  dispatchClientStateReset();
+}
+
+function clearClientAuthState() {
+  clearClientUiState();
+  clearPersistedSessionSnapshot();
+  clearMediaAccessToken();
+  clearStoredAuthTokens();
+}
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const [initialSnapshot] = useState(() => {
+    const snapshot = readPersistedSessionSnapshot();
+    setApiResourceCacheScope(snapshot?.user?.id ?? null);
+    setChatLocalStoreScope(snapshot?.user?.id ?? null);
+    return snapshot;
+  });
+  const [user, setUser] = useState<AuthUser | null>(initialSnapshot?.user ?? null);
+  const [stats, setStats] = useState<AuthStats | null>(initialSnapshot?.stats ?? null);
+  const [runtimeConfig, setRuntimeConfig] = useState<RuntimeConfig>(
+    initialSnapshot?.runtimeConfig ?? EMPTY_RUNTIME_CONFIG,
+  );
+  const [loading, setLoading] = useState(false);
+  const [sessionResolved, setSessionResolved] = useState(false);
+  const userRef = useRef<AuthUser | null>(initialSnapshot?.user ?? null);
+  const statsRef = useRef<AuthStats | null>(initialSnapshot?.stats ?? null);
+  const runtimeConfigRef = useRef<RuntimeConfig>(initialSnapshot?.runtimeConfig ?? EMPTY_RUNTIME_CONFIG);
+
+  const applySession = useCallback((input: {
+    user: AuthUser | null;
+    stats?: AuthStats | null;
+    runtimeConfig?: RuntimeConfig;
+  }) => {
+    const previousUserId = userRef.current?.id ?? null;
+    const nextRuntimeConfig = input.runtimeConfig ?? runtimeConfigRef.current;
+    const nextStats = input.stats === undefined ? statsRef.current : input.stats;
+
+    setApiResourceCacheScope(input.user?.id ?? null);
+    setChatLocalStoreScope(input.user?.id ?? null);
+
+    if (input.user && previousUserId !== input.user.id) {
+      clearClientUiState();
+    }
+
+    userRef.current = input.user;
+    statsRef.current = nextStats ?? null;
+    runtimeConfigRef.current = nextRuntimeConfig;
+    setRuntimeConfig(nextRuntimeConfig);
+    setUser(input.user);
+    setStats(nextStats ?? null);
+
+    if (input.user) {
+      writePersistedSessionSnapshot({
+        user: input.user,
+        stats: nextStats ?? null,
+        runtimeConfig: nextRuntimeConfig,
+      });
+      return;
+    }
+
+    clearClientAuthState();
+  }, []);
+
+  const refresh = useCallback(async () => {
+    const refreshStartedForUserId = userRef.current?.id ?? null;
+
+    try {
+      const payload = await apiFetch<SessionPayload>(
+        "/auth/session",
+        undefined,
+        { retryOnUnauthorized: false },
+      );
+      if (!payload.authenticated) {
+        const currentUserId = userRef.current?.id ?? null;
+        if (currentUserId && refreshStartedForUserId !== currentUserId) {
+          return;
+        }
+
+        applySession({
+          user: null,
+          stats: null,
+          runtimeConfig: payload.runtime,
+        });
+        return;
+      }
+
+      const currentUserId = userRef.current?.id ?? null;
+      if (refreshStartedForUserId && !currentUserId) {
+        return;
+      }
+
+      applySession({
+        user: payload.user,
+        stats: payload.stats,
+        runtimeConfig: payload.runtime,
+      });
+    } catch (error) {
+      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+        const currentUserId = userRef.current?.id ?? null;
+        if (currentUserId && refreshStartedForUserId !== currentUserId) {
+          return;
+        }
+
+        applySession({
+          user: null,
+          stats: null,
+        });
+        return;
+      }
+
+      const fallbackSnapshot = readPersistedSessionSnapshot();
+      if (fallbackSnapshot?.user) {
+        applySession({
+          user: fallbackSnapshot.user,
+          stats: fallbackSnapshot.stats,
+          runtimeConfig: fallbackSnapshot.runtimeConfig,
+        });
+      } else {
+        applySession({
+          user: null,
+          stats: null,
+        });
+      }
+    } finally {
+      setLoading(false);
+      setSessionResolved(true);
+    }
+  }, [applySession]);
+
+  useEffect(() => {
+    setApiResourceCacheScope(user?.id ?? null);
+    setChatLocalStoreScope(user?.id ?? null);
+  }, [user?.id]);
+
+  async function logout() {
+    try {
+      await apiFetch("/auth/logout", {
+        method: "POST",
+      });
+    } catch {
+      // Local logout should still complete if the server is unreachable.
+    }
+    applySession({
+      user: null,
+      stats: null,
+    });
+    router.push("/login");
+    router.refresh();
+  }
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    if (!user) {
+      return;
+    }
+
+    const refreshQuietly = () => {
+      void refresh().catch(() => undefined);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        refreshQuietly();
+      }
+    };
+
+    window.addEventListener("focus", refreshQuietly);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    const interval = window.setInterval(refreshQuietly, SESSION_REFRESH_INTERVAL_MS);
+
+    return () => {
+      window.removeEventListener("focus", refreshQuietly);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.clearInterval(interval);
+    };
+  }, [refresh, user]);
+
+  useEffect(() => {
+    if (runtimeConfig.mediaAccess?.token) {
+      setMediaAccessToken(runtimeConfig.mediaAccess.token, runtimeConfig.mediaAccess.expiresAt ?? null);
+      return;
+    }
+
+    clearMediaAccessToken();
+  }, [runtimeConfig.mediaAccess?.expiresAt, runtimeConfig.mediaAccess?.token]);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        stats,
+        runtimeConfig,
+        loading,
+        sessionResolved,
+        authenticated: Boolean(user),
+        refresh,
+        applySession,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const value = useContext(AuthContext);
+  if (!value) {
+    throw new Error("useAuth must be used within AuthProvider.");
+  }
+
+  return value;
+}

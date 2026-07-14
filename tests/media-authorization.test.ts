@@ -1,0 +1,148 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { MediaPurpose, PrivacyLevel, UserRole, type PrismaClient } from "@prisma/client";
+import { canAccessMediaObject } from "../backend/src/lib/media-authorization";
+
+const baseMedia = {
+  id: "media-1",
+  ownerId: "owner-1",
+  purpose: MediaPurpose.POST,
+  publicUrl: "/storage/notsipbook/media-1.jpg",
+  thumbnailUrl: null,
+  streamingUrl: null,
+};
+
+describe("media object authorization", () => {
+  it("allows media owners without extra relationship checks", async () => {
+    const allowed = await canAccessMediaObject({} as PrismaClient, {
+      viewerId: baseMedia.ownerId,
+      media: baseMedia,
+    });
+
+    assert.equal(allowed, true);
+  });
+
+  it("keeps verification documents limited to the applicant and reviewers", async () => {
+    const documentMedia = {
+      ...baseMedia,
+      purpose: MediaPurpose.DOCUMENT,
+      publicUrl: "/storage/notsipbook/license.pdf",
+    };
+    const strangerPrisma = {
+      user: {
+        findUnique: async () => ({ role: UserRole.USER }),
+      },
+      verificationApplicationDocument: {
+        findFirst: async () => null,
+      },
+    } as unknown as PrismaClient;
+    const reviewerPrisma = {
+      user: {
+        findUnique: async () => ({ role: UserRole.MODERATOR }),
+      },
+      verificationApplicationDocument: {
+        findFirst: async () => null,
+      },
+    } as unknown as PrismaClient;
+
+    assert.equal(
+      await canAccessMediaObject(strangerPrisma, {
+        viewerId: "stranger-1",
+        media: documentMedia,
+      }),
+      false,
+    );
+    assert.equal(
+      await canAccessMediaObject(reviewerPrisma, {
+        viewerId: "reviewer-1",
+        media: documentMedia,
+      }),
+      true,
+    );
+  });
+
+  it("allows chat media only while the message is visible to the chat member", async () => {
+    const chatMedia = {
+      ...baseMedia,
+      purpose: MediaPurpose.CHAT,
+      publicUrl: "/storage/notsipbook/chat-image.jpg",
+    };
+    const memberPrisma = {
+      message: {
+        findMany: async () => [
+          {
+            createdAt: new Date("2026-07-13T10:00:00.000Z"),
+            chat: {
+              members: [{ clearedAt: null, deletedAt: null }],
+            },
+          },
+        ],
+      },
+    } as unknown as PrismaClient;
+    const clearedPrisma = {
+      message: {
+        findMany: async () => [
+          {
+            createdAt: new Date("2026-07-13T09:00:00.000Z"),
+            chat: {
+              members: [{ clearedAt: new Date("2026-07-13T10:00:00.000Z"), deletedAt: null }],
+            },
+          },
+        ],
+      },
+    } as unknown as PrismaClient;
+
+    assert.equal(
+      await canAccessMediaObject(memberPrisma, {
+        viewerId: "member-1",
+        media: chatMedia,
+      }),
+      true,
+    );
+    assert.equal(
+      await canAccessMediaObject(clearedPrisma, {
+        viewerId: "member-1",
+        media: chatMedia,
+      }),
+      false,
+    );
+  });
+
+  it("honors post visibility for media delivery", async () => {
+    const postMedia = {
+      ...baseMedia,
+      purpose: MediaPurpose.POST,
+    };
+    const publicPostPrisma = {
+      post: {
+        findMany: async () => [{ userId: "author-1", visibility: PrivacyLevel.PUBLIC }],
+      },
+      block: {
+        findFirst: async () => null,
+      },
+    } as unknown as PrismaClient;
+    const privatePostPrisma = {
+      post: {
+        findMany: async () => [{ userId: "author-1", visibility: PrivacyLevel.PRIVATE }],
+      },
+      block: {
+        findFirst: async () => null,
+      },
+    } as unknown as PrismaClient;
+
+    assert.equal(
+      await canAccessMediaObject(publicPostPrisma, {
+        viewerId: "viewer-1",
+        media: postMedia,
+      }),
+      true,
+    );
+    assert.equal(
+      await canAccessMediaObject(privatePostPrisma, {
+        viewerId: "viewer-1",
+        media: postMedia,
+      }),
+      false,
+    );
+  });
+});

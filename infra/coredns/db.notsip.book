@@ -1,0 +1,15 @@
+$ORIGIN notsip.book.
+$TTL 60
+@   IN SOA ns1.notsip.book. admin.notsip.book. (
+        2026030701
+        60
+        30
+        1209600
+        60
+)
+
+@       IN NS  ns1.notsip.book.
+ns1     IN A   10.200.19.222
+auth    IN A   10.200.19.222
+app     IN A   10.200.19.222
+api     IN A   10.200.19.222

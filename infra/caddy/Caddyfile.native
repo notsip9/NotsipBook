@@ -1,0 +1,77 @@
+{
+	auto_https disable_redirects
+	admin off
+	storage file_system {
+		root {$NOTSIP_CADDY_STORAGE}
+	}
+}
+
+(notsip_native_common) {
+	handle /local-ca.crt {
+		root * {$NOTSIP_CADDY_CA_ROOT}
+		rewrite * /root.crt
+		file_server
+	}
+
+	handle /socket.io* {
+		reverse_proxy {$API_UPSTREAM} {
+			transport http {
+				dial_timeout 30s
+				response_header_timeout 600s
+			}
+		}
+	}
+
+	handle /health {
+		reverse_proxy {$API_UPSTREAM} {
+			transport http {
+				dial_timeout 30s
+				response_header_timeout 600s
+			}
+		}
+	}
+
+	handle /docs* {
+		reverse_proxy {$API_UPSTREAM} {
+			transport http {
+				dial_timeout 30s
+				response_header_timeout 600s
+			}
+		}
+	}
+
+	handle_path /api/* {
+		reverse_proxy {$API_UPSTREAM} {
+			transport http {
+				dial_timeout 30s
+				response_header_timeout 600s
+			}
+		}
+	}
+
+	handle /storage/* {
+		forward_auth {$API_UPSTREAM} {
+			uri /v1/media/authz
+		}
+		header Cache-Control "private, max-age=604800, immutable"
+		uri strip_prefix /storage
+		root * {$NOTSIP_MEDIA_ROOT}
+		file_server
+	}
+
+	reverse_proxy {$APP_UPSTREAM} {
+		transport http {
+			dial_timeout 30s
+			response_header_timeout 600s
+		}
+	}
+}
+
+{$NOTSIP_HTTP_HOSTS} {
+	import notsip_native_common
+}
+
+{$NOTSIP_HTTPS_HOSTS} {
+	tls internal
+	import notsip_native_common
+}

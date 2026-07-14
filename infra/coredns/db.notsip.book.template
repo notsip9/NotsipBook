@@ -1,0 +1,15 @@
+$ORIGIN notsip.book.
+$TTL 60
+@   IN SOA ns1.notsip.book. admin.notsip.book. (
+        2026030701
+        60
+        30
+        1209600
+        60
+)
+
+@       IN NS  ns1.notsip.book.
+ns1     IN A   __LAN_IP__
+auth    IN A   __LAN_IP__
+app     IN A   __LAN_IP__
+api     IN A   __LAN_IP__

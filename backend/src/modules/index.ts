@@ -1,0 +1,44 @@
+import type { FastifyInstance } from "fastify";
+import activityRoutes from "./activity/routes";
+import authRoutes from "./auth/routes";
+import callsRoutes from "./calls/routes";
+import chatsRoutes from "./chats/routes";
+import communitiesRoutes from "./communities/routes";
+import followersRoutes from "./followers/routes";
+import friendsRoutes from "./friends/routes";
+import healthRoutes from "./health/routes";
+import mediaRoutes from "./media/routes";
+import messagesRoutes from "./messages/routes";
+import moderationRoutes from "./moderation/routes";
+import notificationsRoutes from "./notifications/routes";
+import postsRoutes from "./posts/routes";
+import reelsRoutes from "./reels/routes";
+import searchRoutes from "./search/routes";
+import settingsRoutes from "./settings/routes";
+import updatesRoutes from "./updates/routes";
+import usersRoutes from "./users/routes";
+import verificationRoutes from "./verification/routes";
+import walletRoutes from "./wallet/routes";
+
+export default async function registerModules(fastify: FastifyInstance) {
+  await fastify.register(healthRoutes);
+  await fastify.register(activityRoutes, { prefix: "/v1" });
+  await fastify.register(authRoutes, { prefix: "/v1" });
+  await fastify.register(usersRoutes, { prefix: "/v1" });
+  await fastify.register(verificationRoutes, { prefix: "/v1" });
+  await fastify.register(settingsRoutes, { prefix: "/v1" });
+  await fastify.register(friendsRoutes, { prefix: "/v1" });
+  await fastify.register(followersRoutes, { prefix: "/v1" });
+  await fastify.register(chatsRoutes, { prefix: "/v1" });
+  await fastify.register(messagesRoutes, { prefix: "/v1" });
+  await fastify.register(communitiesRoutes, { prefix: "/v1" });
+  await fastify.register(postsRoutes, { prefix: "/v1" });
+  await fastify.register(reelsRoutes, { prefix: "/v1" });
+  await fastify.register(updatesRoutes, { prefix: "/v1" });
+  await fastify.register(callsRoutes, { prefix: "/v1" });
+  await fastify.register(notificationsRoutes, { prefix: "/v1" });
+  await fastify.register(searchRoutes, { prefix: "/v1" });
+  await fastify.register(mediaRoutes, { prefix: "/v1" });
+  await fastify.register(moderationRoutes, { prefix: "/v1" });
+  await fastify.register(walletRoutes, { prefix: "/v1" });
+}
