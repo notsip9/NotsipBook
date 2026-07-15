@@ -16,6 +16,20 @@ jobs:
     name: Validate, Test, Build
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: notsipbook_ci
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d notsipbook_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       NODE_ENV: test
       DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/notsipbook_ci
@@ -53,6 +67,9 @@ jobs:
       - name: Generate Prisma client
         run: corepack pnpm db:generate
 
+      - name: Apply database migrations
+        run: corepack pnpm db:deploy
+
       - name: Unit tests
         run: corepack pnpm test:unit
 
@@ -60,7 +77,7 @@ jobs:
         run: corepack pnpm validate
 
       - name: Production dependency audit
-        run: corepack pnpm audit --prod
+        run: npx --yes pnpm@11.9.0 --pm-on-fail=ignore audit --prod
 
       - name: Production build
         run: corepack pnpm build
