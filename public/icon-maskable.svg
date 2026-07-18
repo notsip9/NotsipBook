@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="NotsipBook">
+  <rect width="256" height="256" fill="#0f172a"/>
+  <circle cx="128" cy="128" r="104" fill="#f8fafc"/>
+  <path d="M62 128h132" stroke="#e2e8f0" stroke-width="2"/>
+  <path d="M128 62v132" stroke="#e2e8f0" stroke-width="2"/>
+  <path d="M80 144 144 80" stroke="#38bdf8" stroke-width="24" stroke-linecap="square"/>
+  <path d="M112 176 176 112" stroke="#38bdf8" stroke-width="24" stroke-linecap="square"/>
+  <path d="M80 112 144 176" stroke="#38bdf8" stroke-width="24" stroke-linecap="square"/>
+  <path d="M112 80 176 144" stroke="#38bdf8" stroke-width="24" stroke-linecap="square"/>
+</svg>

@@ -104,6 +104,106 @@ External infrastructure completed or verified:
   - `corepack pnpm build` passed.
   - `corepack pnpm exec node scripts/ops/check-production-env.mjs --file .env.production` passed with the expected TURN and `COOKIE_DOMAIN` warnings.
 
+## Migration: Frontend → Vercel, Backend stays on Render (2026-07-18)
+
+FINAL DECISION (updated 2026-07-18): The backend (API / wallet / worker) **stays on the existing Render free tier** (no payment method required). Only the **frontend (Next.js app) moves to Vercel**. This supersedes the earlier "Vercel + Northflank" plan — Northflank, like Railway and Fly.io, requires a payment method/card, which contradicts the card-free requirement, so it was abandoned. Koyeb was rejected earlier.
+
+GitHub identity in use: `Notsip-995` (authenticated via `gh` CLI). Vercel uses GitHub OAuth login. The Vercel project is linked to the GitHub repo `Notsip-995/NotsipBook`, production branch `main`.
+
+### Completed infrastructure (verified in `.env.production`)
+
+- Neon PostgreSQL — operational (`DATABASE_URL` present, 14 migrations applied).
+- Backblaze B2 — operational (bucket `notsipbook-production-media`, endpoint `s3.us-east-005.backblazeb2.com`).
+- Upstash Redis — operational (`REDIS_URL` present, ping `PONG`).
+- `JWT_SECRET` and `INTERNAL_SERVICE_TOKEN` are set to non-placeholder values.
+- Backend already deployed on Render free tier: `notsipbook-api.onrender.com`, `notsipbook-wallet.onrender.com`, `notsipbook-app.onrender.com` (the Render app is being replaced by the Vercel frontend; API + wallet remain on Render).
+
+### Pending setup (this migration)
+
+| Service | Status | Notes |
+|---------|--------|-------|
+| Vercel (frontend) | **BLOCKED** | Project `notsipbook` created + linked, 3 env vars set, `vercel.json` clean. Deploy blocked by stale remote `services` config — see "Vercel frontend — handoff" below. |
+| Render (API) | Done | `notsipbook-api.onrender.com` live on free tier. |
+| Render (wallet) | Done | `notsipbook-wallet.onrender.com` live on free tier (private, `INTERNAL_SERVICE_TOKEN`). |
+| Render (worker) | Done/Combined | Worker runs inside the API container on Render. |
+| DNS | Pending | Point `notsip.book` (or chosen domain) to Vercel frontend. |
+| HTTPS/TLS | Pending | Auto-provisioned by Vercel on custom domain. |
+| Resend | Pending | Transactional email + verified sending domain. |
+| Metered TURN | Pending | Account exists for `danpistondedieu@gmail.com`; login/reset required. |
+| Sentry | Pending | Error tracking DSN. |
+| UptimeRobot | Pending | Health monitors for app/api/wallet. |
+
+### Vercel frontend — status & handoff
+
+Vercel project identifiers:
+
+- Project ID: `prj_9eRrAW4yDhCbSJZgl3Scq3ppLuO3`
+- Team/Org ID: `team_B9o1mhATZWiKVuG2Ca6Zp4ER`
+- Project name: `notsipbook`
+- GitHub: `Notsip-995/NotsipBook`, production branch `main`
+- Vercel auth token file (XDG path — NOT the usual `~/.vercel/auth.json`): `C:\Users\UGHE Student\AppData\Roaming\xdg.data\com.vercel.cli\auth.json`
+- Shell on this machine is **cmd.exe** (use `set "VAR=value"` quoted; PowerShell available via `powershell -NoProfile -Command "..."`).
+
+Vercel project settings (confirmed correct via API `GET /v9/projects/{id}?teamId=...`):
+
+- `framework`: `nextjs`
+- `buildCommand`: `corepack enable && corepack prepare pnpm@9.14.4 --activate && pnpm install --frozen-lockfile && pnpm db:generate && pnpm build:app`
+- `installCommand`: `corepack enable && corepack prepare pnpm@9.14.4 --activate && pnpm install --frozen-lockfile`
+- `outputDirectory`: `.next`
+- `nodeVersion`: `24.x`
+
+Vercel env vars (all envs, non-sensitive, added via `vercel env add`):
+
+- `NEXT_PUBLIC_API_URL` = `/api/v1`
+- `NEXT_PUBLIC_SOCKET_TRANSPORTS` = `websocket,polling`
+- `API_PROXY_ORIGIN` = `https://notsipbook-api.onrender.com`
+
+Local files created/changed for this migration:
+
+- `vercel.json` — clean single-frontend config (no `services`).
+- `.vercelignore` — excludes `.runtime/` (locked GPU/browser cache held by chrome.exe), `backend/`, `wallet-service/`, `workers/`, `android/`, `infra/`, `scripts/`, `tests/`, `docs/`, `.tmp/`, Dockerfiles, `.env*`, prisma seeds/migrations. This fixed an `EBUSY` file-lock error during upload.
+- `.vercel/project.json` — partial (projectId/orgId/projectName) from a `vercel pull` that hung; `.vercel/.env.production` was NOT written.
+- `.tmp/project-config.json` — full remote project config dump (for debugging the services conflict).
+
+#### BLOCKER (unresolved at handoff — prevents `vercel link` / `vercel build`)
+
+`vercel link --yes` and `vercel build` fail with:
+
+```
+Detected services: notsipbook-api [Next.js] → /, notsipbook-wallet [Next.js] → /api/notsipbook-wallet/*, notsipbook-app [Next.js] → /api/notsipbook-app/*
+Error: The top-level properties installCommand, buildCommand, outputDirectory, framework cannot be used with services because the owning service is ambiguous.
+```
+
+Root cause: the remote Vercel project was left in a stale **multi-service** mode (`framework: "services"`) from an earlier attempt. Even after PATCHing the project via API to `framework: "nextjs"` + build/install/output settings (confirmed applied — the full config dump in `.tmp/project-config.json` shows `framework: "nextjs"` and correct build settings, with NO top-level `services` field), `vercel link` STILL detects the three services. The services appear to be stored in a field not exposed in the standard `GET /v9/projects/{id}` response body (the `/services` sub-resource returns NotFound, and there is no `vercel.json` field on the project).
+
+What was tried (chronological):
+
+1. `vercel deploy --prod --yes` — failed `EBUSY` lock on `.runtime/` (fixed by `.vercelignore`).
+2. `vercel deploy --prod --yes` — remote `pnpm install` failed `fetch failed` (transient, ~554/843 pkgs).
+3. `vercel deploy --prod --yes` — remote build hung (status UNKNOWN, zero logs, 15+ min); killed.
+4. Switched to local build: `vercel build` needs `vercel pull`/`vercel link` first.
+5. `vercel pull production --yes` — HUNG twice (PIDs 28708, 11072); killed; never wrote `.vercel/.env.production`.
+6. `vercel build` with `VERCEL_TOKEN` — first failed on trailing-space token (cmd.exe quoting); then "No Project Settings found locally".
+7. `vercel link --yes` — detects stale services; errors (see above).
+8. PATCHed remote project via API to `framework: nextjs` + build settings — confirmed applied, but `vercel link` still detects services.
+9. Dumped full remote config to `.tmp/project-config.json` — shows clean `framework: nextjs`, no top-level `services` field, yet CLI still detects them.
+
+Recommended continuation (whoever takes over):
+
+- **Option A (fastest):** Delete and recreate the Vercel project `notsipbook` fresh. The GitHub repo link, env vars, and `vercel.json` can be re-added in minutes. A fresh project will not have the stale `services` mode. Then `vercel link --yes` + `vercel build` + `vercel deploy --prebuilt --prod --yes`.
+- **Option B:** Find the hidden services store. The CLI reads services from somewhere other than `GET /v9/projects/{id}`. Try `vercel projects inspect notsipbook --json`, or `GET /v9/projects/{id}/services?teamId=...` (returned NotFound here), or the dashboard "Services" panel. If found, DELETE the three services so the project reverts to single-service mode.
+- **Option C:** Use the Vercel dashboard (project Settings → Framework Preset = Next.js) — the dashboard may expose a "Convert to single service" control or let you remove the services the CLI cannot see.
+- After the services conflict is resolved: run a local `vercel build` (with `set "VERCEL_TOKEN=..."` and the three env vars inline) then `vercel deploy --prebuilt --prod --yes`.
+
+### Migration env changes (frontend → Vercel, backend → Render)
+
+`.env.production` already points at Render hostnames for the backend. For the Vercel frontend, the relevant values are:
+
+- `NEXT_PUBLIC_API_URL=/api/v1`
+- `NEXT_PUBLIC_SOCKET_URL=` (empty → Socket.IO uses app origin)
+- `API_PROXY_ORIGIN=https://notsipbook-api.onrender.com` (Vercel env var; also the production default in `next.config.mjs`)
+- App rewrites proxy `/api/*`, `/socket.io/*`, `/storage/*` to the API service.
+
 Important unresolved environment details before public hosting is considered ready:
 
 - `APP_URL`, `AUTH_URL`, `API_URL`, `NEXT_PUBLIC_API_URL`, and `APP_ORIGINS` still need to be aligned with the final hosting URLs. The env checker may accept placeholder HTTPS domains syntactically, so verify these manually.
@@ -135,7 +235,7 @@ Provider/browser state at interruption:
   - Render can see the private repo `Notsip-995 / NotsipBook`.
   - The browser was on `https://dashboard.render.com/web/new` with the repo selected and the new web-service configuration form open.
 
-Recommended Render continuation:
+Recommended Render continuation (REFERENCE ONLY — backend is already live on Render free tier as of 2026-07-18; the frontend is moving to Vercel instead, see the migration section above):
 
 0. Preferred path: create a Render Blueprint from `render.yaml`.
    - In Render, create a new Blueprint from `Notsip-995/NotsipBook`.

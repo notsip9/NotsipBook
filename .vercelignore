@@ -1,0 +1,46 @@
+# Local runtime artifacts (locked GPU/browser cache held by chrome.exe)
+.runtime/
+
+# Backend services (not part of the Next.js frontend build; no pnpm workspace)
+backend/
+wallet-service/
+workers/
+
+# Mobile / native
+android/
+
+# Local infrastructure & ops scripts
+infra/
+scripts/
+
+# Tests & docs
+tests/
+docs/
+
+# Temp / provider files
+.tmp/
+
+# Docker artifacts (not used by Vercel)
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Render blueprint (not used by Vercel; its `services:` block triggers the
+# Vercel CLI's local "Detected services" auto-detection and blocks `vercel deploy`)
+render.yaml
+
+# Local databases / certs
+*.db
+*.sqlite
+*.sqlite3
+infra/certs/
+
+# Prisma migrations & seeds (only schema.prisma is needed for `prisma generate`)
+prisma/migrations/
+prisma/seed*.ts
+prisma/clear-database.ts
+prisma/reset-empty.ts
+
+# Env files (secrets managed via Vercel dashboard, not uploaded)
+.env
+.env.*

@@ -37,3 +37,6 @@ apps/mobile/credentials/
 android/keystore.properties
 *.jks
 *.keystore
+
+.vercel
+.env*

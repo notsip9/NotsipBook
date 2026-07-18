@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "corepack enable && corepack prepare pnpm@9.14.4 --activate && pnpm db:generate && pnpm build:app",
+  "installCommand": "corepack enable && corepack prepare pnpm@9.14.4 --activate && pnpm install --frozen-lockfile",
+  "outputDirectory": ".next"
+}

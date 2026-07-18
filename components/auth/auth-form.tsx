@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ShieldAlert } from "lucide-react"
+import { BadgeCheck, Building2, GraduationCap, ShieldAlert, ShieldCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
@@ -88,9 +88,41 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string
   }
 
   return (
-    <div className="min-h-screen bg-background px-4 py-10">
-      <div className="mx-auto flex min-h-[80vh] max-w-md items-center">
-        <Card className="w-full space-y-6 p-6">
+    <div className="min-h-screen bg-background px-4 py-8">
+      <div className="mx-auto grid min-h-[84vh] w-full max-w-5xl items-center gap-6 md:grid-cols-[1.05fr_0.95fr]">
+        <section className="space-y-6">
+          <div className="inline-flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm font-medium text-primary">
+            <ShieldCheck className="h-4 w-4" />
+            Verified medical community
+          </div>
+          <div className="space-y-4">
+            <h1 className="max-w-2xl text-4xl font-semibold leading-tight text-foreground md:text-5xl">
+              Trusted access for clinicians, health-science students, and care institutions.
+            </h1>
+            <p className="max-w-xl text-base leading-7 text-muted-foreground">
+              NotsipBook starts with identity. For the Rwanda pilot, the founder manually reviews RDMC and institutional credentials before verified access expands.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="rounded-lg border bg-card p-4">
+              <BadgeCheck className="mb-3 h-5 w-5 text-primary" />
+              <div className="text-sm font-medium">Credential gated</div>
+              <div className="mt-1 text-xs leading-5 text-muted-foreground">Manual reviewer approval before trusted status.</div>
+            </div>
+            <div className="rounded-lg border bg-card p-4">
+              <GraduationCap className="mb-3 h-5 w-5 text-primary" />
+              <div className="text-sm font-medium">Students included</div>
+              <div className="mt-1 text-xs leading-5 text-muted-foreground">Built for medical and health-science training paths.</div>
+            </div>
+            <div className="rounded-lg border bg-card p-4">
+              <Building2 className="mb-3 h-5 w-5 text-primary" />
+              <div className="text-sm font-medium">Institutions ready</div>
+              <div className="mt-1 text-xs leading-5 text-muted-foreground">Hospitals, NGOs, universities, and ministries.</div>
+            </div>
+          </div>
+        </section>
+
+        <Card className="w-full space-y-6 rounded-lg p-6">
           {!secureContext && (
             <Alert className="border-amber-500/30 bg-amber-500/10 text-amber-950 dark:text-amber-100">
               <ShieldAlert className="h-4 w-4" />
@@ -102,9 +134,9 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string
           )}
 
           <div className="space-y-2 text-center">
-            <h1 className="text-2xl font-bold text-primary">NotsipBook</h1>
+            <h2 className="text-2xl font-bold text-primary">NotsipBook</h2>
             <p className="text-sm text-muted-foreground">
-              {isLogin ? "Sign in with your internal @notsip.book identity." : "Create your internal @notsip.book identity."}
+              {isLogin ? "Sign in to the verified medical workspace." : "Create your NotsipBook identity for manual review."}
             </p>
           </div>
 
@@ -131,7 +163,7 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string
                     name="bio"
                     value={form.bio}
                     onChange={(event) => setForm((current) => ({ ...current, bio: event.target.value }))}
-                    placeholder="Tell the team who you are"
+                    placeholder="Medical student, clinician, pharmacist..."
                     autoComplete="off"
                   />
                 </div>
@@ -171,7 +203,7 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string
             {error && <p className="text-sm text-destructive">{error}</p>}
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Please wait..." : isLogin ? "Login" : "Create account"}
+              {loading ? "Please wait..." : isLogin ? "Sign in" : "Create account"}
             </Button>
           </form>
 

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="NotsipBook">
+  <rect width="256" height="256" rx="48" fill="#0f172a"/>
+  <path d="M49 50h158" stroke="#1e293b" stroke-width="2"/>
+  <path d="M49 89h158" stroke="#1e293b" stroke-width="2"/>
+  <path d="M49 128h158" stroke="#1e293b" stroke-width="2"/>
+  <path d="M49 167h158" stroke="#1e293b" stroke-width="2"/>
+  <path d="M49 206h158" stroke="#1e293b" stroke-width="2"/>
+  <path d="M50 49v158" stroke="#1e293b" stroke-width="2"/>
+  <path d="M89 49v158" stroke="#1e293b" stroke-width="2"/>
+  <path d="M128 49v158" stroke="#1e293b" stroke-width="2"/>
+  <path d="M167 49v158" stroke="#1e293b" stroke-width="2"/>
+  <path d="M206 49v158" stroke="#1e293b" stroke-width="2"/>
+  <path d="M72 145 145 72" stroke="#38bdf8" stroke-width="24" stroke-linecap="square"/>
+  <path d="M103 176 176 103" stroke="#38bdf8" stroke-width="24" stroke-linecap="square"/>
+  <path d="M72 111 145 184" stroke="#38bdf8" stroke-width="24" stroke-linecap="square"/>
+  <path d="M103 80 176 153" stroke="#38bdf8" stroke-width="24" stroke-linecap="square"/>
+  <rect x="8" y="8" width="240" height="240" rx="40" fill="none" stroke="#e2e8f0" stroke-opacity=".16" stroke-width="4"/>
+</svg>

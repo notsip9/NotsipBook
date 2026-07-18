@@ -58,6 +58,20 @@ Do not paste passwords, OTPs, API tokens, private keys, or recovery codes into s
 - Legal/privacy: approve terms, privacy policy, medical disclaimer, data residency, and data-processing agreements for each pilot region.
 - Load testing target: approve pilot concurrency targets before broader load tests are run against hosted infrastructure.
 
+## Vercel Frontend Deployment (current blocker — 2026-07-18)
+
+The backend (API / wallet / worker) is **already live on Render free tier**. Only the **frontend moves to Vercel**. The Vercel deploy is currently **blocked** by a stale remote `services` config on the `notsipbook` project (the CLI detects `notsipbook-api` / `notsipbook-wallet` / `notsipbook-app` services and refuses single-frontend build settings).
+
+Full detail, project IDs, env vars, and the 3 resolution options (recreate project / find+delete hidden services / dashboard convert) are in [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md:107) under "Migration: Frontend → Vercel, Backend stays on Render".
+
+Quick facts for whoever resolves it:
+
+- Vercel project `notsipbook`, ID `prj_9eRrAW4yDhCbSJZgl3Scq3ppLuO3`, team `team_B9o1mhATZWiKVuG2Ca6Zp4ER`, GitHub `Notsip-995/NotsipBook` (branch `main`).
+- `vercel.json` is clean; `.vercelignore` excludes backend/runtime dirs.
+- 3 Vercel env vars set: `NEXT_PUBLIC_API_URL=/api/v1`, `NEXT_PUBLIC_SOCKET_TRANSPORTS=websocket,polling`, `API_PROXY_ORIGIN=https://notsipbook-api.onrender.com`.
+- Shell is **cmd.exe**; Vercel token at `C:\Users\UGHE Student\AppData\Roaming\xdg.data\com.vercel.cli\auth.json`.
+- Fastest fix: delete + recreate the Vercel project, re-link GitHub, re-add the 3 env vars, then `vercel link --yes && vercel build && vercel deploy --prebuilt --prod --yes`.
+
 ## Final Pilot Commands
 
 After secrets and services are configured:
