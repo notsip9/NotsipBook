@@ -16,6 +16,7 @@ This document tracks the current pilot-deployment posture for NotsipBook. It is 
 - Auth, password reset, verification submission/review, media uploads, wallet PIN/unlock/transfer, and moderation write endpoints have endpoint-specific rate limits on top of the global limiter.
 - Stored media delivery now verifies object-level authorization: verification documents are limited to the applicant plus moderators/admins, chat media requires visible chat membership, and social media follows content visibility and block rules.
 - Stored media can be delivered on Render without Caddy through the API `/storage/<bucket>/<object>` route, with the same object-level authorization and media access-token checks.
+- The Next app proxy allows `/storage/*` through to the API rewrite, and production builds default `API_PROXY_ORIGIN` to `https://notsipbook-api.onrender.com` if Render app env is missing that variable.
 - SVG uploads are rejected even where images are accepted, reducing stored-media XSS risk.
 - Feed, saved-post, update, activity, search, and popular-user queries filter blocked author relationships consistently.
 - Wallet chat transfers use an atomic conditional debit and ledger entries are written from committed balances to prevent concurrent overspend races.
@@ -110,6 +111,7 @@ Important unresolved environment details before public hosting is considered rea
   - `NEXT_PUBLIC_API_URL=/api/v1`
   - omit `NEXT_PUBLIC_SOCKET_URL` or leave it empty so Socket.IO uses the app origin;
   - `API_PROXY_ORIGIN=https://notsipbook-api.onrender.com`;
+  - production app builds also default to `https://notsipbook-api.onrender.com` if `API_PROXY_ORIGIN` is missing, but the explicit env var remains preferred;
   - app rewrites proxy `/api/*`, `/socket.io/*`, and `/storage/*` to the API service.
 - If the frontend and API are hosted on separate Render domains without the app proxy, set:
   - app/browser origin to the app URL, for example `https://notsipbook-app.onrender.com`;

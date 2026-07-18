@@ -11,6 +11,7 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/favicon") ||
     pathname.startsWith("/icon") ||
     pathname.startsWith("/apple-icon") ||
+    pathname.startsWith("/storage") ||
     pathname.includes(".")
   ) {
     return NextResponse.next();
