@@ -18,7 +18,7 @@ envVarGroups:
       - key: API_URL
         value: https://notsipbook-api.onrender.com
       - key: APP_ORIGINS
-        value: https://notsipbook-app.onrender.com
+        value: https://notsipbook-app.onrender.com,https://notsipbook.vercel.app
       - key: COOKIE_SECURE
         value: "true"
       - key: MEDIA_BACKEND
