@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url"
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const isExportBuild = process.env.NEXT_OUTPUT_MODE === "export"
+const apiProxyOrigin = (process.env.API_PROXY_ORIGIN || "http://127.0.0.1:4000").replace(/\/$/, "")
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -22,11 +23,15 @@ const nextConfig = {
           return [
             {
               source: "/api/:path*",
-              destination: "http://127.0.0.1:4000/:path*",
+              destination: `${apiProxyOrigin}/:path*`,
             },
             {
               source: "/socket.io/:path*",
-              destination: "http://127.0.0.1:4000/socket.io/:path*",
+              destination: `${apiProxyOrigin}/socket.io/:path*`,
+            },
+            {
+              source: "/storage/:path*",
+              destination: `${apiProxyOrigin}/storage/:path*`,
             },
           ]
         },

@@ -15,6 +15,7 @@ This document tracks the current pilot-deployment posture for NotsipBook. It is 
 - Internal wallet-service bearer tokens are compared by fixed-length digest with constant-time comparison.
 - Auth, password reset, verification submission/review, media uploads, wallet PIN/unlock/transfer, and moderation write endpoints have endpoint-specific rate limits on top of the global limiter.
 - Stored media delivery now verifies object-level authorization: verification documents are limited to the applicant plus moderators/admins, chat media requires visible chat membership, and social media follows content visibility and block rules.
+- Stored media can be delivered on Render without Caddy through the API `/storage/<bucket>/<object>` route, with the same object-level authorization and media access-token checks.
 - SVG uploads are rejected even where images are accepted, reducing stored-media XSS risk.
 - Feed, saved-post, update, activity, search, and popular-user queries filter blocked author relationships consistently.
 - Wallet chat transfers use an atomic conditional debit and ledger entries are written from committed balances to prevent concurrent overspend races.
@@ -54,6 +55,219 @@ For a database-backed deployment, also run:
 corepack pnpm db:deploy
 corepack pnpm qa:smoke
 ```
+
+## Deployment Continuation Checkpoint
+
+Last updated: 2026-07-18.
+
+Use this section as the handoff point if deployment continues from another Codex profile. Do not restart repository analysis or production-readiness auditing unless a deployment failure requires a code change. The repository baseline has already been reviewed, hardened, validated, pushed to the private GitHub repository, and accepted for deployment work.
+
+Current source control context:
+
+- Private GitHub repository: `Notsip-995/NotsipBook`.
+- Default branch: `main`.
+- GitHub CLI auth was active locally as `Notsip-995`.
+- Working tree note: `.github/workflows/ci.yml` had an existing deployment-related local modification adding Docker publish and placeholder deploy jobs. Treat it as pre-existing context; do not overwrite or commit it without reviewing whether it is intended.
+- A Render Blueprint has been added at `render.yaml` for the pilot services. It intentionally uses `sync: false` for provider credentials and shared secrets so secret values are entered in Render, not committed.
+
+External infrastructure completed or verified:
+
+- Backblaze B2 object storage is operational.
+  - Bucket: `notsipbook-production-media`.
+  - Endpoint: `https://s3.us-east-005.backblazeb2.com`.
+  - Local verification passed for private bucket head, object write, object read, and object delete.
+  - The current key is stored only in the ignored local production environment file / protected runtime artifacts; do not print it.
+- Neon PostgreSQL is operational.
+  - Database: `notsipbook`.
+  - Role recorded in local runtime artifact: `notsipbook_owner`.
+  - Prisma reported 14 migrations and `Database schema is up to date!`.
+  - Use the recovered production database URL from `.env.production` or `.runtime/secrets/neon-database-url.xml`; do not paste or log it.
+- Upstash Redis is operational.
+  - Redis ping returned `PONG`.
+  - Use the recovered Redis URL from `.env.production` or `.runtime/secrets/upstash-redis-url.xml`; do not paste or log it.
+- `.env.production` is ignored and currently contains recovered Neon, Upstash, and Backblaze settings plus fresh non-placeholder `JWT_SECRET` and `INTERNAL_SERVICE_TOKEN`.
+- Local `.env.production` public URL fields were aligned to the planned Render service names:
+  - `APP_URL=https://notsipbook-app.onrender.com`
+  - `AUTH_URL=https://notsipbook-app.onrender.com`
+  - `API_URL=https://notsipbook-api.onrender.com`
+  - `API_PROXY_ORIGIN=https://notsipbook-api.onrender.com`
+  - `NEXT_PUBLIC_API_URL=/api/v1`
+  - `APP_ORIGINS=https://notsipbook-app.onrender.com`
+  - `OPS_API_HEALTH_URL=https://notsipbook-api.onrender.com/health`
+  - `OPS_WALLET_HEALTH_URL=https://notsipbook-wallet.onrender.com/health`
+- `corepack pnpm exec node scripts/ops/check-production-env.mjs --file .env.production` passed after the provider values were recovered.
+  - Expected warnings at that point: TURN is empty, and `COOKIE_DOMAIN` is empty for single-origin deployment.
+- 2026-07-18 validation after Render Blueprint/media-delivery continuation:
+  - `corepack pnpm validate` passed.
+  - `corepack pnpm test:unit` passed: 18 tests.
+  - `corepack pnpm build` passed.
+  - `corepack pnpm exec node scripts/ops/check-production-env.mjs --file .env.production` passed with the expected TURN and `COOKIE_DOMAIN` warnings.
+
+Important unresolved environment details before public hosting is considered ready:
+
+- `APP_URL`, `AUTH_URL`, `API_URL`, `NEXT_PUBLIC_API_URL`, and `APP_ORIGINS` still need to be aligned with the final hosting URLs. The env checker may accept placeholder HTTPS domains syntactically, so verify these manually.
+- Preferred Render browser configuration is same-origin from the app by using Next rewrites:
+  - `NEXT_PUBLIC_API_URL=/api/v1`
+  - omit `NEXT_PUBLIC_SOCKET_URL` or leave it empty so Socket.IO uses the app origin;
+  - `API_PROXY_ORIGIN=https://notsipbook-api.onrender.com`;
+  - app rewrites proxy `/api/*`, `/socket.io/*`, and `/storage/*` to the API service.
+- If the frontend and API are hosted on separate Render domains without the app proxy, set:
+  - app/browser origin to the app URL, for example `https://notsipbook-app.onrender.com`;
+  - API origin to the API URL, for example `https://notsipbook-api.onrender.com`;
+  - `NEXT_PUBLIC_API_URL` for the app to `https://notsipbook-api.onrender.com/v1`;
+  - `NEXT_PUBLIC_SOCKET_URL` for the app to `https://notsipbook-api.onrender.com`;
+  - `APP_ORIGINS` on the API to include the app origin.
+- `S3_PUBLIC_URL=/storage/notsipbook-production-media` is now compatible with Render because the app rewrites `/storage/*` to the API and the API serves `/storage/*` only after media authorization.
+
+Provider/browser state at interruption:
+
+- Metered TURN:
+  - Signup reported `Account already exist, please login`.
+  - Login page has no GitHub OAuth option.
+  - Password-reset automation failed with `Security verification failed. Please try again.`
+  - Human action required: open `https://dashboard.metered.ca/forget-password` or `https://dashboard.metered.ca/login`, complete Metered login/reset for `danpistondedieu@gmail.com`, then create TURN credentials.
+  - Until completed, leave `WEBRTC_TURN_URLS`, `WEBRTC_TURN_USERNAME`, `WEBRTC_TURN_CREDENTIAL`, and `WEBRTC_TURN_SECRET` empty. Calls may fail across NATs without TURN.
+- Render hosting:
+  - Render login via GitHub OAuth succeeded.
+  - Dashboard workspace: `My Workspace`.
+  - Render can see the private repo `Notsip-995 / NotsipBook`.
+  - The browser was on `https://dashboard.render.com/web/new` with the repo selected and the new web-service configuration form open.
+
+Recommended Render continuation:
+
+0. Preferred path: create a Render Blueprint from `render.yaml`.
+   - In Render, create a new Blueprint from `Notsip-995/NotsipBook`.
+   - Enter all values prompted by `sync: false` from the ignored local `.env.production`: `DATABASE_URL`, `REDIS_URL`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `JWT_SECRET`, and `INTERNAL_SERVICE_TOKEN`.
+   - The Blueprint defines `notsipbook-api`, `notsipbook-wallet`, `notsipbook-app`, and `notsipbook-worker`.
+   - Cost note: Render free instances are used for the API, wallet, and app pilot web services. Render does not offer free background workers, so `notsipbook-worker` is set to `starter`; remove or defer that worker if no paid Render service should be created yet.
+
+Manual fallback:
+
+1. Create or finish the API web service first.
+   - Service name: `notsipbook-api`.
+   - Repository: `Notsip-995/NotsipBook`.
+   - Runtime: Node.
+   - Instance: free is acceptable only for a pilot smoke test; it is not production-grade.
+   - Build command:
+
+     ```bash
+     corepack enable && corepack prepare pnpm@9.14.4 --activate && pnpm install --frozen-lockfile && pnpm db:generate && pnpm build:api
+     ```
+
+   - Start command:
+
+     ```bash
+     node dist-backend/backend/src/index.js
+     ```
+
+   - Required Render env overrides for API:
+
+     ```bash
+     NODE_ENV=production
+     API_HOST=0.0.0.0
+     API_PORT=10000
+     APP_URL=https://notsipbook-app.onrender.com
+     AUTH_URL=https://notsipbook-app.onrender.com
+     API_URL=https://notsipbook-api.onrender.com
+     API_PROXY_ORIGIN=https://notsipbook-api.onrender.com
+     APP_ORIGINS=https://notsipbook-app.onrender.com
+     COOKIE_SECURE=true
+     MEDIA_BACKEND=s3
+     S3_PUBLIC_URL=/storage/notsipbook-production-media
+     SOCKET_REDIS_ENABLED=true
+     WALLET_SERVICE_URL=https://notsipbook-wallet.onrender.com
+     ```
+
+   - Also import the secret/provider values from the ignored `.env.production`: `DATABASE_URL`, `REDIS_URL`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, `S3_PUBLIC_URL`, `JWT_SECRET`, `INTERNAL_SERVICE_TOKEN`, queue/rate-limit values, and non-secret token TTL settings.
+
+2. Create the wallet service.
+   - Preferred architecture is a private service reachable only by the API. If Render free tier forces it to be public, keep it protected with `INTERNAL_SERVICE_TOKEN` and do not expose it as an end-user endpoint.
+   - Service name if public web service is used: `notsipbook-wallet`.
+   - Build command:
+
+     ```bash
+     corepack enable && corepack prepare pnpm@9.14.4 --activate && pnpm install --frozen-lockfile && pnpm db:generate && pnpm build:wallet
+     ```
+
+   - Start command:
+
+     ```bash
+     node dist-backend/wallet-service/src/index.js
+     ```
+
+   - Required env overrides:
+
+     ```bash
+     NODE_ENV=production
+     WALLET_API_HOST=0.0.0.0
+     WALLET_API_PORT=10000
+     ```
+
+   - Also import `DATABASE_URL`, `REDIS_URL`, `INTERNAL_SERVICE_TOKEN`, and shared production env needed by the wallet.
+
+3. Create the frontend app service.
+   - Service name: `notsipbook-app`.
+   - Build command:
+
+     ```bash
+     corepack enable && corepack prepare pnpm@9.14.4 --activate && pnpm install --frozen-lockfile && pnpm db:generate && pnpm build:app
+     ```
+
+   - Start command:
+
+     ```bash
+     ./node_modules/.bin/next start --hostname 0.0.0.0 --port 10000
+     ```
+
+   - Required env overrides:
+
+     ```bash
+     NODE_ENV=production
+     APP_URL=https://notsipbook-app.onrender.com
+     AUTH_URL=https://notsipbook-app.onrender.com
+     API_URL=https://notsipbook-api.onrender.com
+     API_PROXY_ORIGIN=https://notsipbook-api.onrender.com
+     NEXT_PUBLIC_API_URL=/api/v1
+     NEXT_PUBLIC_SOCKET_URL=
+     NEXT_PUBLIC_SOCKET_TRANSPORTS=websocket,polling
+     COOKIE_SECURE=true
+     ```
+
+4. Create the worker service.
+   - Service name: `notsipbook-worker`.
+   - Build command:
+
+     ```bash
+     corepack enable && corepack prepare pnpm@9.14.4 --activate && pnpm install --frozen-lockfile && pnpm db:generate && pnpm build:worker
+     ```
+
+   - Start command:
+
+     ```bash
+     node dist-backend/workers/src/index.js
+     ```
+
+   - Import `DATABASE_URL`, `REDIS_URL`, S3 settings, queue settings, media-processing settings, and shared secrets from `.env.production`.
+
+After Render services exist:
+
+- Update `.env.production` locally with the actual Render URLs.
+- Re-run:
+
+  ```bash
+  corepack pnpm exec node scripts/ops/check-production-env.mjs --file .env.production
+  corepack pnpm db:deploy
+  corepack pnpm ops:health-report -- --file .env.production
+  ```
+
+- Smoke-test:
+  - API: `https://notsipbook-api.onrender.com/health`
+  - Wallet: `https://notsipbook-wallet.onrender.com/health` or the private-service health URL if private.
+  - App: `https://notsipbook-app.onrender.com`
+  - Browser login/session flow.
+  - Socket.IO connection.
+  - One media upload/read path.
+  - One wallet operation only in a disposable pilot/test account.
 
 ## Pilot Blockers Requiring External Decisions
 

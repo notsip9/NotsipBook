@@ -1,0 +1,133 @@
+# Render Blueprint for the NotsipBook pilot deployment.
+# Keep real provider credentials out of this file. Values marked `sync: false`
+# are prompted in Render and should be copied from the ignored .env.production.
+
+envVarGroups:
+  - name: notsipbook-production-shared
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: APP_URL
+        value: https://notsipbook-app.onrender.com
+      - key: AUTH_URL
+        value: https://notsipbook-app.onrender.com
+      - key: API_URL
+        value: https://notsipbook-api.onrender.com
+      - key: APP_ORIGINS
+        value: https://notsipbook-app.onrender.com
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: MEDIA_BACKEND
+        value: s3
+      - key: S3_ENDPOINT
+        value: https://s3.us-east-005.backblazeb2.com
+      - key: S3_REGION
+        value: us-east-005
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: S3_BUCKET
+        value: notsipbook-production-media
+      - key: S3_PUBLIC_URL
+        value: /storage/notsipbook-production-media
+      - key: JWT_SECRET
+        sync: false
+      - key: INTERNAL_SERVICE_TOKEN
+        sync: false
+      - key: SOCKET_REDIS_ENABLED
+        value: "true"
+      - key: QUEUE_PREFIX
+        value: notsipbook
+      - key: RATE_LIMIT_MAX
+        value: "12000"
+      - key: RATE_LIMIT_WINDOW_SECONDS
+        value: "60"
+      - key: ACCESS_TOKEN_TTL_MINUTES
+        value: "30"
+      - key: REFRESH_TOKEN_TTL_DAYS
+        value: "7"
+      - key: MEDIA_JOB_CONCURRENCY
+        value: "2"
+      - key: GENERAL_JOB_CONCURRENCY
+        value: "4"
+      - key: WEBRTC_TURN_URLS
+        value: ""
+      - key: WEBRTC_TURN_USERNAME
+        value: ""
+      - key: WEBRTC_TURN_CREDENTIAL
+        value: ""
+      - key: WEBRTC_TURN_SECRET
+        value: ""
+      - key: WEBRTC_TURN_TTL_SECONDS
+        value: "3600"
+
+services:
+  - type: web
+    name: notsipbook-api
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: corepack enable && corepack prepare pnpm@9.14.4 --activate && pnpm install --frozen-lockfile && pnpm db:generate && pnpm build:api
+    startCommand: node dist-backend/backend/src/index.js
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: notsipbook-production-shared
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: API_PORT
+        value: "10000"
+      - key: WALLET_SERVICE_URL
+        value: https://notsipbook-wallet.onrender.com
+
+  - type: web
+    name: notsipbook-wallet
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: corepack enable && corepack prepare pnpm@9.14.4 --activate && pnpm install --frozen-lockfile && pnpm db:generate && pnpm build:wallet
+    startCommand: node dist-backend/wallet-service/src/index.js
+    healthCheckPath: /health
+    envVars:
+      - fromGroup: notsipbook-production-shared
+      - key: WALLET_API_HOST
+        value: 0.0.0.0
+      - key: WALLET_API_PORT
+        value: "10000"
+
+  - type: web
+    name: notsipbook-app
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: corepack enable && corepack prepare pnpm@9.14.4 --activate && pnpm install --frozen-lockfile && pnpm db:generate && pnpm build:app
+    startCommand: ./node_modules/.bin/next start --hostname 0.0.0.0 --port 10000
+    healthCheckPath: /
+    envVars:
+      - fromGroup: notsipbook-production-shared
+      - key: NEXT_PUBLIC_API_URL
+        value: /api/v1
+      - key: NEXT_PUBLIC_SOCKET_TRANSPORTS
+        value: websocket,polling
+      - key: API_PROXY_ORIGIN
+        value: https://notsipbook-api.onrender.com
+
+  # Render does not offer free background workers. Keep this on a paid plan
+  # for the full pilot, or create it later if the initial smoke test is web-only.
+  - type: worker
+    name: notsipbook-worker
+    runtime: node
+    plan: starter
+    region: oregon
+    branch: main
+    buildCommand: corepack enable && corepack prepare pnpm@9.14.4 --activate && pnpm install --frozen-lockfile && pnpm db:generate && pnpm build:worker
+    startCommand: node dist-backend/workers/src/index.js
+    envVars:
+      - fromGroup: notsipbook-production-shared

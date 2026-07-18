@@ -15,6 +15,7 @@ import postsRoutes from "./posts/routes";
 import reelsRoutes from "./reels/routes";
 import searchRoutes from "./search/routes";
 import settingsRoutes from "./settings/routes";
+import storageRoutes from "./storage/routes";
 import updatesRoutes from "./updates/routes";
 import usersRoutes from "./users/routes";
 import verificationRoutes from "./verification/routes";
@@ -22,6 +23,7 @@ import walletRoutes from "./wallet/routes";
 
 export default async function registerModules(fastify: FastifyInstance) {
   await fastify.register(healthRoutes);
+  await fastify.register(storageRoutes);
   await fastify.register(activityRoutes, { prefix: "/v1" });
   await fastify.register(authRoutes, { prefix: "/v1" });
   await fastify.register(usersRoutes, { prefix: "/v1" });
