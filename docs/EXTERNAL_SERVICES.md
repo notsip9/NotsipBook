@@ -50,7 +50,7 @@ Render is classified as `Temporary workaround` and is not a production provider.
 3. Set `MEDIA_BACKEND=s3`, `S3_ENDPOINT`, `S3_REGION=auto`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, and `S3_BUCKET`.
 4. Keep `S3_PUBLIC_URL` on the authenticated `/storage/<bucket>` application route.
 5. Verify write, read, delete, and authorization behavior.
-6. Migrate required Backblaze objects before removing the temporary credentials.
+6. Replace the temporary Backblaze credentials. No object copy is required because both the temporary bucket and production media table were empty on 2026-07-19.
 
 ## Vercel
 

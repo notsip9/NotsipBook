@@ -13,11 +13,14 @@ The authenticated Railway account reports that its trial expired and blocks serv
 User action:
 
 1. Open the linked Railway workspace.
-2. Select the lowest suitable plan or approve the required billing method.
-3. Confirm the `faithful-generosity` project can create services.
-4. Return without sharing card or account credentials.
+2. Open the plan selector and choose `Free` if the account offers it.
+3. If `Free` is unavailable and Railway offers only a paid plan, stop before confirming payment and report the exact plans shown.
+4. Confirm the `faithful-generosity` project can create services.
+5. Return without sharing card or account credentials.
 
-Automation resumes by creating the wallet and worker services, importing secrets from the ignored production environment, deploying all services, and switching Vercel to the Railway API.
+Direct project URL: `https://railway.com/project/c372d48f-1c44-4fad-9a5c-111aaf0b8386`
+
+Automation resumes by reconnecting the API source to `main`, creating the wallet and worker services, importing secrets from the ignored production environment, deploying all services, and switching Vercel to the Railway API.
 
 ### Cloudflare
 
@@ -27,10 +30,13 @@ User action:
 
 1. Complete the Cloudflare security-verification challenge in the opened browser.
 2. Sign in to the account that controls the pilot domain.
-3. Run or approve `wrangler login` when requested.
-4. Return after the CLI login succeeds.
+3. Go to `Storage & databases` -> `R2` -> `Overview`.
+4. Complete the R2 subscription checkout using Standard storage. The current pilot inventory is empty and intended to remain within the free allowance.
+5. Return after the R2 overview is accessible. Do not create or paste API credentials.
 
-Automation resumes by creating and testing the private R2 bucket, then configuring DNS and HTTPS if the domain zone is present.
+Direct dashboard URL: `https://dash.cloudflare.com/`
+
+Automation resumes by authenticating Wrangler, creating and testing the private R2 bucket and scoped credentials, then configuring DNS and HTTPS if the domain zone is present.
 
 ### Sentry
 
@@ -39,10 +45,13 @@ Sentry CLI is installed but has no authentication token.
 User action:
 
 1. Sign in to Sentry.
-2. Complete any OAuth, CAPTCHA, or email verification.
-3. Authenticate `sentry-cli` without pasting the token into chat.
+2. Select the free Developer plan and decline paid trials or add-ons.
+3. Complete any OAuth, CAPTCHA, or email verification.
+4. Return after the organization dashboard is accessible.
 
-Automation resumes by creating the Next.js and Node projects and configuring PII-scrubbed DSNs.
+Direct login URL: `https://sentry.io/auth/login/`
+
+Automation resumes by creating the Next.js and Node projects, configuring PII-scrubbed DSNs, and enabling source-map uploads through provider secret stores.
 
 The Sentry SDK hooks are already implemented and remain disabled until those DSNs are supplied.
 
@@ -54,10 +63,27 @@ User action if still required:
 
 1. Open the Metered dashboard login or password-reset page.
 2. Complete the provider security check.
-3. Sign in to the account.
-4. Return without pasting the password, OTP, or recovery code.
+3. Sign in and select the free TURN plan only.
+4. Return when the TURN dashboard is accessible without creating or pasting credentials.
+
+Direct login URL: `https://dashboard.metered.ca/login`
 
 Automation resumes by creating TURN credentials, setting provider secrets, and testing relay connectivity.
+
+### UptimeRobot
+
+No authenticated API or browser session exists.
+
+User action:
+
+1. Open the UptimeRobot login page.
+2. Sign in or create the account on the Free plan.
+3. Complete any OAuth, CAPTCHA, or email verification.
+4. Return when the dashboard is accessible. Do not create monitors manually.
+
+Direct login URL: `https://dashboard.uptimerobot.com/login`
+
+Automation resumes by creating the frontend and API health monitors.
 
 ### Cloudflare DNS
 
@@ -67,17 +93,20 @@ DNS can be configured only if the authenticated Cloudflare account controls the 
 
 Sending-domain verification may require clicking a verification email and adding DNS records. Password recovery also requires an approved deliverable recovery-address model; the current production route creates a reset token but does not send it.
 
+Direct login URL: `https://resend.com/login`
+
 ### Sentry And UptimeRobot
 
 OAuth, CAPTCHA, or email verification may require direct interaction if no authenticated CLI/API session exists.
 
 ## Verified Deployment Checks
 
-- GitHub CI passed for production commit `1f4559f` on 2026-07-19.
+- GitHub CI passed for application commit `d3a791c` on 2026-07-19.
 - Vercel deployed that commit and the `notsipbook.vercel.app` alias is ready.
 - The Vercel authentication proxy returns `401 Invalid credentials` for an invalid login rather than rejecting the canonical origin.
 - A disposable registration, login, session, refresh, logout, and cleanup lifecycle passed against production.
 - Neon reported 14 migrations and no pending migrations.
+- The temporary object-storage bucket and production media table contain no objects, so no media copy is required during the R2 cutover.
 
 ## Founder-Managed Pilot Workflows
 

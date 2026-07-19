@@ -18,10 +18,10 @@ This file is the deployment handoff for the Rwanda investor-ready pilot. Reposit
 - Private GitHub repository: `Notsip-995/NotsipBook`.
 - Production branch: `main`.
 - Baseline commit before the Railway migration: `6d9a798092cb84842d02d66c850a5c8eb619829a`.
-- Current application code commit: `1f4559fdc35626ac62716c245798bd835f8804d7`.
+- Current application code commit: `d3a791ca5a30fddc2ace3ac71fdfc3ee09563671`.
 - The redesigned authentication UI is live on `https://notsipbook.vercel.app`.
 - The replacement service worker, manifest, and icon resources return successfully from Vercel.
-- GitHub CI passed for the current production commit.
+- GitHub CI passed for the current application code commit.
 - Unit tests, source validation, Prisma validation, dependency audit, and production build passed.
 - GitHub Actions runs repository validation only. Provider-native Git integrations deploy Vercel and Railway.
 
@@ -57,12 +57,14 @@ Render is a temporary workaround only. It is not part of the production contract
 - Neon contains 14 applied Prisma migrations. `prisma migrate deploy` confirmed there were no pending migrations on 2026-07-19.
 - Upstash responds to Redis `PING`.
 - The ignored `.env.production` contains the current Neon, Upstash, shared-secret, and temporary Backblaze values.
+- The temporary Backblaze bucket and production `media_objects` table were empty on 2026-07-19, so the R2 cutover requires no object copy.
 - The production environment contract passes with a warning that TURN is not configured.
 - The health report currently passes against the temporary Render API and wallet; it must be rerun after the Railway cutover.
 - Cloudflare Wrangler and Sentry CLI are installed but unauthenticated.
 - Browser automation reaches the provider login pages, but Cloudflare stops at its security-verification challenge and Resend, Sentry, UptimeRobot, and Metered require direct sign-in or OAuth approval.
 - Vercel has no custom domains configured. `notsip.book` returned NXDOMAIN on 2026-07-19, so Cloudflare DNS/HTTPS and sending-domain verification require control of a registered pilot domain.
 - Sentry SDK `10.66.0` is integrated for the Next.js client/server/edge runtimes and the Railway API, wallet, and worker roles. It removes default PII and remains disabled until provider DSNs are configured.
+- Non-secret Sentry environment and zero-tracing defaults are staged in Vercel and the Railway API service.
 
 ## Deployment Audit Findings
 
