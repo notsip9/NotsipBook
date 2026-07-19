@@ -46,6 +46,18 @@ describe("cookie auth CSRF guard", () => {
     );
   });
 
+  it("allows cookie-auth writes from the canonical Vercel frontend", () => {
+    assert.doesNotThrow(() =>
+      assertSafeCookieAuthRequest(
+        request({
+          headers: {
+            origin: "https://notsipbook.vercel.app",
+          },
+        }),
+      ),
+    );
+  });
+
   it("rejects cookie-auth writes from untrusted origins", () => {
     assert.throws(
       () =>

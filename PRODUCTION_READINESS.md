@@ -63,6 +63,7 @@ Render is a temporary workaround only. It is not part of the production contract
 - Current Vercel and temporary Render frontends serve the redesigned authentication interface.
 - A missing replacement `public/sw.js` allowed older browsers to remain controlled by a stale service worker. Commit `6d9a798` fixed this.
 - Render API rejected `Origin: https://notsipbook.vercel.app` because its live `APP_ORIGINS` did not match repository expectations.
+- The canonical Vercel origin is also enforced as a first-party hosted origin in code so temporary-provider environment drift cannot disable production authentication.
 - Render cold starts exceeded the browser authentication timeout, making login unreliable even when cookies were otherwise correct.
 - Session cookies are host-only, `Secure`, `HttpOnly`, and `SameSite=Lax`, which is correct for the same-origin Vercel proxy design.
 - Static icon, manifest, and service-worker resources are present in the current Vercel deployment.
