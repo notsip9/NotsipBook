@@ -1,3 +1,5 @@
+import "../../backend/src/instrumentation";
+import * as Sentry from "@sentry/node";
 import { buildWalletApp } from "./app";
 import { env } from "../../backend/src/lib/env";
 
@@ -10,6 +12,7 @@ async function start() {
 }
 
 start().catch((error) => {
+  Sentry.captureException(error);
   console.error(error);
   process.exit(1);
 });

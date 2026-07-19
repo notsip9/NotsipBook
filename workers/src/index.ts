@@ -1,3 +1,5 @@
+import "../../backend/src/instrumentation";
+import * as Sentry from "@sentry/node";
 import { NotificationType, Prisma, PrismaClient } from "@prisma/client";
 import { Worker } from "bullmq";
 import { env } from "../../backend/src/lib/env";
@@ -210,6 +212,11 @@ async function runSafely(label: string, action: () => Promise<void>) {
   try {
     await action();
   } catch (error) {
+    Sentry.captureException(error, {
+      tags: {
+        workerOperation: label,
+      },
+    });
     console.error(`[workers] ${label} failed`, error);
   }
 }
@@ -289,6 +296,7 @@ async function start() {
 }
 
 start().catch(async (error) => {
+  Sentry.captureException(error);
   console.error(error);
   await prisma.$disconnect().catch(() => undefined);
   await closeRedisConnections().catch(() => undefined);

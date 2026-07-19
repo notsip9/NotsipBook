@@ -177,6 +177,14 @@ if (!value("COOKIE_DOMAIN")) {
   warnings.push("COOKIE_DOMAIN is empty. This is fine for single-origin deployment; configure it for shared subdomains.");
 }
 
+if (!value("SENTRY_DSN")) {
+  warnings.push("SENTRY_DSN is empty. Server errors will not be sent to Sentry.");
+}
+
+if (!value("NEXT_PUBLIC_SENTRY_DSN")) {
+  warnings.push("NEXT_PUBLIC_SENTRY_DSN is empty. Browser errors will not be sent to Sentry.");
+}
+
 if (warnings.length > 0) {
   console.warn("Production environment warnings:");
   warnings.forEach((warning) => console.warn(`- ${warning}`));

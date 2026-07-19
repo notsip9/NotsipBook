@@ -15,7 +15,7 @@ Use the providers in this file for the production pilot. Free tiers or free allo
 | Cloudflare | DNS and HTTPS | Not configured |
 | Resend | Transactional email | Not configured |
 | Metered | TURN | Partially configured |
-| Sentry | Error monitoring | Not configured |
+| Sentry | Error monitoring | Partially configured |
 | UptimeRobot | Uptime monitoring | Not configured |
 
 Render is classified as `Temporary workaround` and is not a production provider. Backblaze B2 is also a temporary storage workaround until R2 is verified.
@@ -28,6 +28,7 @@ Render is classified as `Temporary workaround` and is not a production provider.
 - Services: API, wallet, worker.
 - Required role values: `api`, `wallet`, and `worker`.
 - Keep the wallet private and set `WALLET_SERVICE_URL` through Railway private networking.
+- The API role and shared production variables are staged with deploys suppressed. Reconnect the Git source to branch `main` after Railway plan approval.
 
 ## Neon
 
@@ -78,7 +79,7 @@ Complete interactive login/security verification if requested. Create TURN crede
 
 ## Sentry
 
-The repository does not yet contain a Sentry SDK integration. After interactive account authentication, add the approved Next.js and Node SDK hooks, create the projects on the free tier, enable PII scrubbing, and store DSNs/auth tokens only in provider settings.
+The Next.js and Node SDK hooks are integrated and disabled until DSNs are supplied. After interactive account authentication, create the frontend and backend projects on the free tier, keep provider-side PII scrubbing enabled, store DSNs/auth tokens only in provider settings, and verify one sanitized frontend and backend event.
 
 ## UptimeRobot
 

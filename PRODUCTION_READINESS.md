@@ -38,7 +38,7 @@ This file is the deployment handoff for the Rwanda investor-ready pilot. Reposit
 | Cloudflare | DNS and HTTPS | Not configured |
 | Resend | Transactional email | Not configured |
 | Metered | TURN relay | Partially configured |
-| Sentry | Error monitoring | Not configured |
+| Sentry | Error monitoring | Partially configured |
 | UptimeRobot | Uptime checks | Not configured |
 
 Render is a temporary workaround only. It is not part of the production contract and must not receive new production configuration. Backblaze B2 remains operational only until the Cloudflare R2 bucket is verified and any required objects are migrated.
@@ -53,6 +53,7 @@ Render is a temporary workaround only. It is not part of the production contract
 - Railway production environment ID: `ddba9b38-ab1b-46a4-ba98-56d982ee9180`.
 - Railway API service currently has the reserved domain `https://notsipbook-production.up.railway.app`.
 - Railway refused wallet/worker creation on 2026-07-19 because the account trial expired. Plan selection and any payment approval require direct founder action.
+- Railway accepted the API service role and production variables with deployments suppressed. Legacy variables were removed, but reconnecting the Git source from its historical `master` configuration to `main` is blocked by the same expired-plan gate.
 - Neon contains 14 applied Prisma migrations. `prisma migrate deploy` confirmed there were no pending migrations on 2026-07-19.
 - Upstash responds to Redis `PING`.
 - The ignored `.env.production` contains the current Neon, Upstash, shared-secret, and temporary Backblaze values.
@@ -61,6 +62,7 @@ Render is a temporary workaround only. It is not part of the production contract
 - Cloudflare Wrangler and Sentry CLI are installed but unauthenticated.
 - Browser automation reaches the provider login pages, but Cloudflare stops at its security-verification challenge and Resend, Sentry, UptimeRobot, and Metered require direct sign-in or OAuth approval.
 - Vercel has no custom domains configured. `notsip.book` returned NXDOMAIN on 2026-07-19, so Cloudflare DNS/HTTPS and sending-domain verification require control of a registered pilot domain.
+- Sentry SDK `10.66.0` is integrated for the Next.js client/server/edge runtimes and the Railway API, wallet, and worker roles. It removes default PII and remains disabled until provider DSNs are configured.
 
 ## Deployment Audit Findings
 
@@ -115,7 +117,7 @@ corepack pnpm qa:smoke
 ## Remaining External Work
 
 1. Create the Railway wallet and worker services beside the linked API service.
-2. Configure Railway variables without printing or committing secret values.
+2. Reconnect all Railway Git sources to `main` and configure the wallet/worker variables without printing or committing secret values.
 3. Deploy all three Railway services and generate the API domain.
 4. Update Vercel `API_PROXY_ORIGIN` and Railway `APP_ORIGINS`.
 5. After the Railway cutover, repeat registration, login, session refresh, logout, sockets, media, and the founder-managed wallet workflow against Railway.
@@ -123,7 +125,7 @@ corepack pnpm qa:smoke
 7. Configure Resend after the password-recovery address model and sending domain are ready.
 8. Configure Cloudflare DNS/HTTPS when the pilot domain is available in the authenticated Cloudflare account.
 9. Complete Metered login/security verification and create TURN credentials.
-10. Create Sentry projects with PII scrubbing and add DSNs to provider secret stores.
+10. Create Sentry projects, add DSNs and source-map credentials to provider secret stores, and verify event delivery.
 11. Create UptimeRobot monitors for the frontend and public health endpoints.
 
 ## Human-Gated Decisions

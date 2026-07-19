@@ -44,6 +44,8 @@ User action:
 
 Automation resumes by creating the Next.js and Node projects and configuring PII-scrubbed DSNs.
 
+The Sentry SDK hooks are already implemented and remain disabled until those DSNs are supplied.
+
 ### Metered
 
 The account exists, but prior password-reset automation was rejected by provider security verification.
