@@ -22,6 +22,8 @@ coverage/
 .DS_Store
 runtime/
 .runtime/
+.tmp/
+$null
 tools/
 infra/caddy/native-data/
 infra/caddy/native-data*

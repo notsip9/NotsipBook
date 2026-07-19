@@ -5,7 +5,7 @@ async function start() {
   const app = await buildApp();
   await app.listen({
     host: env.API_HOST,
-    port: env.API_PORT,
+    port: Number(process.env.PORT ?? env.API_PORT),
   });
 }
 

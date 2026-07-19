@@ -5,7 +5,7 @@ async function start() {
   const app = await buildWalletApp();
   await app.listen({
     host: env.WALLET_API_HOST,
-    port: env.WALLET_API_PORT,
+    port: Number(process.env.PORT ?? env.WALLET_API_PORT),
   });
 }
 

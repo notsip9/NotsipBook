@@ -25,10 +25,6 @@ Dockerfile*
 docker-compose*.yml
 .dockerignore
 
-# Render blueprint (not used by Vercel; its `services:` block triggers the
-# Vercel CLI's local "Detected services" auto-detection and blocks `vercel deploy`)
-render.yaml
-
 # Local databases / certs
 *.db
 *.sqlite
