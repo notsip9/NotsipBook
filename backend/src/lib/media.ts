@@ -10,6 +10,7 @@ import {
   S3ServiceException,
   PutObjectCommand,
 } from "@aws-sdk/client-s3";
+import { Upload } from "@aws-sdk/lib-storage";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { MediaPurpose } from "@prisma/client";
 import { randomUUID } from "node:crypto";
@@ -209,17 +210,24 @@ export async function uploadMediaStream(params: {
   } else {
     assertMediaConfigured();
     const passThrough = new PassThrough();
-    const uploadPromise = s3Client!.send(
-      new PutObjectCommand({
+    const upload = new Upload({
+      client: s3Client!,
+      params: {
         Bucket: mediaBucketName,
         Key: objectKey,
         Body: passThrough,
         ContentType: params.contentType,
-      }),
-    );
+      },
+      queueSize: 2,
+      leavePartsOnError: false,
+    });
 
-    await pipeline(params.stream, byteCounter, passThrough);
-    await uploadPromise;
+    try {
+      await Promise.all([pipeline(params.stream, byteCounter, passThrough), upload.done()]);
+    } catch (error) {
+      await upload.abort().catch(() => undefined);
+      throw error;
+    }
   }
 
   return {
