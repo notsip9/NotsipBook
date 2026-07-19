@@ -59,11 +59,11 @@ Automation resumes by creating TURN credentials, setting provider secrets, and t
 
 ### Cloudflare DNS
 
-DNS can be configured only if the authenticated Cloudflare account controls the chosen pilot domain. If the zone is absent, the founder must add or purchase the domain and complete any registrar confirmation.
+DNS can be configured only if the authenticated Cloudflare account controls the chosen pilot domain. Vercel currently has no custom domains, and `notsip.book` returned NXDOMAIN on 2026-07-19. The founder must register or provide a pilot domain, add it to Cloudflare, and complete any registrar confirmation.
 
 ### Resend
 
-Sending-domain verification may require clicking a verification email and adding DNS records. Password recovery also requires an approved deliverable recovery-address model.
+Sending-domain verification may require clicking a verification email and adding DNS records. Password recovery also requires an approved deliverable recovery-address model; the current production route creates a reset token but does not send it.
 
 ### Sentry And UptimeRobot
 

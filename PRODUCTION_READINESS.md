@@ -60,6 +60,7 @@ Render is a temporary workaround only. It is not part of the production contract
 - The health report currently passes against the temporary Render API and wallet; it must be rerun after the Railway cutover.
 - Cloudflare Wrangler and Sentry CLI are installed but unauthenticated.
 - Browser automation reaches the provider login pages, but Cloudflare stops at its security-verification challenge and Resend, Sentry, UptimeRobot, and Metered require direct sign-in or OAuth approval.
+- Vercel has no custom domains configured. `notsip.book` returned NXDOMAIN on 2026-07-19, so Cloudflare DNS/HTTPS and sending-domain verification require control of a registered pilot domain.
 
 ## Deployment Audit Findings
 
@@ -127,7 +128,7 @@ corepack pnpm qa:smoke
 
 ## Human-Gated Decisions
 
-- Password recovery needs a deliverable recovery address model. The internal `@notsip.book` identity alone is not necessarily a mailbox.
+- Password recovery needs a deliverable recovery address model. The internal `@notsip.book` identity alone is not necessarily a mailbox, and the current production route creates reset tokens without sending them.
 - Railway requires the founder to select and approve a plan before service creation or deployment can continue.
 - DNS configuration requires control of the chosen domain.
 - Metered may require interactive security verification.

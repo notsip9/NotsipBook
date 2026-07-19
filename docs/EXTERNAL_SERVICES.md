@@ -70,7 +70,7 @@ Render is classified as `Temporary workaround` and is not a production provider.
 
 ## Resend
 
-Configure only after deciding where password-reset messages can be delivered. Verify a sending domain, create a restricted API key, and store it only in provider secret stores.
+Configure only after deciding where password-reset messages can be delivered. The current production route creates a reset token but intentionally does not expose or send it in production. Implement the approved recovery-address model and Resend delivery, verify a sending domain, create a restricted API key, and store it only in provider secret stores.
 
 ## Metered
 
@@ -78,7 +78,7 @@ Complete interactive login/security verification if requested. Create TURN crede
 
 ## Sentry
 
-Create Next.js and Node projects on the free tier, enable PII scrubbing, and store DSNs/auth tokens only in provider settings.
+The repository does not yet contain a Sentry SDK integration. After interactive account authentication, add the approved Next.js and Node SDK hooks, create the projects on the free tier, enable PII scrubbing, and store DSNs/auth tokens only in provider settings.
 
 ## UptimeRobot
 
