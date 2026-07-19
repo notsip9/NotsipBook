@@ -18,9 +18,11 @@ This file is the deployment handoff for the Rwanda investor-ready pilot. Reposit
 - Private GitHub repository: `Notsip-995/NotsipBook`.
 - Production branch: `main`.
 - Baseline commit before the Railway migration: `6d9a798092cb84842d02d66c850a5c8eb619829a`.
+- Current application code commit: `1f4559fdc35626ac62716c245798bd835f8804d7`.
 - The redesigned authentication UI is live on `https://notsipbook.vercel.app`.
 - The replacement service worker, manifest, and icon resources return successfully from Vercel.
-- Unit tests, source validation, Prisma validation, dependency audit, and production build passed at the baseline.
+- GitHub CI passed for the current production commit.
+- Unit tests, source validation, Prisma validation, dependency audit, and production build passed.
 - GitHub Actions runs repository validation only. Provider-native Git integrations deploy Vercel and Railway.
 
 ## Approved Production Architecture
@@ -51,10 +53,13 @@ Render is a temporary workaround only. It is not part of the production contract
 - Railway production environment ID: `ddba9b38-ab1b-46a4-ba98-56d982ee9180`.
 - Railway API service currently has the reserved domain `https://notsipbook-production.up.railway.app`.
 - Railway refused wallet/worker creation on 2026-07-19 because the account trial expired. Plan selection and any payment approval require direct founder action.
-- Neon contains 14 applied Prisma migrations.
+- Neon contains 14 applied Prisma migrations. `prisma migrate deploy` confirmed there were no pending migrations on 2026-07-19.
 - Upstash responds to Redis `PING`.
 - The ignored `.env.production` contains the current Neon, Upstash, shared-secret, and temporary Backblaze values.
-- Cloudflare Wrangler and Sentry CLI are installed but unauthenticated; their OAuth/security steps require direct interaction because browser automation is unavailable in this execution environment.
+- The production environment contract passes with a warning that TURN is not configured.
+- The health report currently passes against the temporary Render API and wallet; it must be rerun after the Railway cutover.
+- Cloudflare Wrangler and Sentry CLI are installed but unauthenticated.
+- Browser automation reaches the provider login pages, but Cloudflare stops at its security-verification challenge and Resend, Sentry, UptimeRobot, and Metered require direct sign-in or OAuth approval.
 
 ## Deployment Audit Findings
 
@@ -67,6 +72,7 @@ Render is a temporary workaround only. It is not part of the production contract
 - Render cold starts exceeded the browser authentication timeout, making login unreliable even when cookies were otherwise correct.
 - Session cookies are host-only, `Secure`, `HttpOnly`, and `SameSite=Lax`, which is correct for the same-origin Vercel proxy design.
 - Static icon, manifest, and service-worker resources are present in the current Vercel deployment.
+- On 2026-07-19, the canonical Vercel endpoint passed a disposable production lifecycle covering registration, login, authenticated session bootstrap, refresh rotation, logout, and post-logout anonymity. The test account was deleted after the check.
 
 ## Railway Deployment Contract
 
@@ -111,7 +117,7 @@ corepack pnpm qa:smoke
 2. Configure Railway variables without printing or committing secret values.
 3. Deploy all three Railway services and generate the API domain.
 4. Update Vercel `API_PROXY_ORIGIN` and Railway `APP_ORIGINS`.
-5. Verify registration, login, session refresh, logout, sockets, media, and the founder-managed wallet workflow.
+5. After the Railway cutover, repeat registration, login, session refresh, logout, sockets, media, and the founder-managed wallet workflow against Railway.
 6. Create and verify a private Cloudflare R2 bucket before retiring Backblaze B2.
 7. Configure Resend after the password-recovery address model and sending domain are ready.
 8. Configure Cloudflare DNS/HTTPS when the pilot domain is available in the authenticated Cloudflare account.

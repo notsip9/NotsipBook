@@ -21,13 +21,14 @@ Automation resumes by creating the wallet and worker services, importing secrets
 
 ### Cloudflare
 
-Wrangler is installed but unauthenticated, and this execution environment has no browser automation.
+Wrangler is installed but unauthenticated. Browser automation reaches Cloudflare, but Cloudflare stops at its interactive security-verification challenge.
 
 User action:
 
-1. Run `wrangler login` or sign in to Cloudflare in a browser.
-2. Approve Wrangler access to the account that controls the pilot domain.
-3. Return after the CLI login succeeds.
+1. Complete the Cloudflare security-verification challenge in the opened browser.
+2. Sign in to the account that controls the pilot domain.
+3. Run or approve `wrangler login` when requested.
+4. Return after the CLI login succeeds.
 
 Automation resumes by creating and testing the private R2 bucket, then configuring DNS and HTTPS if the domain zone is present.
 
@@ -67,6 +68,14 @@ Sending-domain verification may require clicking a verification email and adding
 ### Sentry And UptimeRobot
 
 OAuth, CAPTCHA, or email verification may require direct interaction if no authenticated CLI/API session exists.
+
+## Verified Deployment Checks
+
+- GitHub CI passed for production commit `1f4559f` on 2026-07-19.
+- Vercel deployed that commit and the `notsipbook.vercel.app` alias is ready.
+- The Vercel authentication proxy returns `401 Invalid credentials` for an invalid login rather than rejecting the canonical origin.
+- A disposable registration, login, session, refresh, logout, and cleanup lifecycle passed against production.
+- Neon reported 14 migrations and no pending migrations.
 
 ## Founder-Managed Pilot Workflows
 
