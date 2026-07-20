@@ -121,11 +121,85 @@ function buildGroups(items: UpdateItem[]) {
     .sort((a, b) => +new Date(b.preview.createdAt) - +new Date(a.preview.createdAt));
 }
 
-function createTextStatusFile(text: string, color: string) {
-  const safe = text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+async function createTextStatusFile(text: string, color: string) {
   const fontSize = text.length > 300 ? 42 : text.length > 180 ? 52 : text.length > 90 ? 62 : 72;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920"><rect width="100%" height="100%" fill="${color}"/><foreignObject x="80" y="160" width="920" height="1600"><div xmlns="http://www.w3.org/1999/xhtml" style="display:flex;height:100%;align-items:center;justify-content:center;text-align:center;color:white;font-family:Arial,sans-serif;font-size:${fontSize}px;font-weight:700;line-height:1.2;white-space:pre-wrap;overflow-wrap:anywhere">${safe}</div></foreignObject></svg>`;
-  return new File([svg], `status-${Date.now()}.svg`, { type: "image/svg+xml" });
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1920;
+  const context = canvas.getContext("2d");
+  if (!context) {
+    throw new Error("Unable to prepare the text status.");
+  }
+
+  const maxWidth = 920;
+  const lineHeight = fontSize * 1.2;
+  context.font = `700 ${fontSize}px Arial, sans-serif`;
+  const lines: string[] = [];
+
+  for (const paragraph of text.split(/\r?\n/)) {
+    const words = paragraph.split(/\s+/).filter(Boolean);
+    if (words.length === 0) {
+      lines.push("");
+      continue;
+    }
+
+    let currentLine = "";
+    for (const word of words) {
+      if (context.measureText(word).width > maxWidth) {
+        if (currentLine) {
+          lines.push(currentLine);
+          currentLine = "";
+        }
+
+        let chunk = "";
+        for (const character of word) {
+          const candidate = `${chunk}${character}`;
+          if (context.measureText(candidate).width > maxWidth && chunk) {
+            lines.push(chunk);
+            chunk = character;
+          } else {
+            chunk = candidate;
+          }
+        }
+        currentLine = chunk;
+        continue;
+      }
+
+      const candidate = currentLine ? `${currentLine} ${word}` : word;
+      if (context.measureText(candidate).width > maxWidth && currentLine) {
+        lines.push(currentLine);
+        currentLine = word;
+      } else {
+        currentLine = candidate;
+      }
+    }
+
+    if (currentLine) {
+      lines.push(currentLine);
+    }
+  }
+
+  context.fillStyle = color;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "white";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  const firstLineY = canvas.height / 2 - ((lines.length - 1) * lineHeight) / 2;
+  lines.forEach((line, index) => {
+    context.fillText(line, canvas.width / 2, firstLineY + index * lineHeight, maxWidth);
+  });
+
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((value) => {
+      if (value) {
+        resolve(value);
+      } else {
+        reject(new Error("Unable to encode the text status."));
+      }
+    }, "image/png");
+  });
+
+  return new File([blob], `status-${Date.now()}.png`, { type: "image/png" });
 }
 
 function createStatusDraftItem(file: File): StatusDraftItem {
@@ -555,7 +629,7 @@ export function Updates() {
     }
 
     const safeText = textStatusValue.trim().slice(0, STATUS_TEXT_MAX_LENGTH);
-    await prepareStatus(createTextStatusFile(safeText, textStatusColor));
+    await prepareStatus(await createTextStatusFile(safeText, textStatusColor));
     setCreateCaption(safeText);
     setTextStatusOpen(false);
   }
