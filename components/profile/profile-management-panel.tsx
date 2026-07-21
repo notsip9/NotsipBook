@@ -214,7 +214,7 @@ export function ProfileManagementPanel() {
             <div className="inline-flex rounded-full bg-background/85 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary shadow-sm">
               Profile management panel
             </div>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end xl:flex-col xl:items-start">
             <div className="relative w-fit">
                 <button type="button" className="rounded-full" onClick={() => setProfilePreviewOpen(true)}>
                   <Avatar className="h-32 w-32 border-4 border-background shadow-xl">
@@ -241,13 +241,13 @@ export function ProfileManagementPanel() {
                 />
               </div>
 
-              <div className="min-w-0 flex-1 space-y-2 text-background">
+              <div className="min-w-0 max-w-full flex-1 space-y-2 text-background">
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="text-3xl font-semibold tracking-tight">@{user.username}</div>
+                  <div className="max-w-full break-all text-3xl font-semibold tracking-tight">@{user.username}</div>
                   <VerificationBadge status={user.verificationStatus} summary={user.verifiedCredentialSummary} />
                 </div>
-                <div className="text-sm text-background/85">{user.email}</div>
-                <div className="max-w-md text-sm text-background/85">
+                <div className="max-w-full break-all text-sm text-background/85">{user.email}</div>
+                <div className="max-w-md break-words text-sm text-background/85">
                   {user.bio?.trim() || "Keep your account details, privacy, and profile identity organized from one place."}
                 </div>
               </div>

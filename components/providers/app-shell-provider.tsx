@@ -109,24 +109,42 @@ function readPersistedAppShellState() {
 }
 
 export function AppShellProvider({ children }: { children: React.ReactNode }) {
-  const initialState = readPersistedAppShellState();
-  const [activeTab, setActiveTab] = useState<MainTab>(initialState?.activeTab ?? "chats");
-  const [chatsSubTab, setChatsSubTab] = useState<ChatSubTab>(initialState?.chatsSubTab ?? "chats");
-  const [feedSubTab, setFeedSubTab] = useState<FeedSubTab>(initialState?.feedSubTab ?? "posts");
-  const [profileSubTab, setProfileSubTab] = useState<ProfileSubTab>(initialState?.profileSubTab ?? "friends");
-  const [friendsSubTab, setFriendsSubTab] = useState<FriendsSubTab>(initialState?.friendsSubTab ?? "list");
-  const [followersSubTab, setFollowersSubTab] = useState<FollowersSubTab>(initialState?.followersSubTab ?? "followers");
-  const [activeChatId, setActiveChatId] = useState<string | null>(initialState?.activeChatId ?? null);
-  const [activeChatMessageId, setActiveChatMessageId] = useState<string | null>(initialState?.activeChatMessageId ?? null);
-  const [focusedPostId, setFocusedPostId] = useState<string | null>(initialState?.focusedPostId ?? null);
-  const [focusedReelId, setFocusedReelId] = useState<string | null>(initialState?.focusedReelId ?? null);
-  const [focusedCommunityId, setFocusedCommunityId] = useState<string | null>(initialState?.focusedCommunityId ?? null);
+  const [activeTab, setActiveTab] = useState<MainTab>(DEFAULT_APP_SHELL_STATE.activeTab);
+  const [chatsSubTab, setChatsSubTab] = useState<ChatSubTab>(DEFAULT_APP_SHELL_STATE.chatsSubTab);
+  const [feedSubTab, setFeedSubTab] = useState<FeedSubTab>(DEFAULT_APP_SHELL_STATE.feedSubTab);
+  const [profileSubTab, setProfileSubTab] = useState<ProfileSubTab>(DEFAULT_APP_SHELL_STATE.profileSubTab);
+  const [friendsSubTab, setFriendsSubTab] = useState<FriendsSubTab>(DEFAULT_APP_SHELL_STATE.friendsSubTab);
+  const [followersSubTab, setFollowersSubTab] = useState<FollowersSubTab>(DEFAULT_APP_SHELL_STATE.followersSubTab);
+  const [activeChatId, setActiveChatId] = useState<string | null>(DEFAULT_APP_SHELL_STATE.activeChatId);
+  const [activeChatMessageId, setActiveChatMessageId] = useState<string | null>(DEFAULT_APP_SHELL_STATE.activeChatMessageId);
+  const [focusedPostId, setFocusedPostId] = useState<string | null>(DEFAULT_APP_SHELL_STATE.focusedPostId);
+  const [focusedReelId, setFocusedReelId] = useState<string | null>(DEFAULT_APP_SHELL_STATE.focusedReelId);
+  const [focusedCommunityId, setFocusedCommunityId] = useState<string | null>(DEFAULT_APP_SHELL_STATE.focusedCommunityId);
   const [previewUserId, setPreviewUserId] = useState<string | null>(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
+  const [shellHydrated, setShellHydrated] = useState(false);
   const historyHydratingRef = useRef(false);
   const previousHistoryStateRef = useRef<HistoryAppShellState | null>(null);
+
+  useEffect(() => {
+    const initialState = readPersistedAppShellState();
+    if (initialState) {
+      setActiveTab(initialState.activeTab);
+      setChatsSubTab(initialState.chatsSubTab);
+      setFeedSubTab(initialState.feedSubTab);
+      setProfileSubTab(initialState.profileSubTab);
+      setFriendsSubTab(initialState.friendsSubTab);
+      setFollowersSubTab(initialState.followersSubTab);
+      setActiveChatId(initialState.activeChatId);
+      setActiveChatMessageId(initialState.activeChatMessageId);
+      setFocusedPostId(initialState.focusedPostId);
+      setFocusedReelId(initialState.focusedReelId);
+      setFocusedCommunityId(initialState.focusedCommunityId);
+    }
+    setShellHydrated(true);
+  }, []);
 
   useEffect(() => {
     const resetShellState = () => {
@@ -154,7 +172,7 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined") {
+    if (!shellHydrated || typeof window === "undefined") {
       return;
     }
 
@@ -219,6 +237,7 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
     followersSubTab,
     friendsSubTab,
     profileSubTab,
+    shellHydrated,
   ]);
 
   const historyState = useMemo<HistoryAppShellState>(
@@ -259,7 +278,7 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
-    if (typeof window === "undefined") {
+    if (!shellHydrated || typeof window === "undefined") {
       return;
     }
 
@@ -303,10 +322,10 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
     return () => {
       window.removeEventListener("popstate", handlePopState);
     };
-  }, [historyState]);
+  }, [historyState, shellHydrated]);
 
   useEffect(() => {
-    if (typeof window === "undefined") {
+    if (!shellHydrated || typeof window === "undefined") {
       return;
     }
 
@@ -346,7 +365,7 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
     }
 
     previousHistoryStateRef.current = historyState;
-  }, [historyState]);
+  }, [historyState, shellHydrated]);
 
   function openChat(input: OpenChatInput) {
     setActiveTab("chats");
