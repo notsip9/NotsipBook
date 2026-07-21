@@ -262,7 +262,7 @@ export function ProfileManagementPanel() {
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <StatCard label="Friends" value={stats?.friends ?? 0} />
             <StatCard label="Followers" value={stats?.followers ?? 0} />
             <StatCard label="Following" value={stats?.following ?? 0} />
