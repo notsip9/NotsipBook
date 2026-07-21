@@ -281,6 +281,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
   const incomingTimeoutRef = useRef<number | null>(null);
   const pendingIceCandidatesRef = useRef<Map<string, RTCIceCandidateInit[]>>(new Map());
   const pendingAcceptRef = useRef(false);
+  const callStartInFlightRef = useRef(false);
   const socketRefreshInFlightRef = useRef(false);
   const socketRecoveryInFlightRef = useRef(false);
   const lastSocketRecoveryAtRef = useRef(0);
@@ -695,6 +696,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     clearActiveMedia();
     pendingIceCandidatesRef.current.clear();
     pendingAcceptRef.current = false;
+    activeCallRef.current = null;
     setActiveCall(null);
     setCallClock(Date.now());
     stopAttentionSignals();
@@ -946,92 +948,103 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
 
   const startCall = useCallback(
     async ({ receiverId, receiverUsername, chatId = null, callType }: StartCallInput) => {
-      const readySocket = await waitForSocketReady();
-
-      if (activeCallRef.current || incomingCallRef.current) {
-        throw new Error("Finish the current call before starting a new one.");
+      if (callStartInFlightRef.current) {
+        return;
       }
 
-      const startedAt = new Date().toISOString();
-      const media = await requestCallMedia(callType);
-      let callId: string | null = null;
-
+      callStartInFlightRef.current = true;
       try {
-        const payload = await apiFetch<{ call: { id: string } }>("/calls/log", {
-          method: "POST",
-          body: {
-            receiverId,
+        const readySocket = await waitForSocketReady();
+
+        if (activeCallRef.current || incomingCallRef.current) {
+          throw new Error("Finish the current call before starting a new one.");
+        }
+
+        const startedAt = new Date().toISOString();
+        const media = await requestCallMedia(callType);
+        let callId: string | null = null;
+
+        try {
+          const payload = await apiFetch<{ call: { id: string } }>("/calls/log", {
+            method: "POST",
+            body: {
+              receiverId,
+              ...(chatId ? { chatId } : {}),
+              callType,
+              status: "ONGOING",
+              startedAt,
+              metadata: {
+                origin: "realtime-provider",
+              },
+            },
+          });
+          callId = payload.call.id;
+
+          const nextActiveCall: ActiveCallState = {
+            callId,
+            chatId,
+            callType,
+            peerUserId: receiverId,
+            peerUsername: receiverUsername,
+            startedAt,
+            connectedAt: null,
+            phase: "calling",
+            localAudioEnabled: media.localAudioEnabled,
+            localVideoEnabled: media.localVideoEnabled,
+          };
+          activeCallRef.current = nextActiveCall;
+          setLocalStream(null);
+          setRemoteStream(null);
+          setActiveCall(nextActiveCall);
+          await requestWakeLock();
+
+          const peerConnection = createPeerConnection(payload.call.id, receiverId);
+          attachTracksToPeerConnection(peerConnection, media.stream);
+          setLocalStream(media.stream);
+          setRemoteStream(null);
+          setActiveCall((current) =>
+            current && current.callId === payload.call.id
+              ? {
+                  ...current,
+                  localAudioEnabled: media.localAudioEnabled,
+                  localVideoEnabled: media.localVideoEnabled,
+                }
+              : current,
+          );
+
+          const offer = await peerConnection.createOffer({
+            offerToReceiveAudio: true,
+            offerToReceiveVideo: callType === "VIDEO",
+          });
+          await peerConnection.setLocalDescription(offer);
+          await flushPendingIceCandidates(payload.call.id, peerConnection);
+
+          readySocket.emit("call_offer", {
+            targetUserId: receiverId,
+            callId: payload.call.id,
             ...(chatId ? { chatId } : {}),
             callType,
-            status: "ONGOING",
-            startedAt,
-            metadata: {
-              origin: "realtime-provider",
-            },
-          },
-        });
-        callId = payload.call.id;
-
-        setLocalStream(null);
-        setRemoteStream(null);
-        setActiveCall({
-          callId,
-          chatId,
-          callType,
-          peerUserId: receiverId,
-          peerUsername: receiverUsername,
-          startedAt,
-          connectedAt: null,
-          phase: "calling",
-          localAudioEnabled: media.localAudioEnabled,
-          localVideoEnabled: media.localVideoEnabled,
-        });
-        await requestWakeLock();
-
-        const peerConnection = createPeerConnection(payload.call.id, receiverId);
-        attachTracksToPeerConnection(peerConnection, media.stream);
-        setLocalStream(media.stream);
-        setRemoteStream(null);
-        setActiveCall((current) =>
-          current && current.callId === payload.call.id
-            ? {
-                ...current,
-                localAudioEnabled: media.localAudioEnabled,
-                localVideoEnabled: media.localVideoEnabled,
-              }
-            : current,
-        );
-
-        const offer = await peerConnection.createOffer({
-          offerToReceiveAudio: true,
-          offerToReceiveVideo: callType === "VIDEO",
-        });
-        await peerConnection.setLocalDescription(offer);
-        await flushPendingIceCandidates(payload.call.id, peerConnection);
-
-        readySocket.emit("call_offer", {
-          targetUserId: receiverId,
-          callId: payload.call.id,
-          ...(chatId ? { chatId } : {}),
-          callType,
-          offer,
-        });
-      } catch (error) {
-        stopTracks(media.stream);
-        if (callId) {
-          await patchCallStatus(callId, "CANCELLED", {
-            cancelledAt: new Date().toISOString(),
-            setupFailed: true,
-            setupError: error instanceof Error ? error.message : "Unknown setup error",
-          }).catch(() => undefined);
-          readySocket.emit("call_hangup", {
-            targetUserId: receiverId,
-            callId,
-            reason: "cancelled",
+            offer,
           });
+        } catch (error) {
+          stopTracks(media.stream);
+          if (callId) {
+            await patchCallStatus(callId, "CANCELLED", {
+              cancelledAt: new Date().toISOString(),
+              setupFailed: true,
+              setupError: error instanceof Error ? error.message : "Unknown setup error",
+            }).catch(() => undefined);
+            readySocket.emit("call_hangup", {
+              targetUserId: receiverId,
+              callId,
+              reason: "cancelled",
+            });
+          }
+          resetCallSurface();
+          throw error;
         }
-        resetCallSurface();
-        throw error;
+      } finally {
+        callStartInFlightRef.current = false;
       }
     },
     [attachTracksToPeerConnection, createPeerConnection, flushPendingIceCandidates, patchCallStatus, requestCallMedia, requestWakeLock, resetCallSurface, waitForSocketReady],
