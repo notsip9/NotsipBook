@@ -15,10 +15,20 @@ import { UserPreviewDialog } from "@/components/app-shell/user-preview-dialog"
 import { WalletDialog } from "@/components/app-shell/wallet-dialog"
 import { InstallBanner } from "@/components/pwa/install-banner"
 import { AuthPage } from "@/components/auth/auth-page"
+import { Spinner } from "@/components/ui/spinner"
 
 export default function NotsipBook() {
-  const { authenticated } = useAuth()
+  const { authenticated, sessionResolved } = useAuth()
   const { activeTab, activeChatId } = useAppShell()
+
+  if (!sessionResolved && !authenticated) {
+    return (
+      <div className="flex h-[100dvh] min-h-[100dvh] items-center justify-center bg-background">
+        <Spinner className="h-6 w-6" />
+        <span className="sr-only">Loading NotsipBook</span>
+      </div>
+    )
+  }
 
   if (!authenticated) {
     return (

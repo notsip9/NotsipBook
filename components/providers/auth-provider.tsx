@@ -149,22 +149,32 @@ function clearClientAuthState() {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const [initialSnapshot] = useState(() => {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [stats, setStats] = useState<AuthStats | null>(null);
+  const [runtimeConfig, setRuntimeConfig] = useState<RuntimeConfig>(EMPTY_RUNTIME_CONFIG);
+  const [loading, setLoading] = useState(false);
+  const [sessionResolved, setSessionResolved] = useState(false);
+  const [snapshotHydrated, setSnapshotHydrated] = useState(false);
+  const userRef = useRef<AuthUser | null>(null);
+  const statsRef = useRef<AuthStats | null>(null);
+  const runtimeConfigRef = useRef<RuntimeConfig>(EMPTY_RUNTIME_CONFIG);
+
+  useEffect(() => {
     const snapshot = readPersistedSessionSnapshot();
     setApiResourceCacheScope(snapshot?.user?.id ?? null);
     setChatLocalStoreScope(snapshot?.user?.id ?? null);
-    return snapshot;
-  });
-  const [user, setUser] = useState<AuthUser | null>(initialSnapshot?.user ?? null);
-  const [stats, setStats] = useState<AuthStats | null>(initialSnapshot?.stats ?? null);
-  const [runtimeConfig, setRuntimeConfig] = useState<RuntimeConfig>(
-    initialSnapshot?.runtimeConfig ?? EMPTY_RUNTIME_CONFIG,
-  );
-  const [loading, setLoading] = useState(false);
-  const [sessionResolved, setSessionResolved] = useState(false);
-  const userRef = useRef<AuthUser | null>(initialSnapshot?.user ?? null);
-  const statsRef = useRef<AuthStats | null>(initialSnapshot?.stats ?? null);
-  const runtimeConfigRef = useRef<RuntimeConfig>(initialSnapshot?.runtimeConfig ?? EMPTY_RUNTIME_CONFIG);
+
+    if (snapshot) {
+      userRef.current = snapshot.user;
+      statsRef.current = snapshot.stats;
+      runtimeConfigRef.current = snapshot.runtimeConfig;
+      setUser(snapshot.user);
+      setStats(snapshot.stats);
+      setRuntimeConfig(snapshot.runtimeConfig);
+    }
+
+    setSnapshotHydrated(true);
+  }, []);
 
   const applySession = useCallback((input: {
     user: AuthUser | null;
@@ -289,8 +299,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   useEffect(() => {
+    if (!snapshotHydrated) {
+      return;
+    }
     void refresh();
-  }, [refresh]);
+  }, [refresh, snapshotHydrated]);
 
   useEffect(() => {
     if (!user) {
