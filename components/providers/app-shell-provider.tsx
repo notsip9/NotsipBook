@@ -129,21 +129,32 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
   const previousHistoryStateRef = useRef<HistoryAppShellState | null>(null);
 
   useEffect(() => {
-    const initialState = readPersistedAppShellState();
-    if (initialState) {
-      setActiveTab(initialState.activeTab);
-      setChatsSubTab(initialState.chatsSubTab);
-      setFeedSubTab(initialState.feedSubTab);
-      setProfileSubTab(initialState.profileSubTab);
-      setFriendsSubTab(initialState.friendsSubTab);
-      setFollowersSubTab(initialState.followersSubTab);
-      setActiveChatId(initialState.activeChatId);
-      setActiveChatMessageId(initialState.activeChatMessageId);
-      setFocusedPostId(initialState.focusedPostId);
-      setFocusedReelId(initialState.focusedReelId);
-      setFocusedCommunityId(initialState.focusedCommunityId);
-    }
-    setShellHydrated(true);
+    let cancelled = false;
+    window.queueMicrotask(() => {
+      if (cancelled) {
+        return;
+      }
+
+      const initialState = readPersistedAppShellState();
+      if (initialState) {
+        setActiveTab(initialState.activeTab);
+        setChatsSubTab(initialState.chatsSubTab);
+        setFeedSubTab(initialState.feedSubTab);
+        setProfileSubTab(initialState.profileSubTab);
+        setFriendsSubTab(initialState.friendsSubTab);
+        setFollowersSubTab(initialState.followersSubTab);
+        setActiveChatId(initialState.activeChatId);
+        setActiveChatMessageId(initialState.activeChatMessageId);
+        setFocusedPostId(initialState.focusedPostId);
+        setFocusedReelId(initialState.focusedReelId);
+        setFocusedCommunityId(initialState.focusedCommunityId);
+      }
+      setShellHydrated(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -198,7 +209,7 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
     return () => {
       window.removeEventListener("hashchange", applyFeedHash);
     };
-  }, []);
+  }, [shellHydrated]);
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -276,6 +287,10 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
       walletOpen,
     ],
   );
+  const currentHistoryStateRef = useRef(historyState);
+  useEffect(() => {
+    currentHistoryStateRef.current = historyState;
+  }, [historyState]);
 
   useEffect(() => {
     if (!shellHydrated || typeof window === "undefined") {
@@ -303,10 +318,10 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
 
     const initialPayload: HistoryPayload = {
       nbAppShell: true,
-      shell: historyState,
+      shell: currentHistoryStateRef.current,
     };
     window.history.replaceState(initialPayload, "");
-    previousHistoryStateRef.current = historyState;
+    previousHistoryStateRef.current = currentHistoryStateRef.current;
 
     const handlePopState = (event: PopStateEvent) => {
       const state = event.state as HistoryPayload | null;
@@ -322,7 +337,7 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
     return () => {
       window.removeEventListener("popstate", handlePopState);
     };
-  }, [historyState, shellHydrated]);
+  }, [shellHydrated]);
 
   useEffect(() => {
     if (!shellHydrated || typeof window === "undefined") {
@@ -349,6 +364,20 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
     }
 
     const shouldPushEntry =
+      previousState.activeTab !== historyState.activeTab ||
+      (historyState.activeTab === "chats" && previousState.chatsSubTab !== historyState.chatsSubTab) ||
+      (historyState.activeTab === "feed" && previousState.feedSubTab !== historyState.feedSubTab) ||
+      (historyState.activeTab === "profile" && previousState.profileSubTab !== historyState.profileSubTab) ||
+      (
+        historyState.activeTab === "profile" &&
+        historyState.profileSubTab === "friends" &&
+        previousState.friendsSubTab !== historyState.friendsSubTab
+      ) ||
+      (
+        historyState.activeTab === "profile" &&
+        historyState.profileSubTab === "followers-following" &&
+        previousState.followersSubTab !== historyState.followersSubTab
+      ) ||
       (!previousState.activeChatId && Boolean(historyState.activeChatId)) ||
       (!previousState.previewUserId && Boolean(historyState.previewUserId)) ||
       (!previousState.notificationsOpen && historyState.notificationsOpen) ||

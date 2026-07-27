@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Check, X } from "lucide-react"
 import { ApiError, apiFetch } from "@/lib/api/client"
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { useApiResource } from "@/hooks/use-api-resource"
 import { useAppShell } from "@/components/providers/app-shell-provider"
 import { useRealtime } from "@/components/providers/realtime-provider"
@@ -82,7 +83,7 @@ export function FriendRequests({ searchQuery = "" }: FriendRequestsProps) {
       }
 
       await refresh()
-      toast.error(error instanceof Error ? error.message : "Unable to accept request.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to accept request."))
     }
   }
 
@@ -114,7 +115,7 @@ export function FriendRequests({ searchQuery = "" }: FriendRequestsProps) {
       }
 
       await refresh()
-      toast.error(error instanceof Error ? error.message : "Unable to decline request.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to decline request."))
     }
   }
 
@@ -153,7 +154,7 @@ export function FriendRequests({ searchQuery = "" }: FriendRequestsProps) {
         <p className="text-sm text-muted-foreground">
           {error.status === 0
             ? "No saved friend requests are available on this device yet. Open this screen once while online so pending requests stay available offline."
-            : error.message}
+            : getUserFacingErrorMessage(error, "Friend requests are unavailable right now.")}
         </p>
         <Button className="mt-4" onClick={() => void refresh()}>
           Retry

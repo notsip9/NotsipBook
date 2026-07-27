@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ApiError, apiFetch } from "@/lib/api/client";
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing";
 import {
   applySyncedFeedLikeResult,
   readQueuedFeedLikeActions,
@@ -68,7 +69,7 @@ export function FeedSyncProvider({ children }: { children: React.ReactNode }) {
           }
 
           removeQueuedFeedLikeAction(action.key);
-          toast.error(error instanceof Error ? error.message : "A queued feed action could not be completed.");
+          toast.error(getUserFacingErrorMessage(error, "A queued feed action could not be completed."));
         }
       }
     } finally {

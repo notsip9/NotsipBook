@@ -7,6 +7,7 @@ import { clearMediaAccessToken, setMediaAccessToken } from "@/lib/api/media-acce
 import { clearApiResourceCache, setApiResourceCacheScope } from "@/hooks/use-api-resource";
 import { clearChatLocalStore, setChatLocalStoreScope } from "@/components/chats/chat-local-store";
 import { clearClientUiStorage, dispatchClientStateReset } from "@/lib/client-state";
+import { clearOfflineOutboxForUser } from "@/lib/offline/outbox";
 
 export type AuthUser = {
   id: string;
@@ -283,12 +284,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [user?.id]);
 
   async function logout() {
+    const previousUserId = user?.id ?? null;
     try {
       await apiFetch("/auth/logout", {
         method: "POST",
       });
     } catch {
       // Local logout should still complete if the server is unreachable.
+    }
+    if (previousUserId) {
+      await clearOfflineOutboxForUser(previousUserId).catch(() => undefined);
     }
     applySession({
       user: null,

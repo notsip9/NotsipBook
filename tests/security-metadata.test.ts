@@ -32,6 +32,31 @@ describe("message metadata sanitizer", () => {
       waveform: [0, 0.25, 1],
     });
   });
+
+  it("keeps finite voice duration metadata and clamps it to one hour", () => {
+    assert.deepEqual(
+      sanitizeUserMessageMetadata({
+        durationSeconds: 18.6,
+      }),
+      {
+        durationSeconds: 19,
+      },
+    );
+    assert.deepEqual(
+      sanitizeUserMessageMetadata({
+        durationSeconds: 9_999,
+      }),
+      {
+        durationSeconds: 3_600,
+      },
+    );
+    assert.deepEqual(
+      sanitizeUserMessageMetadata({
+        durationSeconds: Number.NaN,
+      }),
+      {},
+    );
+  });
 });
 
 describe("call metadata sanitizer", () => {

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useRealtime } from "@/components/providers/realtime-provider";
 import { ApiError, apiFetch } from "@/lib/api/client";
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing";
 import { readQueuedFriendActions, removeQueuedFriendAction } from "@/components/profile/friend-local-store";
 
 export function FriendSyncProvider({ children }: { children: React.ReactNode }) {
@@ -50,7 +51,7 @@ export function FriendSyncProvider({ children }: { children: React.ReactNode }) 
           }
 
           removeQueuedFriendAction(action.id);
-          toast.error(error instanceof Error ? error.message : "A queued friendship action could not be completed.");
+          toast.error(getUserFacingErrorMessage(error, "A queued friendship action could not be completed."));
         }
       }
     } finally {

@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useTheme } from "next-themes"
 import { apiFetch } from "@/lib/api/client"
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { useAuth } from "@/components/providers/auth-provider"
 import { useAppShell } from "@/components/providers/app-shell-provider"
 import { useActivity } from "@/components/providers/activity-provider"
@@ -123,7 +124,7 @@ export function Header() {
 
       openChat({ chatId: payload.chatId })
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to create that group.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to create that group."))
     }
   }
 

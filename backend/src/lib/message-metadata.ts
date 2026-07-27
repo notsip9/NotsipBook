@@ -8,7 +8,6 @@ const privilegedMessageMetadataKeys = new Set([
   "callerId",
   "deliveredTo",
   "direction",
-  "durationSeconds",
   "endedAt",
   "eventType",
   "playedBy",
@@ -53,6 +52,12 @@ export function sanitizeUserMessageMetadata(input: Record<string, unknown> | und
       .map((sample) => (typeof sample === "number" && Number.isFinite(sample) ? Math.max(0, Math.min(1, sample)) : null))
       .filter((sample): sample is number => sample !== null)
       .slice(0, 120);
+  }
+
+  if (typeof metadata.durationSeconds === "number" && Number.isFinite(metadata.durationSeconds)) {
+    metadata.durationSeconds = Math.max(0, Math.min(60 * 60, Math.round(metadata.durationSeconds)));
+  } else {
+    delete metadata.durationSeconds;
   }
 
   return metadata;

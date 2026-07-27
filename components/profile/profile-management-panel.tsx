@@ -22,6 +22,7 @@ import { useAppShell } from "@/components/providers/app-shell-provider"
 import { useAuth } from "@/components/providers/auth-provider"
 import { mutateApiResourceCache, setApiResourceCache } from "@/hooks/use-api-resource"
 import { apiFetch, isNetworkConnectionError } from "@/lib/api/client"
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { normalizeMediaUrl, uploadMediaFile } from "@/lib/api/upload-media"
 import { VerificationBadge } from "./verification-badge"
 
@@ -143,7 +144,7 @@ export function ProfileManagementPanel() {
       if (isNetworkConnectionError(error)) {
         setConnectionNotice("Profile changes need a live connection. Your current profile stays available on this device.")
       } else {
-        toast.error(error instanceof Error ? error.message : "Unable to update your profile.")
+        toast.error(getUserFacingErrorMessage(error, "Unable to update your profile."))
       }
     } finally {
       setSaving(false)
@@ -188,7 +189,7 @@ export function ProfileManagementPanel() {
       if (isNetworkConnectionError(error)) {
         setConnectionNotice("Profile photo updates need a live connection. Your saved photo stays unchanged for now.")
       } else {
-        toast.error(error instanceof Error ? error.message : "Unable to update your profile photo.")
+        toast.error(getUserFacingErrorMessage(error, "Unable to update your profile photo."))
       }
     } finally {
       if (fileInputRef.current) {

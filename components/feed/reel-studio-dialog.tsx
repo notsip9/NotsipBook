@@ -28,6 +28,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider"
 import { Textarea } from "@/components/ui/textarea"
 import { apiFetch } from "@/lib/api/client"
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { getMediaUploadStageLabel, uploadMediaFile } from "@/lib/api/upload-media"
 import { formatDuration, generateVideoThumbnail, getVideoDuration } from "@/lib/media/editor"
 import { describeUploadPolicy, getEffectiveFileType, validateUploadBasics, validateVideoDurationForPurpose } from "@/lib/media/upload-policy"
@@ -226,7 +227,7 @@ export function ReelStudioDialog({
         toast.info("This video could not be preview-checked here. NotsipBook will verify it during upload.")
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "This file cannot be used as a reel.")
+      toast.error(getUserFacingErrorMessage(error, "This file cannot be used as a reel."))
       return
     }
 
@@ -292,7 +293,7 @@ export function ReelStudioDialog({
       resetStudio()
       await onPublished()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to publish this reel.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to publish this reel."))
     } finally {
       setPublishing(false)
       setPublishStage("")

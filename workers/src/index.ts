@@ -1,21 +1,44 @@
 import "../../backend/src/instrumentation";
 import * as Sentry from "@sentry/node";
-import { NotificationType, Prisma, PrismaClient } from "@prisma/client";
+import { MediaPurpose, NotificationType, Prisma, PrismaClient } from "@prisma/client";
 import { Worker } from "bullmq";
 import { env } from "../../backend/src/lib/env";
 import { processMediaObject } from "../../backend/src/lib/media-processing";
+import { cleanupOwnedMediaReferences } from "../../backend/src/lib/media-cleanup";
 import { refreshCreatorRollup } from "../../backend/src/lib/creator-rollups";
 import { queueNames, enqueueMediaProcessingJob, enqueueWalletOutboxJob } from "../../backend/src/lib/queues";
 import { ensureRedisConnection, getRedisCommandClient, isRedisConfigured, closeRedisConnections } from "../../backend/src/lib/redis";
 import { publishRealtimeRoomEvent } from "../../backend/src/lib/realtime-events";
 import { materializeWalletTransferMessage } from "../../backend/src/lib/wallet-materializer";
 import { notificationActorSelect } from "../../backend/src/lib/users";
+import { deleteMediaObject } from "../../backend/src/lib/media";
 
 const OUTBOX_PROCESSING_STALE_MS = 5 * 60 * 1000;
+const ABANDONED_UPLOAD_RESERVATION_MS = 6 * 60 * 60 * 1000;
+const fallbackMediaInFlight = new Set<string>();
 
 const prisma = new PrismaClient({
   log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
 });
+
+async function processWithConcurrency<T>(
+  items: T[],
+  concurrency: number,
+  action: (item: T) => Promise<void>,
+) {
+  let nextIndex = 0;
+  const workerCount = Math.min(Math.max(1, concurrency), items.length);
+
+  await Promise.all(
+    Array.from({ length: workerCount }, async () => {
+      while (nextIndex < items.length) {
+        const item = items[nextIndex];
+        nextIndex += 1;
+        await action(item);
+      }
+    }),
+  );
+}
 
 async function processNotificationJob(job: {
   data: {
@@ -118,9 +141,16 @@ async function processWalletOutboxJob(job: { data: { eventId: string } }) {
   }
 }
 
-async function processMediaJob(job: { data: { mediaId: string } }) {
+async function processMediaJob(
+  job: { data: { mediaId: string } },
+  options: { publishRealtime?: boolean } = {},
+) {
   const media = await processMediaObject(prisma, String(job.data.mediaId));
   if (!media) {
+    return;
+  }
+
+  if (options.publishRealtime === false) {
     return;
   }
 
@@ -139,7 +169,7 @@ async function processMediaJob(job: { data: { mediaId: string } }) {
   });
 }
 
-async function sweepPendingOutbox() {
+async function sweepPendingOutbox(mode: "queue" | "direct" = "queue") {
   const staleCutoff = new Date(Date.now() - OUTBOX_PROCESSING_STALE_MS);
   const events = await prisma.appOutboxEvent.findMany({
     where: {
@@ -166,10 +196,23 @@ async function sweepPendingOutbox() {
     take: 50,
   });
 
-  await Promise.all(events.map((event) => enqueueWalletOutboxJob(event.id)));
+  if (mode === "queue") {
+    await Promise.all(events.map((event) => enqueueWalletOutboxJob(event.id)));
+    return;
+  }
+
+  await processWithConcurrency(
+    events,
+    env.GENERAL_JOB_CONCURRENCY,
+    async (event) =>
+      runSafely(
+        `wallet outbox fallback ${event.id}`,
+        () => processWalletOutboxJob({ data: { eventId: event.id } }),
+      ),
+  );
 }
 
-async function sweepPendingMedia() {
+async function sweepPendingMedia(mode: "queue" | "direct" = "queue") {
   const mediaObjects = await prisma.mediaObject.findMany({
     where: {
       processingStatus: "PENDING",
@@ -187,7 +230,30 @@ async function sweepPendingMedia() {
     take: 25,
   });
 
-  await Promise.all(mediaObjects.map((media) => enqueueMediaProcessingJob(media.id)));
+  if (mode === "queue") {
+    await Promise.all(mediaObjects.map((media) => enqueueMediaProcessingJob(media.id)));
+    return;
+  }
+
+  await processWithConcurrency(
+    mediaObjects,
+    env.MEDIA_JOB_CONCURRENCY,
+    async (media) => {
+      if (fallbackMediaInFlight.has(media.id)) {
+        return;
+      }
+
+      fallbackMediaInFlight.add(media.id);
+      try {
+        await runSafely(
+          `media fallback ${media.id}`,
+          () => processMediaJob({ data: { mediaId: media.id } }, { publishRealtime: false }),
+        );
+      } finally {
+        fallbackMediaInFlight.delete(media.id);
+      }
+    },
+  );
 }
 
 async function sweepMissingCreatorRollups() {
@@ -208,6 +274,120 @@ async function sweepMissingCreatorRollups() {
   );
 }
 
+async function sweepAbandonedUploadReservations() {
+  const staleCutoff = new Date(Date.now() - ABANDONED_UPLOAD_RESERVATION_MS);
+  const reservations = await prisma.mediaObject.findMany({
+    where: {
+      processingStatus: "PENDING",
+      deletedAt: null,
+      createdAt: {
+        lte: staleCutoff,
+      },
+      processingMetadata: {
+        path: ["uploadPending"],
+        equals: true,
+      },
+    },
+    select: {
+      id: true,
+      objectKey: true,
+      processingMetadata: true,
+    },
+    orderBy: {
+      createdAt: "asc",
+    },
+    take: 100,
+  });
+
+  for (const reservation of reservations) {
+    await deleteMediaObject(reservation.objectKey).catch((error) => {
+      Sentry.captureException(error, {
+        tags: {
+          workerOperation: "abandoned upload cleanup",
+        },
+        extra: {
+          mediaId: reservation.id,
+        },
+      });
+    });
+
+    const existingMetadata =
+      reservation.processingMetadata &&
+      typeof reservation.processingMetadata === "object" &&
+      !Array.isArray(reservation.processingMetadata)
+        ? (reservation.processingMetadata as Record<string, unknown>)
+        : {};
+    await prisma.mediaObject.updateMany({
+      where: {
+        id: reservation.id,
+        deletedAt: null,
+        processingMetadata: {
+          path: ["uploadPending"],
+          equals: true,
+        },
+      },
+      data: {
+        deletedAt: new Date(),
+        processingMetadata: {
+          ...existingMetadata,
+          uploadPending: false,
+          uploadAbandonedAt: new Date().toISOString(),
+        } as Prisma.InputJsonValue,
+      },
+    });
+  }
+}
+
+async function sweepExpiredUpdates() {
+  const updates = await prisma.update.findMany({
+    where: {
+      expiresAt: {
+        lte: new Date(),
+      },
+    },
+    select: {
+      id: true,
+      userId: true,
+      mediaUrl: true,
+    },
+    orderBy: {
+      expiresAt: "asc",
+    },
+    take: 100,
+  });
+
+  for (const update of updates) {
+    const cleanup = await cleanupOwnedMediaReferences(prisma, {
+      ownerId: update.userId,
+      purpose: MediaPurpose.UPDATE,
+      urls: [update.mediaUrl],
+    });
+    if (cleanup.failures.length > 0) {
+      cleanup.failures.forEach((failure) => {
+        Sentry.captureException(failure.error, {
+          tags: {
+            workerOperation: "expired update cleanup",
+          },
+          extra: {
+            updateId: update.id,
+            mediaId: failure.mediaId,
+          },
+        });
+      });
+      continue;
+    }
+
+    await prisma.update.deleteMany({
+      where: {
+        id: update.id,
+        expiresAt: {
+          lte: new Date(),
+        },
+      },
+    });
+  }
+}
+
 async function runSafely(label: string, action: () => Promise<void>) {
   try {
     await action();
@@ -221,20 +401,57 @@ async function runSafely(label: string, action: () => Promise<void>) {
   }
 }
 
+async function startSweepRuntime(
+  mode: "queue" | "direct",
+  queueWorkers: Worker[] = [],
+) {
+  const sweepTimers = [
+    setInterval(() => void runSafely("outbox sweep", () => sweepPendingOutbox(mode)), 10_000),
+    setInterval(() => void runSafely("media sweep", () => sweepPendingMedia(mode)), 30_000),
+    setInterval(() => void runSafely("abandoned upload sweep", sweepAbandonedUploadReservations), 15 * 60_000),
+    setInterval(() => void runSafely("creator rollup sweep", sweepMissingCreatorRollups), 300_000),
+    setInterval(() => void runSafely("expired update sweep", sweepExpiredUpdates), 300_000),
+  ];
+
+  const shutdown = async () => {
+    sweepTimers.forEach((timer) => clearInterval(timer));
+    await Promise.all(queueWorkers.map((worker) => worker.close()));
+    await prisma.$disconnect();
+    await closeRedisConnections();
+    process.exit(0);
+  };
+
+  process.on("SIGINT", () => void shutdown());
+  process.on("SIGTERM", () => void shutdown());
+
+  await Promise.all([
+    runSafely("initial outbox sweep", () => sweepPendingOutbox(mode)),
+    runSafely("initial media sweep", () => sweepPendingMedia(mode)),
+    runSafely("initial abandoned upload sweep", sweepAbandonedUploadReservations),
+    runSafely("initial creator rollup sweep", sweepMissingCreatorRollups),
+    runSafely("initial expired update sweep", sweepExpiredUpdates),
+  ]);
+}
+
+async function startDatabaseFallback(reason: string) {
+  console.warn(`${reason} Running database-backed fallback sweeps without Redis.`);
+  await startSweepRuntime("direct");
+}
+
 async function start() {
   if (!isRedisConfigured()) {
-    console.warn("Redis is not configured. Background workers are disabled.");
+    await startDatabaseFallback("Redis is not configured.");
     return;
   }
 
   const connection = getRedisCommandClient();
   if (!connection) {
-    console.warn("Redis connection could not be established. Background workers are disabled.");
+    await startDatabaseFallback("Redis connection could not be established.");
     return;
   }
 
   if (!(await ensureRedisConnection(connection))) {
-    console.warn("Redis is configured but unavailable. Background workers are disabled.");
+    await startDatabaseFallback("Redis is configured but unavailable.");
     return;
   }
 
@@ -266,32 +483,11 @@ async function start() {
     concurrency: env.GENERAL_JOB_CONCURRENCY,
   });
 
-  const sweepTimers = [
-    setInterval(() => void runSafely("outbox sweep", sweepPendingOutbox), 10_000),
-    setInterval(() => void runSafely("media sweep", sweepPendingMedia), 30_000),
-    setInterval(() => void runSafely("creator rollup sweep", sweepMissingCreatorRollups), 300_000),
-  ];
-
-  const shutdown = async () => {
-    sweepTimers.forEach((timer) => clearInterval(timer));
-    await Promise.all([
-      mediaWorker.close(),
-      notificationWorker.close(),
-      feedRollupWorker.close(),
-      walletOutboxWorker.close(),
-    ]);
-    await prisma.$disconnect();
-    await closeRedisConnections();
-    process.exit(0);
-  };
-
-  process.on("SIGINT", () => void shutdown());
-  process.on("SIGTERM", () => void shutdown());
-
-  await Promise.all([
-    runSafely("initial outbox sweep", sweepPendingOutbox),
-    runSafely("initial media sweep", sweepPendingMedia),
-    runSafely("initial creator rollup sweep", sweepMissingCreatorRollups),
+  await startSweepRuntime("queue", [
+    mediaWorker,
+    notificationWorker,
+    feedRollupWorker,
+    walletOutboxWorker,
   ]);
 }
 

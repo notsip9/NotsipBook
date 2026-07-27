@@ -3,6 +3,8 @@ import { MediaPurpose, Prisma, PrivacyLevel } from "@prisma/client";
 import { z } from "zod";
 import { getOrSetJsonCache, invalidateJsonCachePrefix } from "../../lib/cache";
 import { forbidden, notFound } from "../../lib/errors";
+import { runIdempotentCreate } from "../../lib/idempotency";
+import { cleanupOwnedMediaReferences } from "../../lib/media-cleanup";
 import type { MediaDeliveryResolver } from "../../lib/media-delivery";
 import { buildPaginationMeta, getPagination } from "../../lib/pagination";
 import { enqueueFeedRollupJob } from "../../lib/queues";
@@ -13,6 +15,7 @@ import { relativeOrAbsoluteUrlSchema } from "../../lib/url";
 import { assertCanViewContent, buildAccessibleContentWhere, buildUnblockedAuthorWhere } from "../../lib/visibility";
 
 const createUpdateSchema = z.object({
+  clientRequestId: z.string().min(1).max(120).optional(),
   mediaUrl: relativeOrAbsoluteUrlSchema,
   caption: z.string().max(500).optional(),
   visibility: z.nativeEnum(PrivacyLevel).default(PrivacyLevel.PUBLIC),
@@ -24,6 +27,7 @@ function serializeUpdate(
     mediaId: null,
     url: typeof url === "string" ? url : null,
     thumbnailUrl: null,
+    mimeType: null,
   }),
 ) {
   const mediaDelivery = resolveMedia(update.mediaUrl, { preferStreaming: true });
@@ -32,6 +36,10 @@ function serializeUpdate(
     ...update,
     mediaUrl: mediaDelivery.url ?? update.mediaUrl,
     thumbnailUrl: mediaDelivery.thumbnailUrl,
+    mediaType:
+      mediaDelivery.mimeType?.toLowerCase().startsWith("video/") || /\.(mp4|webm|mov|m4v|m3u8)(\?|#|$)/i.test(update.mediaUrl)
+        ? "VIDEO"
+        : "IMAGE",
     viewed: update.views.length > 0,
     viewsCount: update._count.views,
   };
@@ -135,28 +143,67 @@ const updatesRoutes: FastifyPluginAsync = async (fastify) => {
     },
     async (request) => {
       const body = createUpdateSchema.parse(request.body);
+      const userId = request.authUser!.sub;
+      const findExistingUpdate = () =>
+        fastify.prisma.update.findUnique({
+          where: {
+            userId_clientRequestId: {
+              userId,
+              clientRequestId: body.clientRequestId!,
+            },
+          },
+          select: getUpdateSelect(userId),
+        });
+      if (body.clientRequestId) {
+        const existing = await findExistingUpdate();
+        if (existing) {
+          const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, [existing.mediaUrl]);
+          return {
+            update: serializeUpdate(existing, resolveMedia),
+          };
+        }
+      }
       const media = await assertOwnedMediaReference(fastify.prisma, {
-        ownerId: request.authUser!.sub,
+        ownerId: userId,
         url: body.mediaUrl,
         label: "status update",
         allowedPurposes: [MediaPurpose.UPDATE],
         allowedMimePrefixes: ["image/", "video/"],
       });
-      const update = await fastify.prisma.update.create({
-        data: {
-          userId: request.authUser!.sub,
-          mediaUrl: media.publicUrl,
-          caption: body.caption,
-          visibility: body.visibility,
-          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-        },
-        select: getUpdateSelect(request.authUser!.sub),
-      });
-      await enqueueFeedRollupJob(request.authUser!.sub);
+      const createUpdate = () =>
+        fastify.prisma.update.create({
+          data: {
+            userId,
+            clientRequestId: body.clientRequestId,
+            mediaUrl: media.publicUrl,
+            caption: body.caption,
+            visibility: body.visibility,
+            expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+          },
+          select: getUpdateSelect(userId),
+        });
+      const result = body.clientRequestId
+        ? await runIdempotentCreate({
+            create: createUpdate,
+            findExisting: findExistingUpdate,
+          })
+        : {
+            value: await createUpdate(),
+            created: true,
+          };
+      const update = result.value;
+      if (!result.created) {
+        const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, [update.mediaUrl]);
+        return {
+          update: serializeUpdate(update, resolveMedia),
+        };
+      }
+
+      await enqueueFeedRollupJob(userId);
       await invalidateJsonCachePrefix("updates-feed");
       const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, [update.mediaUrl]);
       const payload = serializeUpdate(update, resolveMedia);
-      await emitUpdateEventToAudience(fastify, request.authUser!.sub, body.visibility, "update_published", payload);
+      await emitUpdateEventToAudience(fastify, userId, body.visibility, "update_published", payload);
 
       return {
         update: payload,
@@ -303,7 +350,7 @@ const updatesRoutes: FastifyPluginAsync = async (fastify) => {
       const userId = request.authUser!.sub;
       const update = await fastify.prisma.update.findUnique({
         where: { id: params.id },
-        select: { id: true, userId: true, visibility: true },
+        select: { id: true, userId: true, mediaUrl: true, visibility: true },
       });
 
       if (!update) {
@@ -316,6 +363,21 @@ const updatesRoutes: FastifyPluginAsync = async (fastify) => {
 
       await fastify.prisma.update.delete({
         where: { id: params.id },
+      });
+      const cleanup = await cleanupOwnedMediaReferences(fastify.prisma, {
+        ownerId: update.userId,
+        purpose: MediaPurpose.UPDATE,
+        urls: [update.mediaUrl],
+      });
+      cleanup.failures.forEach((failure) => {
+        fastify.log.warn(
+          {
+            error: failure.error,
+            mediaId: failure.mediaId,
+            updateId: update.id,
+          },
+          "Unable to delete status media object during status deletion.",
+        );
       });
       await invalidateJsonCachePrefix("updates-feed");
       await emitUpdateEventToAudience(fastify, update.userId, update.visibility, "update_deleted", {

@@ -9,6 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { apiFetch, ApiError } from "@/lib/api/client"
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { warmRuntimeConfig } from "@/lib/api/runtime"
 import { type AuthStats, type AuthUser, type RuntimeConfig, useAuth } from "@/components/providers/auth-provider"
 import { usePwa } from "@/components/providers/pwa-provider"
@@ -76,9 +77,9 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string
       router.refresh()
     } catch (caught) {
       if (caught instanceof ApiError) {
-        setError(caught.message)
+        setError(getUserFacingErrorMessage(caught, "Unable to sign in right now."))
       } else if (caught instanceof Error) {
-        setError(caught.message)
+        setError(getUserFacingErrorMessage(caught, "Unable to sign in right now."))
       } else {
         setError("Connection unavailable right now. Try again when your connection is back.")
       }

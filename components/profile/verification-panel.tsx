@@ -20,6 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { useAuth } from "@/components/providers/auth-provider"
 import { ApiError, apiFetch, isNetworkConnectionError } from "@/lib/api/client"
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { getMediaUploadStageLabel, uploadMediaFile } from "@/lib/api/upload-media"
 import {
   formatApplicantType,
@@ -307,7 +308,7 @@ export function VerificationPanel() {
       const nextPayload = await apiFetch<VerificationMePayload>("/verification/me")
       setPayload(nextPayload)
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Unable to load verification status.")
+      setError(getUserFacingErrorMessage(requestError, "Unable to load verification status."))
     } finally {
       setLoading(false)
     }
@@ -325,7 +326,7 @@ export function VerificationPanel() {
       )
       setReviewItems(nextPayload.items)
     } catch (requestError) {
-      toast.error(requestError instanceof Error ? requestError.message : "Unable to load verification applications.")
+      toast.error(getUserFacingErrorMessage(requestError, "Unable to load verification applications."))
     } finally {
       setReviewLoading(false)
     }
@@ -431,7 +432,7 @@ export function VerificationPanel() {
       if (isNetworkConnectionError(requestError)) {
         toast.error("Verification submission needs a live connection.")
       } else {
-        toast.error(requestError instanceof Error ? requestError.message : "Unable to submit verification.")
+        toast.error(getUserFacingErrorMessage(requestError, "Unable to submit verification."))
       }
     } finally {
       setSubmitting(false)
@@ -468,9 +469,9 @@ export function VerificationPanel() {
       await Promise.all([loadVerification(), refresh()])
     } catch (requestError) {
       if (requestError instanceof ApiError && requestError.status === 400) {
-        toast.error(requestError.message)
+        toast.error(getUserFacingErrorMessage(requestError, "Unable to review application."))
       } else {
-        toast.error(requestError instanceof Error ? requestError.message : "Unable to review application.")
+        toast.error(getUserFacingErrorMessage(requestError, "Unable to review application."))
       }
     } finally {
       setReviewingIds((current) => {
@@ -749,7 +750,7 @@ export function VerificationPanel() {
                   <Input
                     id="verification-document-file"
                     type="file"
-                    accept="image/*,.pdf,.txt"
+                    accept="image/*,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
                     onChange={handleDocumentFileChange}
                   />
                   {documentFile && <div className="text-xs text-muted-foreground">{documentFile.name}</div>}

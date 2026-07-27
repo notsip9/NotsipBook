@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Pause, Play } from "lucide-react";
 import { normalizeMediaUrl } from "@/lib/api/upload-media";
@@ -40,6 +41,7 @@ export function VoiceMessageBubble({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const blobPlaybackUrlRef = useRef<string | null>(null);
   const waveformRef = useRef<HTMLButtonElement | null>(null);
+  const playbackErrorReportedRef = useRef(false);
   const [duration, setDuration] = useState<number>(() => {
     const metadataDuration = Number(message.metadata.durationSeconds);
     return Number.isFinite(metadataDuration) && metadataDuration > 0 ? metadataDuration : 0;
@@ -58,6 +60,30 @@ export function VoiceMessageBubble({
   const resolvedMediaUrl = useMemo(
     () => (typeof message.mediaUrl === "string" && message.mediaUrl ? normalizeMediaUrl(message.mediaUrl) : null),
     [message.mediaUrl],
+  );
+  const reportPlaybackFailure = useCallback(
+    (reason: string, mediaError?: MediaError | null) => {
+      if (playbackErrorReportedRef.current) {
+        return;
+      }
+
+      playbackErrorReportedRef.current = true;
+      Sentry.captureMessage("Voice message playback failed", {
+        level: "warning",
+        tags: {
+          feature: "voice-message",
+          reason,
+          own_message: String(isOwn),
+        },
+        extra: {
+          messageId: message.id,
+          mimeType,
+          mediaErrorCode: mediaError?.code ?? null,
+          mediaErrorMessage: mediaError?.message ?? null,
+        },
+      });
+    },
+    [isOwn, message.id, mimeType],
   );
 
   const attemptPlayback = useCallback(
@@ -169,13 +195,14 @@ export function VoiceMessageBubble({
     setIsLoading(false);
     if (!didPlay) {
       setIsPlaying(false);
-      setPlaybackError("Unable to play this voice note on this device.");
+      reportPlaybackFailure("play_rejected", audioRef.current.error);
+      setPlaybackError("Couldn't play this voice message. Tap play to try again.");
       return;
     }
 
     setIsPlaying(!audioRef.current.paused);
     markPlayed();
-  }, [attemptPlayback, ensureBlobPlaybackSource, markPlayed, message.id, reloadAudioSource]);
+  }, [attemptPlayback, ensureBlobPlaybackSource, markPlayed, message.id, reloadAudioSource, reportPlaybackFailure]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -218,7 +245,8 @@ export function VoiceMessageBubble({
     const handleError = () => {
       setIsLoading(false);
       setIsPlaying(false);
-      setPlaybackError("Unable to load this voice note.");
+      reportPlaybackFailure("media_element_error", audio.error);
+      setPlaybackError("This voice message isn't available right now. Tap play to try again.");
     };
 
     audio.addEventListener("loadedmetadata", handleLoadedMetadata);
@@ -238,7 +266,7 @@ export function VoiceMessageBubble({
       audio.removeEventListener("waiting", handleWaiting);
       audio.removeEventListener("error", handleError);
     };
-  }, [duration, isOwn, markPlayed, nextAutoPlayMessageId]);
+  }, [duration, isOwn, markPlayed, nextAutoPlayMessageId, reportPlaybackFailure]);
 
   useEffect(() => {
     if (!audioRef.current) {
@@ -278,7 +306,8 @@ export function VoiceMessageBubble({
 
   useEffect(() => {
     markPlayedRef.current = message.playedByViewer;
-  }, [message.playedByViewer]);
+    playbackErrorReportedRef.current = false;
+  }, [message.id, message.playedByViewer]);
 
   useEffect(() => {
     const audio = audioRef.current;

@@ -83,6 +83,8 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     }
 
     let cancelled = false;
+    let reloadingForUpdate = false;
+    const hadControllerAtRegistration = Boolean(navigator.serviceWorker.controller);
 
     if (!window.isSecureContext || !shouldEnableServiceWorker) {
       return () => {
@@ -90,11 +92,24 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
+    const handleControllerChange = () => {
+      if (!hadControllerAtRegistration || reloadingForUpdate) {
+        return;
+      }
+
+      reloadingForUpdate = true;
+      window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", handleControllerChange);
+
     navigator.serviceWorker
       .register("/sw.js", {
         scope: "/",
+        updateViaCache: "none",
       })
-      .then(() => {
+      .then(async (registration) => {
+        await registration.update().catch(() => undefined);
+        await navigator.serviceWorker.ready;
         if (!cancelled) {
           setServiceWorkerReady(true);
         }
@@ -107,6 +122,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       cancelled = true;
+      navigator.serviceWorker.removeEventListener("controllerchange", handleControllerChange);
     };
   }, []);
 

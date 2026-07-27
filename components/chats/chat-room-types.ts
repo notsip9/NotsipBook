@@ -96,7 +96,7 @@ export type ChatMessage = {
   starredByViewer: boolean;
   playedByViewer: boolean;
   deliveryStatus: "sent" | "delivered" | "read" | null;
-  clientStatus?: "sending" | "failed";
+  clientStatus?: "sending" | "queued" | "failed";
 };
 
 export type PaginationMeta = {

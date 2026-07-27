@@ -3,6 +3,8 @@ import { MediaPurpose, MessageType, Prisma } from "@prisma/client";
 import { z } from "zod";
 import { createNotification } from "../../lib/notifications";
 import { badRequest, forbidden } from "../../lib/errors";
+import { runIdempotentCreate } from "../../lib/idempotency";
+import { getChatMessageMediaPolicy } from "../../lib/media-policy";
 import { assertOwnedMediaReference } from "../../lib/media-reference";
 import { sanitizeUserMessageMetadata } from "../../lib/message-metadata";
 import { buildPaginationMeta, getPagination } from "../../lib/pagination";
@@ -15,6 +17,7 @@ import { isNotsipTransferMetadata } from "../../lib/wallet";
 const createMessageSchema = z
   .object({
     chatId: z.string().uuid(),
+    clientRequestId: z.string().min(1).max(120).optional(),
     type: z.nativeEnum(MessageType).default(MessageType.TEXT),
     content: z.string().max(4000).optional(),
     mediaUrl: relativeOrAbsoluteUrlSchema.optional(),
@@ -65,33 +68,6 @@ const forwardSchema = z.object({
   chatId: z.string().uuid(),
 });
 
-function getMessageMediaPolicy(type: MessageType) {
-  switch (type) {
-    case MessageType.IMAGE:
-      return {
-        allowedMimePrefixes: ["image/"],
-        allowedMimeTypes: [] as string[],
-      };
-    case MessageType.VIDEO:
-      return {
-        allowedMimePrefixes: ["video/"],
-        allowedMimeTypes: [] as string[],
-      };
-    case MessageType.AUDIO:
-      return {
-        allowedMimePrefixes: ["audio/"],
-        allowedMimeTypes: [] as string[],
-      };
-    case MessageType.DOCUMENT:
-      return {
-        allowedMimePrefixes: [] as string[],
-        allowedMimeTypes: ["application/pdf", "text/plain"],
-      };
-    default:
-      return null;
-  }
-}
-
 async function resolveOwnedChatMediaUrl(
   fastify: Parameters<FastifyPluginAsync>[0],
   input: {
@@ -104,7 +80,7 @@ async function resolveOwnedChatMediaUrl(
     return undefined;
   }
 
-  const policy = getMessageMediaPolicy(input.type);
+  const policy = getChatMessageMediaPolicy(input.type);
   if (!policy) {
     throw badRequest("This message type cannot include media.");
   }
@@ -422,8 +398,34 @@ const messagesRoutes: FastifyPluginAsync = async (fastify) => {
     async (request) => {
       const body = createMessageSchema.parse(request.body);
       const userId = request.authUser!.sub;
+      const findExistingMessage = () =>
+        fastify.prisma.message.findUnique({
+          where: {
+            senderId_clientRequestId: {
+              senderId: userId,
+              clientRequestId: body.clientRequestId!,
+            },
+          },
+          select: {
+            id: true,
+            chatId: true,
+            createdAt: true,
+          },
+        });
 
       await assertChatMember(fastify.prisma, body.chatId, userId);
+      if (body.clientRequestId) {
+        const existing = await findExistingMessage();
+        if (existing) {
+          if (existing.chatId !== body.chatId) {
+            throw badRequest("This message retry belongs to a different conversation.");
+          }
+
+          return {
+            message: serializeMessage(await getMessagePayload(fastify.prisma, existing.id, userId), userId),
+          };
+        }
+      }
       const mediaUrl = await resolveOwnedChatMediaUrl(fastify, {
         ownerId: userId,
         type: body.type,
@@ -431,23 +433,50 @@ const messagesRoutes: FastifyPluginAsync = async (fastify) => {
       });
       const metadata = sanitizeUserMessageMetadata(body.metadata);
 
-      const message = await fastify.prisma.message.create({
-        data: {
-          chatId: body.chatId,
-          senderId: userId,
-          type: body.type,
-          content: body.content,
-          mediaUrl,
-          metadata: metadata as Prisma.InputJsonValue,
-          replyToId: body.replyToId,
-          expiresAt: body.expiresAt,
-          reads: {
-            create: {
-              userId,
+      const createMessage = () =>
+        fastify.prisma.message.create({
+          data: {
+            chatId: body.chatId,
+            senderId: userId,
+            clientRequestId: body.clientRequestId,
+            type: body.type,
+            content: body.content,
+            mediaUrl,
+            metadata: metadata as Prisma.InputJsonValue,
+            replyToId: body.replyToId,
+            expiresAt: body.expiresAt,
+            reads: {
+              create: {
+                userId,
+              },
             },
           },
-        },
-      });
+          select: {
+            id: true,
+            chatId: true,
+            createdAt: true,
+          },
+        });
+      const result = body.clientRequestId
+        ? await runIdempotentCreate({
+            create: createMessage,
+            findExisting: findExistingMessage,
+          })
+        : {
+            value: await createMessage(),
+            created: true,
+          };
+      const message = result.value;
+
+      if (!result.created) {
+        if (message.chatId !== body.chatId) {
+          throw badRequest("This message retry belongs to a different conversation.");
+        }
+
+        return {
+          message: serializeMessage(await getMessagePayload(fastify.prisma, message.id, userId), userId),
+        };
+      }
 
       await touchChatActivity(fastify.prisma, body.chatId, message.createdAt);
 

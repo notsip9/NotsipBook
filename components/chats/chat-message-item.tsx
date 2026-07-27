@@ -14,6 +14,7 @@ import {
   PhoneCall,
   PhoneIncoming,
   PhoneMissed,
+  RefreshCw,
   ShieldCheck,
   Star,
   UserMinus,
@@ -217,6 +218,7 @@ export function ChatMessageItem({
   onToggleReaction,
   registerMessageRef,
   onMarkVoiceMessagePlayed,
+  onRetryAttachment,
 }: {
   message: ChatMessage;
   previousMessage: ChatMessage | null;
@@ -228,6 +230,7 @@ export function ChatMessageItem({
   onOpenActions: (message: ChatMessage) => void;
   onToggleReaction: (messageId: string, emoji: string) => void;
   onMarkVoiceMessagePlayed: (messageId: string, playbackRate: number) => Promise<void> | void;
+  onRetryAttachment: (messageId: string) => void;
   registerMessageRef: (messageId: string, node: HTMLDivElement | null) => void;
 }) {
   const { focusPost, focusReel } = useAppShell();
@@ -262,10 +265,16 @@ export function ChatMessageItem({
     : "border border-border/80 bg-card text-card-foreground";
   const nextAutoPlayMessageId =
     !isOwn && nextMessage?.type === "AUDIO" && nextMessage.senderId !== currentUserId ? nextMessage.id : null;
+  const failedAttachmentLabel =
+    message.type === "AUDIO" && message.metadata.voiceMessage
+      ? "Couldn't send the voice message. Tap to retry."
+      : "Couldn't send this attachment. Tap to retry.";
 
   const statusIcon =
     message.clientStatus === "sending" ? (
       <Clock3 className="h-3.5 w-3.5" />
+    ) : message.clientStatus === "queued" ? (
+      <Clock3 className="h-3.5 w-3.5 opacity-75" />
     ) : message.clientStatus === "failed" ? (
       <CircleSlash2 className="h-3.5 w-3.5 text-destructive" />
     ) : message.deliveryStatus === "read" ? (
@@ -653,6 +662,22 @@ export function ChatMessageItem({
                 <Mic className="h-3.5 w-3.5" />
                 {message.content ?? "Audio message"}
               </div>
+            )}
+
+            {message.clientStatus === "failed" && message.mediaUrl && message.id.startsWith("temp-") && (
+              <button
+                type="button"
+                className={cn(
+                  "mt-2 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-medium",
+                  isOwn
+                    ? "bg-primary-foreground/10 text-primary-foreground"
+                    : "bg-destructive/10 text-destructive",
+                )}
+                onClick={() => onRetryAttachment(message.id)}
+              >
+                <RefreshCw className="h-3.5 w-3.5 shrink-0" />
+                <span>{failedAttachmentLabel}</span>
+              </button>
             )}
 
             <div

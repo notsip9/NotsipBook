@@ -7,6 +7,7 @@ import { RealtimeProvider } from '@/components/providers/realtime-provider'
 import { ActivityProvider } from '@/components/providers/activity-provider'
 import { FriendSyncProvider } from '@/components/providers/friend-sync-provider'
 import { FeedSyncProvider } from '@/components/providers/feed-sync-provider'
+import { OfflineSyncProvider } from '@/components/providers/offline-sync-provider'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
@@ -71,12 +72,14 @@ export default function RootLayout({
                 <AppShellProvider>
                   <RealtimeProvider>
                     <FriendSyncProvider>
-                      <FeedSyncProvider>
-                        <ActivityProvider>
-                          {children}
-                          <Toaster richColors closeButton visibleToasts={2} duration={2500} position="top-center" />
-                        </ActivityProvider>
-                      </FeedSyncProvider>
+                      <OfflineSyncProvider>
+                        <FeedSyncProvider>
+                          <ActivityProvider>
+                            {children}
+                            <Toaster richColors closeButton visibleToasts={2} duration={2500} position="top-center" />
+                          </ActivityProvider>
+                        </FeedSyncProvider>
+                      </OfflineSyncProvider>
                     </FriendSyncProvider>
                   </RealtimeProvider>
                 </AppShellProvider>

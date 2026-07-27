@@ -1,5 +1,6 @@
 "use client"
 
+import * as Sentry from "@sentry/nextjs"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import {
@@ -13,6 +14,7 @@ import {
   RotateCcw,
   RotateCw,
   Sparkles,
+  Trash2,
   Upload,
   X,
 } from "lucide-react"
@@ -25,13 +27,26 @@ import { Progress } from "@/components/ui/progress"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Slider } from "@/components/ui/slider"
 import { Textarea } from "@/components/ui/textarea"
-import { apiFetch } from "@/lib/api/client"
-import { getMediaUploadStageLabel, uploadMediaFile } from "@/lib/api/upload-media"
+import { useAuth } from "@/components/providers/auth-provider"
+import { apiFetch, isNetworkConnectionError } from "@/lib/api/client"
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
+import {
+  discardUploadedMedia,
+  getMediaUploadStageLabel,
+  uploadMediaFileWithDetails,
+} from "@/lib/api/upload-media"
 import { applyImageAdjustmentsToFile, buildImageFilter, DEFAULT_IMAGE_ADJUSTMENTS, getVideoDuration, type ImageAdjustments } from "@/lib/media/editor"
 import { describeUploadPolicy, getEffectiveFileType, validateUploadBasics, validateVideoDurationForPurpose } from "@/lib/media/upload-policy"
+import {
+  createOfflineOutboxId,
+  saveOfflineOutboxRecord,
+  storeOfflineFile,
+  type OfflineUploadedMedia,
+} from "@/lib/offline/outbox"
 import { ASPECT_OPTIONS, MediaPreview, POST_FILTER_PRESETS, STUDIO_STEPS, StudioStepRail, VISIBILITY_META, VISIBILITY_OPTIONS, type StudioStep, type Visibility } from "./studio-shared"
 
 const POST_DRAFT_KEY = "nb:feed:post-studio-draft"
+const MAX_POST_MEDIA_ITEMS = 10
 
 export function PostStudioDialog({
   open,
@@ -47,11 +62,13 @@ export function PostStudioDialog({
   } | null
   onPublished: () => Promise<void> | void
 }) {
+  const { user: authenticatedUser } = useAuth()
   const inputRef = useRef<HTMLInputElement | null>(null)
   const cameraInputRef = useRef<HTMLInputElement | null>(null)
   const [step, setStep] = useState<StudioStep>("select")
-  const [file, setFile] = useState<File | null>(null)
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [files, setFiles] = useState<File[]>([])
+  const [activeFileIndex, setActiveFileIndex] = useState(0)
+  const [previewUrls, setPreviewUrls] = useState<string[]>([])
   const [caption, setCaption] = useState("")
   const [visibility, setVisibility] = useState<Visibility>("PUBLIC")
   const [adjustments, setAdjustments] = useState<ImageAdjustments>(DEFAULT_IMAGE_ADJUSTMENTS)
@@ -62,6 +79,8 @@ export function PostStudioDialog({
   const filter = useMemo(() => buildImageFilter(adjustments), [adjustments])
   const visibilityMeta = VISIBILITY_META[visibility]
   const VisibilityIcon = visibilityMeta.icon
+  const file = files[activeFileIndex] ?? null
+  const previewUrl = previewUrls[activeFileIndex] ?? null
 
   useEffect(() => {
     const rawDraft = window.localStorage.getItem(POST_DRAFT_KEY)
@@ -80,58 +99,81 @@ export function PostStudioDialog({
   }, [])
 
   useEffect(() => {
-    if (!file) {
-      setPreviewUrl(null)
+    if (files.length === 0) {
+      setPreviewUrls([])
       return
     }
 
-    const objectUrl = URL.createObjectURL(file)
-    setPreviewUrl(objectUrl)
-    return () => URL.revokeObjectURL(objectUrl)
-  }, [file])
+    const objectUrls = files.map((entry) => URL.createObjectURL(entry))
+    setPreviewUrls(objectUrls)
+    return () => objectUrls.forEach((objectUrl) => URL.revokeObjectURL(objectUrl))
+  }, [files])
 
   function resetStudio() {
     setStep("select")
-    setFile(null)
-    setPreviewUrl(null)
+    setFiles([])
+    setActiveFileIndex(0)
+    setPreviewUrls([])
     setPublishing(false)
     setProgress(0)
     setPublishStage("")
   }
 
   async function handleFileSelection(fileList: FileList | null) {
-    const nextFile = fileList?.[0]
-    if (!nextFile) {
+    const selectedFiles = Array.from(fileList ?? []).slice(0, MAX_POST_MEDIA_ITEMS)
+    if (selectedFiles.length === 0) {
       return
     }
 
-    const fileType = getEffectiveFileType(nextFile)
-    if (!fileType.startsWith("image/") && !fileType.startsWith("video/")) {
-      toast.error("Posts accept images and videos only.")
-      return
+    if ((fileList?.length ?? 0) > MAX_POST_MEDIA_ITEMS) {
+      toast.info(`Posts can include up to ${MAX_POST_MEDIA_ITEMS} images.`)
     }
 
-    try {
-      validateUploadBasics(nextFile, "POST")
-      if (fileType.startsWith("video/")) {
-        const duration = await getVideoDuration(nextFile).catch(() => null)
-        if (typeof duration === "number" && duration > 0) {
-          validateVideoDurationForPurpose(duration, "POST")
-        } else {
-          toast.info("This video could not be preview-checked here. NotsipBook will verify it during upload.")
-        }
+    const acceptedFiles: File[] = []
+    for (const nextFile of selectedFiles) {
+      const fileType = getEffectiveFileType(nextFile)
+      if (!fileType.startsWith("image/") && !fileType.startsWith("video/")) {
+        toast.error("Posts accept images and videos only.")
+        continue
       }
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "This file cannot be used for a post.")
+
+      try {
+        validateUploadBasics(nextFile, "POST")
+        if (fileType.startsWith("video/")) {
+          const duration = await getVideoDuration(nextFile).catch(() => null)
+          if (typeof duration === "number" && duration > 0) {
+            validateVideoDurationForPurpose(duration, "POST")
+          } else {
+            toast.info("This video could not be preview-checked here. NotsipBook will verify it during upload.")
+          }
+        }
+        acceptedFiles.push(nextFile)
+      } catch (error) {
+        toast.error(getUserFacingErrorMessage(error, "This file cannot be used for a post."))
+      }
+    }
+
+    if (acceptedFiles.length === 0) {
       return
     }
 
-    setFile(nextFile)
+    if (acceptedFiles.length > 1 && acceptedFiles.some((entry) => getEffectiveFileType(entry).startsWith("video/"))) {
+      toast.error("Choose either one video or up to ten images for a post.")
+      return
+    }
+
+    setFiles(acceptedFiles)
+    setActiveFileIndex(0)
     setAdjustments((current) => ({
       ...current,
-      aspect: fileType.startsWith("video/") ? "landscape" : current.aspect,
+      aspect: getEffectiveFileType(acceptedFiles[0]!).startsWith("video/") ? "landscape" : current.aspect,
     }))
     setStep("edit")
+  }
+
+  function removeSelectedFile(index: number) {
+    setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))
+    setActiveFileIndex((current) => Math.max(0, current > index ? current - 1 : Math.min(current, files.length - 2)))
   }
 
   function nextStep() {
@@ -157,32 +199,47 @@ export function PostStudioDialog({
   }
 
   async function publishPost() {
-    if (!caption.trim() && !file) {
+    if (!caption.trim() && files.length === 0) {
       toast.error("Add media or a caption before publishing.")
       return
     }
 
     setPublishing(true)
     setProgress(18)
-    setPublishStage(file ? "Preparing media..." : "Publishing post...")
+    setPublishStage(files.length > 0 ? "Preparing media..." : "Publishing post...")
+    const uploadedMedia: OfflineUploadedMedia[] = []
+    const clientRequestId = createOfflineOutboxId("post")
+    let postPublished = false
 
     try {
-      let mediaUrl: string | undefined
-      let mediaType: "TEXT" | "IMAGE" | "VIDEO" = "TEXT"
+      const media: Array<{ url: string; type: "IMAGE" | "VIDEO" }> = []
 
-      if (file) {
-        let uploadFile = file
-        const fileType = getEffectiveFileType(file)
-        mediaType = fileType.startsWith("video/") ? "VIDEO" : "IMAGE"
+      for (const [index, selectedFile] of files.entries()) {
+        let uploadFile = selectedFile
+        const fileType = getEffectiveFileType(selectedFile)
+        const mediaType = fileType.startsWith("video/") ? "VIDEO" : "IMAGE"
 
-        if (fileType.startsWith("image/")) {
-          uploadFile = await applyImageAdjustmentsToFile(file, adjustments)
+        if (mediaType === "IMAGE") {
+          uploadFile = await applyImageAdjustmentsToFile(selectedFile, adjustments)
         }
 
-        setProgress(56)
-        mediaUrl = await uploadMediaFile(uploadFile, "POST", {
-          onStage: (stage) => setPublishStage(getMediaUploadStageLabel(stage)),
+        const uploaded = await uploadMediaFileWithDetails(uploadFile, "POST", {
+          onStage: (stage) => {
+            const itemLabel = files.length > 1 ? ` (${index + 1}/${files.length})` : ""
+            setPublishStage(`${getMediaUploadStageLabel(stage)}${itemLabel}`)
+          },
         })
+        uploadedMedia.push({
+          fileIndex: index,
+          id: uploaded.id,
+          url: uploaded.url,
+          type: mediaType,
+        })
+        media.push({
+          url: uploaded.url,
+          type: mediaType,
+        })
+        setProgress(20 + Math.round(((index + 1) / Math.max(files.length, 1)) * 60))
       }
 
       setProgress(82)
@@ -191,20 +248,66 @@ export function PostStudioDialog({
         method: "POST",
         body: {
           caption,
-          mediaUrl,
-          mediaType,
+          media,
+          mediaUrl: media[0]?.url,
+          mediaType: media[0]?.type ?? "TEXT",
           visibility,
+          clientRequestId,
         },
       })
+      postPublished = true
 
       setProgress(100)
       setPublishStage("Post published.")
       toast.success("Post published.")
       onOpenChange(false)
       resetStudio()
-      await onPublished()
+      await Promise.resolve(onPublished()).catch((error) => {
+        Sentry.captureException(error, {
+          tags: {
+            feature: "post-publish-refresh",
+          },
+        })
+      })
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to publish this post.")
+      if (!postPublished && isNetworkConnectionError(error) && authenticatedUser?.id) {
+        try {
+          await saveOfflineOutboxRecord({
+            id: clientRequestId,
+            kind: "POST",
+            userId: authenticatedUser.id,
+            payload: {
+              caption,
+              visibility,
+              adjustments,
+            },
+            files: files.map(storeOfflineFile),
+            uploadedMedia,
+            createdAt: new Date().toISOString(),
+            attempts: 0,
+            lastError: null,
+          })
+          toast("Post queued. It will publish when the connection comes back.")
+          onOpenChange(false)
+          resetStudio()
+          return
+        } catch (queueError) {
+          Sentry.captureException(queueError, {
+            tags: {
+              feature: "post-offline-queue",
+            },
+          })
+        }
+      }
+      if (!postPublished && uploadedMedia.length > 0) {
+        await Promise.allSettled(uploadedMedia.map((media) => discardUploadedMedia(media.id)))
+      }
+      Sentry.captureException(error, {
+        tags: {
+          feature: "post-publish",
+        },
+      })
+      toast.error("Couldn't publish this post. Check your connection and try again.")
     } finally {
       setPublishing(false)
       setPublishStage("")
@@ -228,6 +331,7 @@ export function PostStudioDialog({
             ref={inputRef}
             type="file"
             accept="image/*,video/*"
+            multiple
             className="hidden"
             onChange={(event) => {
               void handleFileSelection(event.target.files)
@@ -272,9 +376,9 @@ export function PostStudioDialog({
                   <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                     <Upload className="h-8 w-8" />
                   </div>
-                  <div className="mt-6 text-2xl font-semibold">Drop an image or video here</div>
+                  <div className="mt-6 text-2xl font-semibold">Drop images or a video here</div>
                   <div className="mt-2 max-w-md text-sm leading-7 text-muted-foreground">
-                    Choose the primary media for this post or continue with a text-only update. Camera capture stays available for mobile browsers that support it.
+                    Choose up to ten images, one video, or continue with a text-only update. Camera capture stays available for mobile browsers that support it.
                   </div>
                   <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                     <Button className="gap-2" onClick={() => inputRef.current?.click()}>
@@ -295,15 +399,25 @@ export function PostStudioDialog({
                   <div>
                     <div className="font-semibold">Selection summary</div>
                     <div className="mt-1 text-sm text-muted-foreground">
-                      Keep the flow simple: one primary asset, caption, preview, publish.
+                      Review the selected media, add a caption, preview, and publish.
                     </div>
                   </div>
                   <div className="rounded-2xl border bg-muted/40 p-4">
-                    <div className="text-xs uppercase tracking-wide text-muted-foreground">Primary asset</div>
-                    <div className="mt-2 text-sm font-medium">{file ? file.name : "Text-only"}</div>
-                    <div className="mt-1 text-xs text-muted-foreground">
-                      {file ? `${Math.max(file.size / 1024 / 1024, 0.01).toFixed(2)} MB` : "You can publish without media."}
-                    </div>
+                    <div className="text-xs uppercase tracking-wide text-muted-foreground">Selected media</div>
+                    {files.length > 0 ? (
+                      <div className="mt-2 space-y-1">
+                        {files.map((entry, index) => (
+                          <div key={`${entry.name}-${entry.lastModified}-${index}`} className="flex items-center justify-between gap-3 text-sm">
+                            <span className="min-w-0 truncate">{entry.name}</span>
+                            <span className="shrink-0 text-xs text-muted-foreground">
+                              {Math.max(entry.size / 1024 / 1024, 0.01).toFixed(2)} MB
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="mt-2 text-sm font-medium">Text-only</div>
+                    )}
                   </div>
                   <div className="rounded-2xl border bg-muted/40 p-4 text-sm text-muted-foreground">
                     Posts support images or videos. {describeUploadPolicy("POST")}.
@@ -328,6 +442,36 @@ export function PostStudioDialog({
                 />
 
                 <Card className="space-y-5 rounded-[2rem] p-5">
+                  {files.length > 1 && (
+                    <div className="space-y-2">
+                      <div className="text-sm font-semibold">Post images</div>
+                      <div className="flex flex-wrap gap-2">
+                        {files.map((entry, index) => (
+                          <div key={`${entry.name}-${entry.lastModified}-${index}`} className="flex items-center rounded-md border">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={activeFileIndex === index ? "default" : "ghost"}
+                              className="rounded-r-none"
+                              onClick={() => setActiveFileIndex(index)}
+                            >
+                              {index + 1}
+                            </Button>
+                            <Button
+                              type="button"
+                              size="icon"
+                              variant="ghost"
+                              className="h-9 w-9 rounded-l-none"
+                              aria-label={`Remove image ${index + 1}`}
+                              onClick={() => removeSelectedFile(index)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="font-semibold">Editing controls</div>
@@ -490,7 +634,9 @@ export function PostStudioDialog({
                       {visibilityMeta.label}
                     </div>
                     <div className="mt-3 text-xs uppercase tracking-wide text-muted-foreground">Media</div>
-                    <div className="mt-1 text-sm">{file ? file.name : "Text-only post"}</div>
+                    <div className="mt-1 text-sm">
+                      {files.length > 1 ? `${files.length} images` : file ? file.name : "Text-only post"}
+                    </div>
                   </div>
                   <Button variant="outline" className="gap-2" onClick={saveDraft}>
                     <Sparkles className="h-4 w-4" />
@@ -523,14 +669,29 @@ export function PostStudioDialog({
                     </div>
 
                     {file ? (
-                      <MediaPreview
-                        file={file}
-                        previewUrl={previewUrl}
-                        filter={getEffectiveFileType(file).startsWith("image/") ? filter : undefined}
-                        aspect={adjustments.aspect}
-                        rotation={adjustments.rotation}
-                        fit="cover"
-                      />
+                      <div className="space-y-3">
+                        <MediaPreview
+                          file={file}
+                          previewUrl={previewUrl}
+                          filter={getEffectiveFileType(file).startsWith("image/") ? filter : undefined}
+                          aspect={adjustments.aspect}
+                          rotation={adjustments.rotation}
+                          fit="cover"
+                        />
+                        {files.length > 1 && (
+                          <div className="flex justify-center gap-2">
+                            {files.map((entry, index) => (
+                              <button
+                                key={`${entry.name}-${entry.lastModified}-${index}`}
+                                type="button"
+                                aria-label={`Preview image ${index + 1}`}
+                                className={index === activeFileIndex ? "h-2 w-6 rounded-full bg-primary" : "h-2 w-2 rounded-full bg-muted-foreground/40"}
+                                onClick={() => setActiveFileIndex(index)}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     ) : (
                       <div className="rounded-[2rem] border bg-muted/40 px-6 py-20 text-center text-muted-foreground">
                         Text-only post

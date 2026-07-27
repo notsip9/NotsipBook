@@ -2,6 +2,7 @@
 
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api/client";
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing";
 import { openPromptDialog } from "@/components/providers/interaction-provider";
 
 type PromptAndReportUserInput = {
@@ -59,7 +60,7 @@ export async function promptAndReportUser({
     toast.success("Report submitted.");
     return true;
   } catch (error) {
-    toast.error(error instanceof Error ? error.message : "Unable to submit the report.");
+    toast.error(getUserFacingErrorMessage(error, "Unable to submit the report."));
     return false;
   }
 }

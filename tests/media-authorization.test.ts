@@ -145,4 +145,48 @@ describe("media object authorization", () => {
       false,
     );
   });
+
+  it("authorizes media referenced by an ordered multi-image post", async () => {
+    let capturedWhere: unknown = null;
+    const multiImagePostPrisma = {
+      post: {
+        findMany: async (args: { where: unknown }) => {
+          capturedWhere = args.where;
+          return [{ userId: "author-1", visibility: PrivacyLevel.PUBLIC }];
+        },
+      },
+      block: {
+        findFirst: async () => null,
+      },
+    } as unknown as PrismaClient;
+
+    assert.equal(
+      await canAccessMediaObject(multiImagePostPrisma, {
+        viewerId: "viewer-1",
+        media: {
+          ...baseMedia,
+          publicUrl: "/storage/notsipbook/gallery-second.jpg",
+        },
+      }),
+      true,
+    );
+    const where = capturedWhere as {
+      isArchived: boolean;
+      OR: [
+        { mediaUrl: { in: string[] } },
+        { mediaItems: { some: { mediaUrl: { in: string[] } } } },
+      ];
+    };
+    assert.equal(where.isArchived, false);
+    assert.ok(where.OR[0].mediaUrl.in.includes("/storage/notsipbook/gallery-second.jpg"));
+    assert.ok(
+      where.OR[1].mediaItems.some.mediaUrl.in.includes(
+        "/storage/notsipbook/gallery-second.jpg",
+      ),
+    );
+    assert.deepEqual(
+      where.OR[1].mediaItems.some.mediaUrl.in,
+      where.OR[0].mediaUrl.in,
+    );
+  });
 });

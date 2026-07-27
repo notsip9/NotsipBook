@@ -5,6 +5,7 @@ import { ArrowDownLeft, ArrowUpRight, LockKeyhole, ShieldCheck, Wallet } from "l
 import { toast } from "sonner";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { apiFetch } from "@/lib/api/client";
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing";
 import { useAppShell } from "@/components/providers/app-shell-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -104,7 +105,7 @@ export function WalletDialog() {
       setUnlockPin("");
       setStep("wallet");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to unlock your wallet.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to unlock your wallet."));
     } finally {
       setSubmitting(false);
     }
@@ -136,7 +137,7 @@ export function WalletDialog() {
       setSetupPin("");
       setSetupConfirmPin("");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to create your wallet PIN.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to create your wallet PIN."));
       setSubmitting(false);
     }
   }

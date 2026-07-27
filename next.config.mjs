@@ -7,7 +7,7 @@ const __dirname = path.dirname(__filename)
 const isExportBuild = process.env.NEXT_OUTPUT_MODE === "export"
 const defaultApiProxyOrigin =
   process.env.NODE_ENV === "production"
-    ? "https://notsipbook-production.up.railway.app"
+    ? "https://notsipbook-api-production.up.railway.app"
     : "http://127.0.0.1:4000"
 const apiProxyOrigin = (process.env.API_PROXY_ORIGIN || defaultApiProxyOrigin).replace(/\/$/, "")
 

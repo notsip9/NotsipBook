@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Users, Plus, ChevronRight, MessagesSquare, Link2, ShieldCheck } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useAppShell } from "@/components/providers/app-shell-provider";
 import { cn } from "@/lib/utils";
@@ -138,7 +139,7 @@ export function Communities() {
       focusCommunity(payload.community.id);
       toast.success("Community created. Add or attach groups inside it next.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to create the community.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to create the community."));
     }
   }
 
@@ -152,7 +153,7 @@ export function Communities() {
       await refreshStandaloneGroups();
       openChat({ chatId: payload.chatId });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to create that group.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to create that group."));
     }
   }
 
@@ -220,7 +221,7 @@ export function Communities() {
         openChat({ chatId: payload.group.chatId });
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to create that group.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to create that group."));
     }
   }
 
@@ -264,7 +265,7 @@ export function Communities() {
       await refreshAll();
       focusCommunity(community.id);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to attach that group.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to attach that group."));
     }
   }
 
@@ -290,7 +291,7 @@ export function Communities() {
       await refreshAll();
       focusCommunity(community.id);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to attach that group.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to attach that group."));
     }
   }
 
@@ -311,7 +312,7 @@ export function Communities() {
       toast.success("Request sent to the group admins.");
       await refreshAll();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to request access to that group.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to request access to that group."));
     }
   }
 
@@ -321,7 +322,7 @@ export function Communities() {
       const payload = await apiFetch<{ items: PendingRequest[] }>(`/chats/${state.chatId}/join-requests`);
       setPendingRequests(payload.items);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to load pending requests.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to load pending requests."));
       setPendingRequests([]);
     } finally {
       setRequestsLoading(false);
@@ -368,7 +369,7 @@ export function Communities() {
       await refreshAll();
       toast.success(decision === "approve" ? "Member approved." : "Request rejected.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to update that request.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to update that request."));
     } finally {
       setRequestActionId(null);
     }

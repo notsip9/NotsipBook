@@ -175,10 +175,23 @@ async function canViewPostMedia(
 ) {
   const posts = await prisma.post.findMany({
     where: {
-      mediaUrl: {
-        in: input.urlVariants,
-      },
       isArchived: false,
+      OR: [
+        {
+          mediaUrl: {
+            in: input.urlVariants,
+          },
+        },
+        {
+          mediaItems: {
+            some: {
+              mediaUrl: {
+                in: input.urlVariants,
+              },
+            },
+          },
+        },
+      ],
     },
     select: {
       userId: true,

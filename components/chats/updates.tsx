@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Camera, Download, Eye, ImageIcon, Link2, LoaderCircle, MoreVertical, PenSquare, Play, Plus, Search, SendHorizontal, Volume2, VolumeX, X } from "lucide-react";
 import { toast } from "sonner";
@@ -16,7 +17,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { apiFetch, isNetworkConnectionError } from "@/lib/api/client";
-import { getMediaUploadStageLabel, uploadMediaFile } from "@/lib/api/upload-media";
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing";
+import {
+  discardUploadedMedia,
+  getMediaUploadStageLabel,
+  uploadMediaFileWithDetails,
+} from "@/lib/api/upload-media";
 import { warmMediaCacheBatch } from "@/lib/media/cache";
 import {
   canRunBackgroundRefresh,
@@ -36,6 +42,11 @@ import {
   validateUploadBasics,
   validateVideoDurationForPurpose,
 } from "@/lib/media/upload-policy";
+import {
+  createOfflineOutboxId,
+  saveOfflineOutboxRecord,
+  storeOfflineFile,
+} from "@/lib/offline/outbox";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useAppShell } from "@/components/providers/app-shell-provider";
 import { AdaptiveVideo } from "@/components/media/adaptive-video";
@@ -53,6 +64,7 @@ type UpdateItem = {
   id: string;
   mediaUrl: string;
   thumbnailUrl: string | null;
+  mediaType?: "IMAGE" | "VIDEO";
   caption: string | null;
   visibility: "PUBLIC" | "FRIENDS_ONLY" | "PRIVATE";
   createdAt: string;
@@ -90,6 +102,10 @@ type StatusDraftItem = {
 
 function isVideoUrl(url: string) {
   return /\.(mp4|webm|mov|m4v|m3u8)(\?|#|$)/i.test(url);
+}
+
+function isVideoUpdate(update: Pick<UpdateItem, "mediaType" | "mediaUrl">) {
+  return update.mediaType === "VIDEO" || isVideoUrl(update.mediaUrl);
 }
 
 function formatStamp(value: string) {
@@ -382,7 +398,7 @@ export function Updates() {
   useEffect(() => {
     if (!viewerOpen || !currentItem || paused) return;
     setProgress(0);
-    if (isVideoUrl(currentItem.mediaUrl)) {
+    if (isVideoUpdate(currentItem)) {
       return;
     }
 
@@ -408,7 +424,7 @@ export function Updates() {
 
   useEffect(() => {
     const video = viewerVideoRef.current;
-    if (!video || !viewerOpen || !currentItem || !isVideoUrl(currentItem.mediaUrl)) {
+    if (!video || !viewerOpen || !currentItem || !isVideoUpdate(currentItem)) {
       return;
     }
 
@@ -489,7 +505,7 @@ export function Updates() {
         }
         accepted.push(file);
       } catch (error) {
-        toast.error(`${file.name}: ${error instanceof Error ? error.message : "This file cannot be used as a status."}`);
+        toast.error(`${file.name}: ${getUserFacingErrorMessage(error, "This file cannot be used as a status.")}`);
       }
     }
 
@@ -542,17 +558,22 @@ export function Updates() {
       const publishedUpdates: UpdateItem[] = [];
       const failedItems: StatusDraftItem[] = [];
       const failures: string[] = [];
+      let queuedCount = 0;
 
       for (const [index, item] of createItems.entries()) {
         setActiveCreateItemId(item.id);
         const baseProgress = (index / createItems.length) * 100;
         const itemWeight = 100 / createItems.length;
         const setItemProgress = (value: number) => setCreateProgress(Math.min(99, baseProgress + itemWeight * value));
+        let uploadedMediaId: string | null = null;
+        let uploadedMediaUrl: string | null = null;
+        let statusPublished = false;
+        const clientRequestId = createOfflineOutboxId("status");
 
         try {
           let uploadFile = item.file;
           const fileType = getEffectiveFileType(item.file);
-          setCreateUploadStage(`Preparing ${item.file.name}...`);
+          setCreateUploadStage(`Preparing status ${index + 1}/${createItems.length}...`);
           setItemProgress(0.12);
 
           if (fileType.startsWith("image/")) {
@@ -560,7 +581,7 @@ export function Updates() {
           }
 
           setItemProgress(0.35);
-          const mediaUrl = await uploadMediaFile(uploadFile, "UPDATE", {
+          const uploadedMedia = await uploadMediaFileWithDetails(uploadFile, "UPDATE", {
             onStage: (stage) => {
               setCreateUploadStage(`${getMediaUploadStageLabel(stage)} (${index + 1}/${createItems.length})`);
               if (stage === "uploading") setItemProgress(0.5);
@@ -568,18 +589,83 @@ export function Updates() {
               if (stage === "ready") setItemProgress(0.82);
             },
           });
+          uploadedMediaId = uploadedMedia.id;
+          uploadedMediaUrl = uploadedMedia.url;
 
           setCreateUploadStage(`Publishing status ${index + 1}/${createItems.length}...`);
           setItemProgress(0.88);
           const payload = await apiFetch<{ update: UpdateItem }>("/updates", {
             method: "POST",
-            body: { mediaUrl, caption: createCaption || undefined, visibility: createVisibility },
+            body: {
+              mediaUrl: uploadedMedia.url,
+              caption: createCaption || undefined,
+              visibility: createVisibility,
+              clientRequestId,
+            },
           });
+          statusPublished = true;
           publishedUpdates.push(payload.update);
           setItemProgress(1);
         } catch (error) {
+          if (isNetworkConnectionError(error) && user?.id) {
+            try {
+              const queuedItems = createItems.slice(index);
+              for (const [queuedOffset, queuedItem] of queuedItems.entries()) {
+                const queuedFileType = getEffectiveFileType(queuedItem.file);
+                await saveOfflineOutboxRecord({
+                  id: queuedOffset === 0 ? clientRequestId : createOfflineOutboxId("status"),
+                  kind: "STATUS",
+                  userId: user.id,
+                  payload: {
+                    caption: createCaption || null,
+                    visibility: createVisibility,
+                    adjustments: createAdjustments,
+                  },
+                  files: [storeOfflineFile(queuedItem.file)],
+                  uploadedMedia:
+                    queuedOffset === 0 && uploadedMediaId && uploadedMediaUrl
+                      ? [
+                          {
+                            fileIndex: 0,
+                            id: uploadedMediaId,
+                            url: uploadedMediaUrl,
+                            type: queuedFileType.startsWith("video/") ? "VIDEO" : "IMAGE",
+                          },
+                        ]
+                      : [],
+                  createdAt: new Date().toISOString(),
+                  attempts: 0,
+                  lastError: null,
+                });
+              }
+              queuedCount += queuedItems.length;
+              break;
+            } catch (queueError) {
+              Sentry.captureException(queueError, {
+                tags: {
+                  feature: "status-offline-queue",
+                },
+              });
+            }
+          }
+
+          if (uploadedMediaId && !statusPublished) {
+            await discardUploadedMedia(uploadedMediaId).catch((cleanupError) => {
+              Sentry.captureException(cleanupError, {
+                tags: {
+                  feature: "status-publish-cleanup",
+                },
+              });
+            });
+          }
+          Sentry.captureException(error, {
+            tags: {
+              feature: "status-publish",
+              status_batch_index: String(index),
+            },
+          });
           failedItems.push(item);
-          failures.push(`${item.file.name}: ${error instanceof Error ? error.message : "Unable to post this status."}`);
+          failures.push("Couldn't post this status. Check your connection and try again.");
           if (isNetworkConnectionError(error)) {
             failedItems.push(...createItems.slice(index + 1));
             break;
@@ -601,7 +687,13 @@ export function Updates() {
         setCreateItems(failedItems);
         setActiveCreateItemId(failedItems[0]?.id ?? null);
         setCreateUploadStage(`${failures.length} item${failures.length === 1 ? "" : "s"} need retry.`);
-        toast.error(failures[0]);
+        toast.error(failures[0]!);
+      } else if (queuedCount > 0) {
+        setCreateOpen(false);
+        resetCreateComposer();
+        toast(`${queuedCount === 1 ? "Status" : `${queuedCount} statuses`} queued. ${
+          queuedCount === 1 ? "It" : "They"
+        } will post when the connection comes back.`);
       } else {
         setCreateOpen(false);
         resetCreateComposer();
@@ -609,7 +701,12 @@ export function Updates() {
         await refresh();
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to post status.");
+      Sentry.captureException(error, {
+        tags: {
+          feature: "status-publish",
+        },
+      });
+      toast.error("Couldn't post this status. Check your connection and try again.");
     } finally {
       setSaving(false);
       setTimeout(() => setCreateProgress(0), 200);
@@ -658,7 +755,7 @@ export function Updates() {
       setReplyDraft("");
       toast.success("Reply sent.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to reply to this status.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to reply to this status."));
     }
   }
 
@@ -721,7 +818,7 @@ export function Updates() {
             </button>
 
             {statusRailGroups.map((group) => {
-              const previewIsVideo = isVideoUrl(group.preview.mediaUrl);
+              const previewIsVideo = isVideoUpdate(group.preview);
               return (
                 <button
                   key={group.userId}
@@ -1140,7 +1237,7 @@ export function Updates() {
                   <Avatar className="h-10 w-10 border border-white/20"><AvatarImage src={currentGroup.user.profilePictureUrl ?? undefined} /><AvatarFallback>{currentGroup.user.username.slice(0, 2).toUpperCase()}</AvatarFallback></Avatar>
                   <div className="min-w-0 flex-1"><div className="truncate font-semibold">@{currentGroup.user.username}</div><div className="text-xs text-white/70">{formatStamp(currentItem.createdAt)}</div></div>
                   <a href={currentItem.mediaUrl} download className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10"><Download className="h-5 w-5" /></a>
-                  {isVideoUrl(currentItem.mediaUrl) && (
+                  {isVideoUpdate(currentItem) && (
                     <Button
                       variant="ghost"
                       size="icon"
@@ -1157,7 +1254,7 @@ export function Updates() {
               <div className="relative flex flex-1 items-center justify-center px-4 pt-20" onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerCancel={() => setPaused(false)}>
                 <button className="absolute inset-y-0 left-0 z-10 w-1/3" onClick={handlePrevious} />
                 <button className="absolute inset-y-0 right-0 z-10 w-1/3" onClick={handleNext} />
-                {isVideoUrl(currentItem.mediaUrl) ? (
+                {isVideoUpdate(currentItem) ? (
                   <AdaptiveVideo
                     ref={viewerVideoRef}
                     src={currentItem.mediaUrl}

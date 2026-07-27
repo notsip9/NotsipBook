@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch"
 import { useAppShell } from "@/components/providers/app-shell-provider"
 import { mutateApiResourceCache, setApiResourceCache, useApiResource } from "@/hooks/use-api-resource"
 import { apiFetch } from "@/lib/api/client"
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { useAuth } from "@/components/providers/auth-provider"
 import { usePwa } from "@/components/providers/pwa-provider"
 
@@ -120,7 +121,7 @@ export function SettingsDialog() {
       setSettingsOpen(false)
       toast.success("Settings updated.")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to update settings.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to update settings."))
     } finally {
       setSaving(false)
     }

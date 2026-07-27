@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type TouchEvent as ReactTouchEvent } from "react";
 import { format, isSameDay } from "date-fns";
 import {
@@ -34,9 +35,24 @@ import {
 import { toast } from "sonner";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { ApiError, apiFetch, isNetworkConnectionError } from "@/lib/api/client";
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing";
 import { normalizeResponsePayload } from "@/lib/api/normalize-response";
 import { markChatReadInCaches } from "@/lib/realtime/cache-sync";
-import { uploadMediaFile } from "@/lib/api/upload-media";
+import {
+  discardUploadedMedia,
+  uploadMediaFileWithDetails,
+} from "@/lib/api/upload-media";
+import {
+  OFFLINE_CHAT_MESSAGE_SENT_EVENT,
+  OFFLINE_CHAT_REACTION_SENT_EVENT,
+  createOfflineOutboxId,
+  readOfflineOutboxRecords,
+  restoreOfflineFile,
+  saveOfflineOutboxRecord,
+  storeOfflineFile,
+  type OfflineChatAttachmentRecord,
+  type OfflineChatTextRecord,
+} from "@/lib/offline/outbox";
 import { cn } from "@/lib/utils";
 import { useAppShell } from "@/components/providers/app-shell-provider";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -58,7 +74,6 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import {
   enqueueQueuedChatAction,
-  enqueueQueuedTextMessage,
   mutateChatConversationSnapshot,
   readQueuedChatActions,
   readChatConversationSnapshot,
@@ -134,6 +149,21 @@ type WalletSummaryPayload = {
     createdAt: string;
     note: string | null;
   }>;
+};
+
+type PendingAttachmentUpload = {
+  file: File;
+  messageType: ChatMessage["type"];
+  caption: string | null;
+  replyToId: string | undefined;
+  expiresAt: string | null;
+  metadata: Record<string, unknown>;
+  tempUrl: string;
+  failureMessage: string;
+  uploadedMediaId?: string;
+  uploadedMediaUrl?: string;
+  createdAt: string;
+  durablyQueued?: boolean;
 };
 
 function getDisappearingLabel(hours: number) {
@@ -482,6 +512,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
   const historyWarmupRef = useRef(false);
   const latestSyncAtRef = useRef(0);
   const messagesRef = useRef<ChatMessage[]>([]);
+  const pendingAttachmentUploadsRef = useRef<Map<string, PendingAttachmentUpload>>(new Map());
   const shouldStickToBottomRef = useRef(true);
   const scrollIntentRef = useRef<"idle" | "initial" | "bottom" | "preserve" | "prepend">("idle");
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
@@ -792,6 +823,8 @@ export function ChatRoom({ chatId }: { chatId: string }) {
   }, [isRecordingAudio, isRecordingPaused]);
 
   useEffect(() => {
+    const pendingUploads = pendingAttachmentUploadsRef.current;
+
     return () => {
       if (recordingGestureRef.current.holdTimeout) {
         clearTimeout(recordingGestureRef.current.holdTimeout);
@@ -821,6 +854,19 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       mediaRecorderRef.current?.stream.getTracks().forEach((track) => track.stop());
       recordingStreamRef.current?.getTracks().forEach((track) => track.stop());
       stopRecordingWaveformMonitor();
+      pendingUploads.forEach((pending) => {
+        URL.revokeObjectURL(pending.tempUrl);
+        if (pending.uploadedMediaId && !pending.durablyQueued) {
+          void discardUploadedMedia(pending.uploadedMediaId).catch((error) => {
+            Sentry.captureException(error, {
+              tags: {
+                feature: "chat-attachment-cleanup",
+              },
+            });
+          });
+        }
+      });
+      pendingUploads.clear();
     };
   }, [stopRecordingWaveformMonitor]);
 
@@ -840,8 +886,10 @@ export function ChatRoom({ chatId }: { chatId: string }) {
     return scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 120;
   }, []);
 
-  async function uploadMedia(file: File) {
-    return uploadMediaFile(file, "CHAT");
+  async function uploadMedia(file: File, failureMessage: string) {
+    return uploadMediaFileWithDetails(file, "CHAT", {
+      failureMessage,
+    });
   }
 
   const loadMessages = useCallback(async (
@@ -1016,7 +1064,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
           }
 
           removeQueuedChatAction(action.id);
-          toast.error(error instanceof Error ? error.message : "A queued chat action could not be completed.");
+          toast.error(getUserFacingErrorMessage(error, "A queued chat action could not be completed."));
         }
       }
     } finally {
@@ -1246,6 +1294,17 @@ export function ChatRoom({ chatId }: { chatId: string }) {
 
     const nearBottom = isNearBottom();
     scrollIntentRef.current = nearBottom || normalizedPayload.senderId === currentUserId ? "bottom" : "preserve";
+    const clientMessageId =
+      typeof normalizedPayload.metadata.clientMessageId === "string"
+        ? normalizedPayload.metadata.clientMessageId
+        : null;
+    if (clientMessageId) {
+      const pending = pendingAttachmentUploadsRef.current.get(clientMessageId);
+      if (pending) {
+        URL.revokeObjectURL(pending.tempUrl);
+        pendingAttachmentUploadsRef.current.delete(clientMessageId);
+      }
+    }
 
     setMessages((current) =>
       mergeMessage(
@@ -1263,6 +1322,191 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       }
     }
   }, [chatId, currentUserId, isNearBottom]);
+
+  useEffect(() => {
+    if (!user?.id) {
+      return;
+    }
+
+    let cancelled = false;
+    void readOfflineOutboxRecords(user.id)
+      .then((records) => {
+        if (cancelled) {
+          return;
+        }
+
+        const queuedItems = records.filter(
+          (record): record is OfflineChatAttachmentRecord | OfflineChatTextRecord =>
+            (record.kind === "CHAT_ATTACHMENT" || record.kind === "CHAT_TEXT") &&
+            record.payload.chatId === chatId,
+        );
+        const queuedAttachments = queuedItems.filter(
+          (record): record is OfflineChatAttachmentRecord =>
+            record.kind === "CHAT_ATTACHMENT",
+        );
+        queuedAttachments.forEach((record) => {
+          if (pendingAttachmentUploadsRef.current.has(record.payload.tempId) || record.files.length === 0) {
+            return;
+          }
+
+          const file = restoreOfflineFile(record.files[0]!);
+          const tempUrl = URL.createObjectURL(file);
+          const uploadedMedia = record.uploadedMedia[0];
+          pendingAttachmentUploadsRef.current.set(record.payload.tempId, {
+            file,
+            messageType: record.payload.messageType,
+            caption: record.payload.caption,
+            replyToId: record.payload.replyToId ?? undefined,
+            expiresAt: record.payload.expiresAt,
+            metadata: record.payload.metadata,
+            tempUrl,
+            failureMessage:
+              record.payload.messageType === "AUDIO" && record.payload.metadata.voiceMessage
+                ? "Couldn't send the voice message. Tap to retry."
+                : "Couldn't send this attachment. Tap to retry.",
+            uploadedMediaId: uploadedMedia?.id,
+            uploadedMediaUrl: uploadedMedia?.url,
+            createdAt: record.createdAt,
+            durablyQueued: true,
+          });
+          setMessages((current) => {
+            if (current.some((message) => message.id === record.payload.tempId)) {
+              return current;
+            }
+
+            return mergeMessage(current, {
+              id: record.payload.tempId,
+              chatId,
+              senderId: currentUserId,
+              type: record.payload.messageType,
+              content: record.payload.caption,
+              mediaUrl: tempUrl,
+              metadata: record.payload.metadata,
+              replyToId: record.payload.replyToId,
+              createdAt: record.createdAt,
+              updatedAt: record.createdAt,
+              editedAt: null,
+              deletedAt: null,
+              isDeleted: false,
+              expiresAt: record.payload.expiresAt,
+              forwardedCount: 0,
+              sender: {
+                id: currentUserId,
+                username: user.username,
+                profilePictureUrl: user.profilePictureUrl,
+              },
+              reads: [],
+              reactions: [],
+              replyTo: null,
+              isReadByViewer: true,
+              reactionsCount: 0,
+              readsCount: 1,
+              starsCount: 0,
+              starredByViewer: false,
+              playedByViewer: record.payload.messageType === "AUDIO",
+              deliveryStatus: "sent",
+              clientStatus: "queued",
+            });
+          });
+        });
+        const queuedTextMessages = queuedItems.filter(
+          (record): record is OfflineChatTextRecord => record.kind === "CHAT_TEXT",
+        );
+        queuedTextMessages.forEach((record) => {
+          setMessages((current) => {
+            if (current.some((message) => message.id === record.payload.tempId)) {
+              return current;
+            }
+
+            return mergeMessage(current, {
+              id: record.payload.tempId,
+              chatId,
+              senderId: currentUserId,
+              type: "TEXT",
+              content: record.payload.content,
+              mediaUrl: null,
+              metadata: {},
+              replyToId: record.payload.replyToId,
+              createdAt: record.createdAt,
+              updatedAt: record.createdAt,
+              editedAt: null,
+              deletedAt: null,
+              isDeleted: false,
+              expiresAt: record.payload.expiresAt,
+              forwardedCount: 0,
+              sender: {
+                id: currentUserId,
+                username: user.username,
+                profilePictureUrl: user.profilePictureUrl,
+              },
+              reads: [],
+              reactions: [],
+              replyTo: null,
+              isReadByViewer: true,
+              reactionsCount: 0,
+              readsCount: 1,
+              starsCount: 0,
+              starredByViewer: false,
+              playedByViewer: false,
+              deliveryStatus: "sent",
+              clientStatus: "queued",
+            });
+          });
+        });
+      })
+      .catch((error) => {
+        Sentry.captureException(error, {
+          tags: {
+            feature: "chat-offline-outbox-read",
+          },
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [chatId, currentUserId, user?.id, user?.profilePictureUrl, user?.username]);
+
+  useEffect(() => {
+    const handleOfflineMessageSent = (event: Event) => {
+      const detail = (event as CustomEvent<{
+        chatId: string;
+        tempId: string;
+        message: ChatMessage;
+      }>).detail;
+      if (!detail || detail.chatId !== chatId) {
+        return;
+      }
+
+      const pending = pendingAttachmentUploadsRef.current.get(detail.tempId);
+      if (pending) {
+        URL.revokeObjectURL(pending.tempUrl);
+        pendingAttachmentUploadsRef.current.delete(detail.tempId);
+      }
+      setMessages((current) => mergeMessage(
+        current.filter((message) => message.id !== detail.tempId),
+        normalizeResponsePayload(detail.message),
+      ));
+    };
+    const handleOfflineReactionSent = (event: Event) => {
+      const detail = (event as CustomEvent<{
+        messageId: string;
+        payload?: {
+          message?: ChatMessage;
+        };
+      }>).detail;
+      if (detail?.payload?.message) {
+        setMessages((current) => mergeMessage(current, normalizeResponsePayload(detail.payload!.message!)));
+      }
+    };
+
+    window.addEventListener(OFFLINE_CHAT_MESSAGE_SENT_EVENT, handleOfflineMessageSent);
+    window.addEventListener(OFFLINE_CHAT_REACTION_SENT_EVENT, handleOfflineReactionSent);
+    return () => {
+      window.removeEventListener(OFFLINE_CHAT_MESSAGE_SENT_EVENT, handleOfflineMessageSent);
+      window.removeEventListener(OFFLINE_CHAT_REACTION_SENT_EVENT, handleOfflineReactionSent);
+    };
+  }, [chatId]);
 
   const flushQueuedMessages = useCallback(async () => {
     if (!connected || outboxFlushInFlightRef.current) {
@@ -1282,6 +1526,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
             method: "POST",
             body: {
               chatId,
+              clientRequestId: queuedMessage.tempId,
               type: "TEXT",
               content: queuedMessage.content,
               replyToId: queuedMessage.replyToId ?? undefined,
@@ -1883,7 +2128,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
         setReplyingTo(null);
         setDraft("");
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Unable to edit the message.");
+        toast.error(getUserFacingErrorMessage(error, "Unable to edit the message."));
       }
       return;
     }
@@ -1952,6 +2197,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
         method: "POST",
         body: {
           chatId,
+          clientRequestId: tempId,
           type: "TEXT",
           content,
           replyToId: replyToId ?? undefined,
@@ -1961,13 +2207,47 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       handleIncomingMessage(payload.message);
     } catch (error) {
       if (error instanceof ApiError && error.status === 0) {
-        enqueueQueuedTextMessage(chatId, {
-          tempId,
-          content,
-          replyToId,
+        if (!user?.id) {
+          setMessages((current) =>
+            current.map((message) =>
+              message.id === tempId
+                ? {
+                    ...message,
+                    clientStatus: "failed",
+                  }
+                : message,
+            ),
+          );
+          toast.error("Couldn't send this message. Check your connection and try again.");
+          return;
+        }
+        await saveOfflineOutboxRecord({
+          id: tempId,
+          kind: "CHAT_TEXT",
+          userId: user.id,
+          payload: {
+            tempId,
+            chatId,
+            content,
+            replyToId,
+            expiresAt,
+          },
+          files: [],
+          uploadedMedia: [],
           createdAt,
-          expiresAt,
+          attempts: 0,
+          lastError: null,
         });
+        setMessages((current) =>
+          current.map((message) =>
+            message.id === tempId
+              ? {
+                  ...message,
+                  clientStatus: "queued",
+                }
+              : message,
+          ),
+        );
         toast("Message queued. It will send when the connection comes back.");
         return;
       }
@@ -1982,7 +2262,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
             : message,
         ),
       );
-      toast.error(error instanceof Error ? error.message : "Unable to send the message.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to send the message."));
     }
   }
 
@@ -2017,7 +2297,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       toast.success("Your 6-digit transfer PIN is ready.");
       void refreshWallet();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to save your transfer PIN.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to save your transfer PIN."));
     } finally {
       setSendingTransfer(false);
     }
@@ -2088,10 +2368,140 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       toast.success(`Payment completed: ${payload.transfer.amountNotsip} NB to @${otherMember.user.username}. FT Id ${payload.transfer.reference}.`);
       void refreshWallet();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to send NotsipBooks.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to send NotsipBooks."));
     } finally {
       setSendingTransfer(false);
     }
+  }
+
+  async function deliverPendingAttachment(tempId: string) {
+    const pending = pendingAttachmentUploadsRef.current.get(tempId);
+    if (!pending) {
+      return;
+    }
+
+    setMessages((current) =>
+      current.map((message) =>
+        message.id === tempId
+          ? {
+              ...message,
+              clientStatus: "sending",
+            }
+          : message,
+      ),
+    );
+    setUploadingLabel(pending.messageType === "AUDIO" && pending.metadata.voiceMessage ? "voice" : "attachment");
+
+    try {
+      if (!pending.uploadedMediaId || !pending.uploadedMediaUrl) {
+        const uploadedMedia = await uploadMedia(pending.file, pending.failureMessage);
+        pending.uploadedMediaId = uploadedMedia.id;
+        pending.uploadedMediaUrl = uploadedMedia.url;
+      }
+      const payload = await apiFetch<{ message: ChatMessage }>("/messages", {
+        method: "POST",
+        body: {
+          chatId,
+          clientRequestId: tempId,
+          type: pending.messageType,
+          content: pending.caption ?? undefined,
+          mediaUrl: pending.uploadedMediaUrl,
+          replyToId: pending.replyToId,
+          metadata: pending.metadata,
+          expiresAt: pending.expiresAt ?? undefined,
+        },
+      });
+      URL.revokeObjectURL(pending.tempUrl);
+      pendingAttachmentUploadsRef.current.delete(tempId);
+      setMessages((current) => current.filter((message) => message.id !== tempId));
+      handleIncomingMessage(payload.message);
+    } catch (error) {
+      if (!pendingAttachmentUploadsRef.current.has(tempId)) {
+        return;
+      }
+      if (isNetworkConnectionError(error) && user?.id) {
+        const uploadedMedia =
+          pending.uploadedMediaId && pending.uploadedMediaUrl
+            ? [
+                {
+                  fileIndex: 0,
+                  id: pending.uploadedMediaId,
+                  url: pending.uploadedMediaUrl,
+                  type: pending.messageType as "IMAGE" | "VIDEO" | "AUDIO" | "DOCUMENT",
+                },
+              ]
+            : [];
+        try {
+          await saveOfflineOutboxRecord({
+            id: tempId,
+            kind: "CHAT_ATTACHMENT",
+            userId: user.id,
+            payload: {
+              tempId,
+              chatId,
+              messageType: pending.messageType as "IMAGE" | "VIDEO" | "AUDIO" | "DOCUMENT",
+              caption: pending.caption,
+              replyToId: pending.replyToId ?? null,
+              expiresAt: pending.expiresAt,
+              metadata: pending.metadata,
+            },
+            files: [storeOfflineFile(pending.file)],
+            uploadedMedia,
+            createdAt: pending.createdAt,
+            attempts: 0,
+            lastError: null,
+          });
+          pending.durablyQueued = true;
+          setMessages((current) =>
+            current.map((message) =>
+              message.id === tempId
+                ? {
+                    ...message,
+                    clientStatus: "queued",
+                  }
+                : message,
+            ),
+          );
+          toast("Attachment queued. It will send when the connection comes back.");
+          return;
+        } catch (queueError) {
+          Sentry.captureException(queueError, {
+            tags: {
+              feature: "chat-attachment-offline-queue",
+            },
+          });
+        }
+      }
+      Sentry.captureException(error, {
+        tags: {
+          feature: pending.messageType === "AUDIO" && pending.metadata.voiceMessage
+            ? "voice-message-send"
+            : "chat-attachment-send",
+        },
+        extra: {
+          messageType: pending.messageType,
+          mimeType: pending.metadata.mimeType,
+          fileSizeBytes: pending.file.size,
+        },
+      });
+      setMessages((current) =>
+        current.map((message) =>
+          message.id === tempId
+            ? {
+                ...message,
+                clientStatus: "failed",
+              }
+            : message,
+        ),
+      );
+      toast.error(pending.failureMessage);
+    } finally {
+      setUploadingLabel(null);
+    }
+  }
+
+  function retryPendingAttachment(tempId: string) {
+    void deliverPendingAttachment(tempId);
   }
 
   async function sendFileMessage(file: File, additionalMetadata: Record<string, unknown> = {}) {
@@ -2109,6 +2519,17 @@ export function ChatRoom({ chatId }: { chatId: string }) {
           sender: replyingTo.sender,
         }
       : null;
+    const metadata: Record<string, unknown> = {
+      clientMessageId: tempId,
+      filename: file.name,
+      size: file.size,
+      mimeType: file.type,
+      ...additionalMetadata,
+    };
+    const failureMessage =
+      messageType === "AUDIO" && metadata.voiceMessage
+        ? "Couldn't send the voice message. Tap to retry."
+        : "Couldn't send this attachment. Tap to retry.";
 
     setMessages((current) => [
       ...current,
@@ -2119,12 +2540,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
         type: messageType,
         content: caption,
         mediaUrl: tempUrl,
-        metadata: {
-          filename: file.name,
-          size: file.size,
-          mimeType: file.type,
-          ...additionalMetadata,
-        },
+        metadata,
         replyToId: replyToId ?? null,
         createdAt,
         updatedAt: createdAt,
@@ -2157,49 +2573,23 @@ export function ChatRoom({ chatId }: { chatId: string }) {
         clientStatus: "sending",
       },
     ]);
-    setUploadingLabel(file.name);
+    pendingAttachmentUploadsRef.current.set(tempId, {
+      file,
+      messageType,
+      caption,
+      replyToId,
+      expiresAt,
+      metadata,
+      tempUrl,
+      failureMessage,
+      createdAt,
+    });
     setDraft("");
     setReplyingTo(null);
     setAttachmentOpen(false);
     window.setTimeout(() => scrollToBottom(), 30);
 
-    try {
-      const mediaUrl = await uploadMedia(file);
-      const payload = await apiFetch<{ message: ChatMessage }>("/messages", {
-        method: "POST",
-        body: {
-          chatId,
-          type: messageType,
-          content: caption ?? undefined,
-          mediaUrl,
-          replyToId: replyToId ?? undefined,
-          metadata: {
-            filename: file.name,
-            size: file.size,
-            mimeType: file.type,
-            ...additionalMetadata,
-          },
-          expiresAt: expiresAt ?? undefined,
-        },
-      });
-      URL.revokeObjectURL(tempUrl);
-      setMessages((current) => current.filter((message) => message.id !== tempId));
-      handleIncomingMessage(payload.message);
-    } catch (error) {
-      setMessages((current) =>
-        current.map((message) =>
-          message.id === tempId
-            ? {
-                ...message,
-                clientStatus: "failed",
-              }
-            : message,
-        ),
-      );
-      toast.error(error instanceof Error ? error.message : "Unable to upload the attachment.");
-    } finally {
-      setUploadingLabel(null);
-    }
+    await deliverPendingAttachment(tempId);
   }
 
   async function analyzeVoiceMessageBlob(blob: Blob) {
@@ -2401,7 +2791,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       setAttachmentOpen(false);
       window.setTimeout(() => scrollToBottom(), 30);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to send the item.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to send the item."));
     }
   }
 
@@ -2430,7 +2820,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       setAttachmentOpen(false);
       window.setTimeout(() => scrollToBottom(), 30);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to send the attachment.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to send the attachment."));
     }
   }
 
@@ -2453,7 +2843,32 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       setMessages((current) => mergeMessage(current, payload.message));
       setMessageInfo((current) => (current?.id === payload.message.id ? payload.message : current));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to react.");
+      if (isNetworkConnectionError(error) && user?.id) {
+        await saveOfflineOutboxRecord({
+          id: createOfflineOutboxId(`reaction-${messageId}`),
+          kind: "CHAT_REACTION",
+          userId: user.id,
+          payload: {
+            messageId,
+            emoji,
+          },
+          files: [],
+          uploadedMedia: [],
+          createdAt: new Date().toISOString(),
+          attempts: 0,
+          lastError: null,
+        }).catch((queueError) => {
+          Sentry.captureException(queueError, {
+            tags: {
+              feature: "chat-reaction-offline-queue",
+            },
+          });
+          throw queueError;
+        });
+        toast("Reaction queued. It will sync when the connection comes back.");
+        return;
+      }
+      toast.error(getUserFacingErrorMessage(error, "Unable to react."));
     }
   }
 
@@ -2478,7 +2893,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       setActionMessage((current) => (current?.id === payload.message.id ? payload.message : current));
       toast(payload.message.starredByViewer ? "Message starred." : "Message removed from starred.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to update starred messages.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to update starred messages."));
     }
   }
 
@@ -2507,7 +2922,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
         return;
       }
 
-      toast.error(error instanceof Error ? error.message : "Unable to remove the message.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to remove the message."));
     }
   }
 
@@ -2570,7 +2985,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
         return;
       }
 
-      toast.error(error instanceof Error ? error.message : "Unable to delete the message.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to delete the message."));
     }
   }
 
@@ -2583,7 +2998,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       const payload = await apiFetch<{ items: ForwardChatTarget[] }>("/chats?limit=50");
       setForwardTargets(payload.items.filter((entry) => entry.id !== chatId));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to load chats for forwarding.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to load chats for forwarding."));
       setForwardMessage(null);
     } finally {
       setLoadingForwardTargets(false);
@@ -2605,7 +3020,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       toast.success("Message forwarded.");
       setForwardMessage(null);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to forward the message.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to forward the message."));
     }
   }
 
@@ -2652,7 +3067,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       });
       toast.success(callType === "VIDEO" ? "Video call started." : "Voice call started.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to start the call.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to start the call."));
     }
   }
 
@@ -2721,7 +3136,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       await refreshChatData();
       toast.success(selectedFriends.length === 1 ? "Member added." : `${selectedFriends.length} members added.`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to add members.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to add members."));
     } finally {
       setSettingsActionId((current) => (current === "add-members" ? null : current));
     }
@@ -2757,7 +3172,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       await refreshChatData();
       toast.success(`@${member.user.username} is now an admin.`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to update that role.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to update that role."));
     } finally {
       setSettingsActionId((current) => (current === actionId ? null : current));
     }
@@ -2794,7 +3209,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       await refreshChatData();
       toast.success(`@${member.user.username} was removed.`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to remove that member.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to remove that member."));
     } finally {
       setSettingsActionId((current) => (current === actionId ? null : current));
     }
@@ -2827,7 +3242,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       await refreshChatData();
       toast.success("Chat cleared from your view.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to clear this chat.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to clear this chat."));
     } finally {
       setSettingsActionId((current) => (current === "clear-chat" ? null : current));
     }
@@ -2854,7 +3269,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       toast.success("Chat removed from your view.");
       closeChat();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to delete this chat.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to delete this chat."));
     } finally {
       setSettingsActionId((current) => (current === "delete-chat" ? null : current));
     }
@@ -2881,7 +3296,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       toast.success("You left the group.");
       closeChat();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to leave this group.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to leave this group."));
     } finally {
       setSettingsActionId((current) => (current === "leave-group" ? null : current));
     }
@@ -2908,7 +3323,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       toast.success("Group deleted.");
       closeChat();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to delete this group.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to delete this group."));
     } finally {
       setSettingsActionId((current) => (current === "delete-group" ? null : current));
     }
@@ -3069,7 +3484,11 @@ export function ChatRoom({ chatId }: { chatId: string }) {
         setRecordingSeconds(0);
 
         if (action === "send" && blob.size > 0) {
-          void prepareVoiceMessageUpload(blob, mimeType).then(({ file, metadata }) => sendFileMessage(file, metadata));
+          void prepareVoiceMessageUpload(blob, mimeType)
+            .then(({ file, metadata }) => sendFileMessage(file, metadata))
+            .catch(() => {
+              toast.error("Couldn't prepare the voice message. Please record it again.");
+            });
         }
       };
 
@@ -3084,9 +3503,10 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       return true;
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Microphone permission is required to record voice messages.",
+        getUserFacingErrorMessage(
+          error,
+          "Microphone permission is required to record voice messages.",
+        ),
       );
       return false;
     }
@@ -3670,6 +4090,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
                   onOpenActions={setActionMessage}
                   onToggleReaction={(messageId, emoji) => void handleReaction(messageId, emoji)}
                   onMarkVoiceMessagePlayed={(messageId, playbackRate) => handleMarkVoiceMessagePlayed(messageId, playbackRate)}
+                  onRetryAttachment={retryPendingAttachment}
                   registerMessageRef={(messageId, node) => {
                     messageRefs.current[messageId] = node;
                   }}
@@ -3726,7 +4147,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
 
         {uploadingLabel && (
           <div className="mb-2 rounded-2xl border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
-            Uploading <span className="font-medium text-foreground">{uploadingLabel}</span>
+            <span className="font-medium text-foreground">Sending...</span>
           </div>
         )}
 
@@ -3935,7 +4356,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
           name="chatDocumentUpload"
           ref={documentInputRef}
           type="file"
-          accept="application/pdf,text/plain"
+          accept=".pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,application/pdf,text/plain,text/csv,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip,application/x-zip-compressed"
           className="hidden"
           onChange={handleFileInput}
         />

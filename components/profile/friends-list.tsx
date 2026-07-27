@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { ApiError, apiFetch } from "@/lib/api/client"
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { mutateApiResourceCache, useApiResource } from "@/hooks/use-api-resource"
 import { useAppShell } from "@/components/providers/app-shell-provider"
 import { useRealtime } from "@/components/providers/realtime-provider"
@@ -106,7 +107,7 @@ export function FriendsList({ searchQuery, hideSearch = false }: FriendsListProp
       }
 
       await refresh()
-      toast.error(error instanceof Error ? error.message : "Unable to remove friend.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to remove friend."))
     }
   }
 
@@ -205,7 +206,7 @@ export function FriendsList({ searchQuery, hideSearch = false }: FriendsListProp
           <div className="mt-1 text-sm text-muted-foreground">
             {error.status === 0
               ? "No saved friends are available on this device yet. Open your friends list once while online so it stays available offline."
-              : error.message}
+              : getUserFacingErrorMessage(error, "Friends are unavailable right now.")}
           </div>
           <Button className="mt-4" onClick={() => void refresh()}>
             Retry

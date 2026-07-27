@@ -68,7 +68,9 @@ async function run() {
   loadEnvFile(envFile);
 
   const errors = [];
-  const apiHealthUrl = value("OPS_API_HEALTH_URL") || (value("APP_URL") ? joinUrl(value("APP_URL"), "/health") : "");
+  const apiHealthUrl =
+    value("OPS_API_HEALTH_URL") ||
+    (value("APP_URL") ? joinUrl(value("APP_URL"), "/api/health") : "");
   const walletHealthUrl =
     value("OPS_WALLET_HEALTH_URL") || (value("WALLET_SERVICE_URL") ? joinUrl(value("WALLET_SERVICE_URL"), "/health") : "");
 
@@ -111,7 +113,7 @@ async function run() {
     databaseOk = true;
     printCheck("database connectivity", true);
 
-    const [outboxBacklog, failedOutbox, pendingMedia, failedMedia, recentAuditLogs] = await Promise.all([
+    const [outboxBacklog, failedOutbox, pendingMedia, abandonedUploads, failedMedia, recentAuditLogs] = await Promise.all([
       prisma.appOutboxEvent.count({
         where: {
           status: {
@@ -128,6 +130,25 @@ async function run() {
         where: {
           processingStatus: "PENDING",
           deletedAt: null,
+          NOT: {
+            processingMetadata: {
+              path: ["uploadPending"],
+              equals: true,
+            },
+          },
+        },
+      }),
+      prisma.mediaObject.count({
+        where: {
+          processingStatus: "PENDING",
+          deletedAt: null,
+          createdAt: {
+            lte: new Date(Date.now() - 6 * 60 * 60 * 1000),
+          },
+          processingMetadata: {
+            path: ["uploadPending"],
+            equals: true,
+          },
         },
       }),
       prisma.mediaObject.count({
@@ -147,6 +168,7 @@ async function run() {
 
     printCheck("wallet outbox backlog", failedOutbox === 0, `${outboxBacklog} active, ${failedOutbox} failed`);
     printCheck("media processing backlog", failedMedia === 0, `${pendingMedia} pending, ${failedMedia} failed`);
+    printCheck("abandoned upload reservations", abandonedUploads === 0, `${abandonedUploads} stale`);
     printCheck("audit log table", true, `${recentAuditLogs} records in the last 24h`);
   } catch (error) {
     printCheck("database connectivity", false, error instanceof Error ? error.message : String(error));

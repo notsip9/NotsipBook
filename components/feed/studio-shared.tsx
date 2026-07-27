@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card"
 import { AdaptiveVideo } from "@/components/media/adaptive-video"
 import { cn } from "@/lib/utils"
 import { apiFetch } from "@/lib/api/client"
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { mutateApiResourceCachesMatching } from "@/hooks/use-api-resource"
 import { useAppShell } from "@/components/providers/app-shell-provider"
 import { openConfirmDialog } from "@/components/providers/interaction-provider"
@@ -290,7 +291,7 @@ export function OwnedPostCard({ post, onDeleted }: { post: OwnedPost; onDeleted?
       await onDeleted?.(post.id)
       toast.success("Post deleted.")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to delete this post.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to delete this post."))
     }
   }
 
@@ -372,7 +373,7 @@ export function OwnedReelCard({ reel, onDeleted }: { reel: OwnedReel; onDeleted?
       await onDeleted?.(reel.id)
       toast.success("Reel deleted.")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to delete this reel.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to delete this reel."))
     }
   }
 

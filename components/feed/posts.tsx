@@ -1,14 +1,15 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { Bookmark, Heart, Loader2, MessageCircle, MoreHorizontal, Repeat2, Send, Share2, Trash2, Volume2, VolumeX } from "lucide-react"
+import { Bookmark, ChevronLeft, ChevronRight, Heart, Loader2, MessageCircle, MoreHorizontal, Repeat2, Send, Share2, Trash2, Volume2, VolumeX } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { ApiError, apiFetch } from "@/lib/api/client"
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { mutateApiResourceCachesMatching, useApiResource } from "@/hooks/use-api-resource"
 import { useAppShell } from "@/components/providers/app-shell-provider"
 import { claimSharedFeedPlayback, releaseSharedFeedPlayback, useSharedFeedAudio } from "./shared-feed-audio"
@@ -35,6 +36,13 @@ const POSTS_POLL_INTERVAL_MS = 120000
 interface Post {
   id: string
   caption: string
+  media?: Array<{
+    id: string
+    url: string
+    thumbnailUrl: string | null
+    type: "IMAGE" | "VIDEO"
+    position: number
+  }>
   mediaUrl: string | null
   mediaThumbnailUrl: string | null
   mediaType: "TEXT" | "IMAGE" | "VIDEO"
@@ -151,6 +159,7 @@ function PostCard({
   const [expandedCaption, setExpandedCaption] = useState(false)
   const [showLikeBurst, setShowLikeBurst] = useState(false)
   const [isVideoPlaying, setIsVideoPlaying] = useState(false)
+  const [activeMediaIndex, setActiveMediaIndex] = useState(0)
   const [commentsOpen, setCommentsOpen] = useState(false)
   const [commentDraft, setCommentDraft] = useState("")
   const [submittingComment, setSubmittingComment] = useState(false)
@@ -171,6 +180,24 @@ function PostCard({
   })
   const comments = commentsData?.items ?? post.comments
   const following = post.viewerContext.isFollowingAuthor
+  const mediaItems = useMemo(
+    () =>
+      post.media?.length
+        ? [...post.media].sort((left, right) => left.position - right.position)
+        : post.mediaUrl
+          ? [
+              {
+                id: `legacy-${post.id}`,
+                url: post.mediaUrl,
+                thumbnailUrl: post.mediaThumbnailUrl,
+                type: post.mediaType === "VIDEO" ? ("VIDEO" as const) : ("IMAGE" as const),
+                position: 0,
+              },
+            ]
+          : [],
+    [post.id, post.media, post.mediaThumbnailUrl, post.mediaType, post.mediaUrl],
+  )
+  const activeMedia = mediaItems[activeMediaIndex] ?? mediaItems[0] ?? null
 
   const playPostVideo = useCallback(async () => {
     if (!videoRef.current) {
@@ -202,7 +229,7 @@ function PostCard({
   }, [highlighted, onHighlightConsumed])
 
   useEffect(() => {
-    if (post.mediaType !== "VIDEO" || !videoRef.current) {
+    if (activeMedia?.type !== "VIDEO" || !videoRef.current) {
       return
     }
 
@@ -226,7 +253,11 @@ function PostCard({
       observer.disconnect()
       releaseSharedFeedPlayback(post.id, video)
     }
-  }, [pausePostVideo, playPostVideo, post.id, post.mediaType, post.mediaUrl])
+  }, [activeMedia?.type, activeMedia?.url, pausePostVideo, playPostVideo, post.id])
+
+  useEffect(() => {
+    setActiveMediaIndex(0)
+  }, [post.id])
 
   useEffect(() => {
     if (!videoRef.current) {
@@ -296,7 +327,7 @@ function PostCard({
       }
 
       onPostUpdated(post)
-      toast.error(error instanceof Error ? error.message : "Unable to update this post right now.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to update this post right now."))
     }
   }
 
@@ -307,7 +338,7 @@ function PostCard({
       })
       onPostUpdated(payload.post)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to save this post.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to save this post."))
     }
   }
 
@@ -358,7 +389,7 @@ function PostCard({
       }))
       setCommentDraft("")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to post your comment.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to post your comment."))
     } finally {
       setSubmittingComment(false)
     }
@@ -401,7 +432,7 @@ function PostCard({
       const payload = await apiFetch<{ items: ChatTarget[] }>("/chats?limit=60")
       setSendTargets(payload.items)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to load chats.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to load chats."))
     } finally {
       setLoadingSendTargets(false)
     }
@@ -438,7 +469,7 @@ function PostCard({
       toast.success("Post sent.")
       setSendOpen(false)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to send this post.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to send this post."))
     } finally {
       setSendingToChatId(null)
     }
@@ -457,7 +488,7 @@ function PostCard({
       onPostUpdated(payload.post)
       toast.success(payload.reposted ? "Reposted to your network." : "Repost removed.")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to repost this.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to repost this."))
     } finally {
       setReposting(false)
     }
@@ -488,7 +519,7 @@ function PostCard({
       onPostDeleted(post.id)
       toast.success("Post deleted.")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to delete this post.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to delete this post."))
     } finally {
       setDeletingPost(false)
     }
@@ -525,7 +556,7 @@ function PostCard({
           : current,
       )
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to delete this comment.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to delete this comment."))
     }
   }
 
@@ -575,7 +606,7 @@ function PostCard({
     }
 
     lastTapRef.current = now
-    if (post.mediaType === "VIDEO") {
+    if (activeMedia?.type === "VIDEO") {
       tapTimeoutRef.current = window.setTimeout(() => {
         toggleMuted()
         tapTimeoutRef.current = null
@@ -656,7 +687,7 @@ function PostCard({
         </DropdownMenu>
       </div>
 
-      {post.mediaUrl && (
+      {activeMedia && (
         <div className="px-3 pb-3 md:px-4">
           <div className="relative overflow-hidden rounded-[1.75rem] border border-border/60 bg-[#f4f4f5] dark:bg-[#04070f]">
             {showLikeBurst && (
@@ -671,11 +702,11 @@ function PostCard({
               onPointerUp={handleMediaPointerUp}
               onContextMenu={(event) => event.preventDefault()}
             >
-              {post.mediaType === "VIDEO" ? (
+              {activeMedia.type === "VIDEO" ? (
                 <AdaptiveVideo
                   ref={videoRef}
-                  src={post.mediaUrl}
-                  poster={post.mediaThumbnailUrl ?? undefined}
+                  src={activeMedia.url}
+                  poster={activeMedia.thumbnailUrl ?? undefined}
                   className="h-full w-full object-contain"
                   loop
                   playsInline
@@ -690,8 +721,8 @@ function PostCard({
                 />
               ) : (
                 <img
-                  src={post.mediaUrl}
-                  alt="Post content"
+                  src={activeMedia.url}
+                  alt={`Post content ${activeMediaIndex + 1} of ${mediaItems.length}`}
                   className="h-full w-full object-contain"
                   draggable={false}
                   style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
@@ -700,7 +731,7 @@ function PostCard({
                 />
               )}
 
-              {post.mediaType === "VIDEO" && (
+              {activeMedia.type === "VIDEO" && (
                 <>
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 to-transparent" />
                   <div className="absolute bottom-4 left-4 rounded-full bg-black/55 px-3 py-1 text-xs font-medium text-white">
@@ -721,13 +752,70 @@ function PostCard({
                   </Button>
                 </>
               )}
+
+              {mediaItems.length > 1 && (
+                <>
+                  {activeMediaIndex > 0 && (
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="secondary"
+                      className="absolute left-3 top-1/2 z-20 h-10 w-10 -translate-y-1/2 rounded-full bg-black/55 text-white hover:bg-black/70"
+                      aria-label="Previous image"
+                      onClick={(event) => {
+                        event.preventDefault()
+                        event.stopPropagation()
+                        setActiveMediaIndex((current) => Math.max(0, current - 1))
+                      }}
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                    </Button>
+                  )}
+                  {activeMediaIndex < mediaItems.length - 1 && (
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="secondary"
+                      className="absolute right-3 top-1/2 z-20 h-10 w-10 -translate-y-1/2 rounded-full bg-black/55 text-white hover:bg-black/70"
+                      aria-label="Next image"
+                      onClick={(event) => {
+                        event.preventDefault()
+                        event.stopPropagation()
+                        setActiveMediaIndex((current) => Math.min(mediaItems.length - 1, current + 1))
+                      }}
+                    >
+                      <ChevronRight className="h-5 w-5" />
+                    </Button>
+                  )}
+                  <div className="pointer-events-none absolute right-3 top-3 z-20 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
+                    {activeMediaIndex + 1}/{mediaItems.length}
+                  </div>
+                </>
+              )}
             </div>
 
-            {post.mediaType === "VIDEO" && !isVideoPlaying && (
+            {activeMedia.type === "VIDEO" && !isVideoPlaying && (
               <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
                 <div className="rounded-full bg-black/35 px-4 py-2 text-sm text-white backdrop-blur">
                   Video paused
                 </div>
+              </div>
+            )}
+
+            {mediaItems.length > 1 && (
+              <div className="absolute inset-x-0 bottom-3 z-20 flex justify-center gap-1.5">
+                {mediaItems.map((item, index) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-label={`Show image ${index + 1}`}
+                    className={cn(
+                      "h-2 rounded-full bg-white shadow-sm transition-all",
+                      index === activeMediaIndex ? "w-6" : "w-2 opacity-70",
+                    )}
+                    onClick={() => setActiveMediaIndex(index)}
+                  />
+                ))}
               </div>
             )}
           </div>

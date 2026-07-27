@@ -1,7 +1,9 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { invalidateRuntimeConfig, isEmbeddedTokenAuthEnabled, resolveApiBaseUrl } from "@/lib/api/runtime";
 import { normalizeResponsePayload } from "@/lib/api/normalize-response";
+import { isSafeUserFacingMessage } from "@/lib/errors/user-facing";
 let refreshPromise: Promise<boolean> | null = null;
 let sessionPreflightPromise: Promise<boolean> | null = null;
 let lastSessionPreflightAt = 0;
@@ -12,7 +14,6 @@ const AUTH_REQUEST_TIMEOUT_MS = 6_000;
 const ACCESS_TOKEN_STORAGE_KEY = "nb:auth:access-token:v1";
 const REFRESH_TOKEN_STORAGE_KEY = "nb:auth:refresh-token:v1";
 const OFFLINE_MESSAGE = "Connection unavailable right now. Saved content on this device is still available.";
-
 type JsonBody =
   | Record<string, unknown>
   | Array<Record<string, unknown>>
@@ -64,7 +65,7 @@ function isUploadLikeRequest(path: string, init: ApiFetchInit) {
   );
 }
 
-export function isNetworkConnectionError(error: unknown) {
+export function isNetworkConnectionError(error: unknown): boolean {
   if (error instanceof ApiError) {
     return error.status === 0;
   }
@@ -74,13 +75,17 @@ export function isNetworkConnectionError(error: unknown) {
   }
 
   const normalizedMessage = error.message.toLowerCase();
-  return (
+  if (
     normalizedMessage.includes("failed to fetch") ||
     normalizedMessage.includes("networkerror") ||
     normalizedMessage.includes("network request failed") ||
     normalizedMessage.includes("no live connection") ||
     normalizedMessage.includes("connection unavailable")
-  );
+  ) {
+    return true;
+  }
+
+  return "cause" in error && error.cause ? isNetworkConnectionError(error.cause) : false;
 }
 
 function buildFriendlyNetworkMessage(error: unknown, context: { upload: boolean }) {
@@ -96,12 +101,7 @@ function buildFriendlyNetworkMessage(error: unknown, context: { upload: boolean 
       : "The request was interrupted before it finished. Please try again.";
   }
 
-  const rawMessage =
-    error instanceof Error
-      ? error.message
-      : typeof error === "string"
-        ? error
-        : OFFLINE_MESSAGE;
+  const rawMessage = error instanceof Error ? error.message : typeof error === "string" ? error : "";
   const normalizedMessage = rawMessage.toLowerCase();
 
   if (
@@ -113,7 +113,65 @@ function buildFriendlyNetworkMessage(error: unknown, context: { upload: boolean 
     return OFFLINE_MESSAGE;
   }
 
-  return rawMessage || OFFLINE_MESSAGE;
+  return OFFLINE_MESSAGE;
+}
+
+function getStatusFallbackMessage(status: number) {
+  if (status === 400 || status === 422) {
+    return "That request could not be completed. Check the information and try again.";
+  }
+
+  if (status === 401) {
+    return "Your session has expired. Sign in again.";
+  }
+
+  if (status === 403) {
+    return "You don't have permission to do that.";
+  }
+
+  if (status === 404) {
+    return "That item is no longer available.";
+  }
+
+  if (status === 409) {
+    return "This information changed elsewhere. Refresh and try again.";
+  }
+
+  if (status === 413) {
+    return "This file is too large to upload.";
+  }
+
+  if (status === 429) {
+    return "Too many requests are happening at once. Please wait a moment and try again.";
+  }
+
+  return "Something went wrong. Please try again.";
+}
+
+function normalizeUserFacingApiMessage(message: unknown, status: number) {
+  if (typeof message !== "string") {
+    return getStatusFallbackMessage(status);
+  }
+
+  const normalized = message.trim();
+  if (!isSafeUserFacingMessage(normalized)) {
+    return getStatusFallbackMessage(status);
+  }
+
+  return normalized;
+}
+
+function reportApiFailure(error: unknown, input: { path: string; method: string; status: number }) {
+  Sentry.captureException(error instanceof Error ? error : new Error("API request failed"), {
+    tags: {
+      feature: "api-client",
+      request_method: input.method,
+      response_status: String(input.status),
+    },
+    extra: {
+      path: input.path,
+    },
+  });
 }
 
 function shouldAttemptRefresh(path: string) {
@@ -394,6 +452,11 @@ export async function apiFetch<T>(path: string, init: ApiFetchInit = {}, options
           throw retryError;
         }
 
+        reportApiFailure(retryError, {
+          path,
+          method: requestMethod,
+          status: 0,
+        });
         throw new ApiError(
           buildFriendlyNetworkMessage(retryError, networkContext),
           0,
@@ -404,6 +467,11 @@ export async function apiFetch<T>(path: string, init: ApiFetchInit = {}, options
         throw error;
       }
 
+      reportApiFailure(error, {
+        path,
+        method: requestMethod,
+        status: 0,
+      });
       throw new ApiError(
         buildFriendlyNetworkMessage(error, networkContext),
         0,
@@ -437,10 +505,19 @@ export async function apiFetch<T>(path: string, init: ApiFetchInit = {}, options
       clearStoredAuthTokens();
     }
 
-    const message =
-      response.status === 429
-        ? "Too many requests are happening at once. Please wait a moment and try again."
-        : payload?.message ?? "Request failed.";
+    const technicalMessage = payload?.message ?? `Request failed with status ${response.status}.`;
+    if (
+      response.status >= 500 ||
+      typeof technicalMessage !== "string" ||
+      !isSafeUserFacingMessage(technicalMessage)
+    ) {
+      reportApiFailure(new Error(typeof technicalMessage === "string" ? technicalMessage : "API request failed"), {
+        path,
+        method: (init.method ?? "GET").toUpperCase(),
+        status: response.status,
+      });
+    }
+    const message = normalizeUserFacingApiMessage(technicalMessage, response.status);
 
     throw new ApiError(message, response.status, payload?.details);
   }

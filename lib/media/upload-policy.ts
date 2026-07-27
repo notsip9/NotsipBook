@@ -11,6 +11,19 @@ export type UploadPolicy = {
 };
 
 const MB = 1024 * 1024;
+const DOCUMENT_MIME_TYPES = [
+  "application/pdf",
+  "text/plain",
+  "text/csv",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/zip",
+  "application/x-zip-compressed",
+] as const;
 const MIME_TYPES_BY_EXTENSION: Record<string, string> = {
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -33,6 +46,14 @@ const MIME_TYPES_BY_EXTENSION: Record<string, string> = {
   ogg: "audio/ogg",
   pdf: "application/pdf",
   txt: "text/plain",
+  csv: "text/csv",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ppt: "application/vnd.ms-powerpoint",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  zip: "application/zip",
 };
 const BLOCKED_MIME_TYPES = new Set(["image/svg+xml"]);
 
@@ -70,19 +91,19 @@ export const UPLOAD_POLICIES: Record<UploadPurpose, UploadPolicy> = {
     maxBytes: 120 * MB,
     maxVideoDurationSeconds: 10 * 60,
     allowedMimePrefixes: ["image/", "video/", "audio/"],
-    allowedMimeTypes: ["application/pdf", "text/plain"],
+    allowedMimeTypes: [...DOCUMENT_MIME_TYPES],
   },
   DOCUMENT: {
     label: "document",
     maxBytes: 80 * MB,
     allowedMimePrefixes: ["image/"],
-    allowedMimeTypes: ["application/pdf", "text/plain"],
+    allowedMimeTypes: [...DOCUMENT_MIME_TYPES],
   },
   OTHER: {
     label: "file",
     maxBytes: 80 * MB,
     allowedMimePrefixes: ["image/", "video/", "audio/"],
-    allowedMimeTypes: ["application/pdf", "text/plain"],
+    allowedMimeTypes: [...DOCUMENT_MIME_TYPES],
   },
 };
 
@@ -115,7 +136,11 @@ export function inferMimeTypeFromName(filename: string | null | undefined) {
 
 export function getEffectiveFileType(file: Pick<File, "type" | "name">) {
   const explicitType = file.type?.trim();
-  return explicitType || inferMimeTypeFromName(file.name) || "application/octet-stream";
+  if (explicitType && explicitType !== "application/octet-stream") {
+    return explicitType;
+  }
+
+  return inferMimeTypeFromName(file.name) || explicitType || "application/octet-stream";
 }
 
 export function isMimeTypeAllowed(mimeType: string, policy: UploadPolicy) {

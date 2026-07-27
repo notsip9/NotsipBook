@@ -5,6 +5,7 @@ export type MediaDelivery = {
   mediaId: string | null;
   url: string | null;
   thumbnailUrl: string | null;
+  mimeType: string | null;
 };
 
 export type MediaDeliveryResolver = (
@@ -19,6 +20,7 @@ function createDefaultMediaDelivery(url: string | null | undefined): MediaDelive
     mediaId: null,
     url: typeof url === "string" ? url : null,
     thumbnailUrl: null,
+    mimeType: null,
   };
 }
 
@@ -86,6 +88,7 @@ export async function createMediaDeliveryResolver(
       publicUrl: true,
       thumbnailUrl: true,
       streamingUrl: true,
+      mimeType: true,
     },
   });
 
@@ -112,6 +115,7 @@ export async function createMediaDeliveryResolver(
       mediaId: mediaObject.id,
       url: options.preferStreaming && mediaObject.streamingUrl ? mediaObject.streamingUrl : mediaObject.publicUrl,
       thumbnailUrl: mediaObject.thumbnailUrl,
+      mimeType: mediaObject.mimeType,
     };
   };
 }

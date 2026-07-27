@@ -551,6 +551,7 @@ model Message {
   id             String      @id @default(uuid())
   chatId         String      @map("chat_id")
   senderId       String      @map("sender_id")
+  clientRequestId String?     @map("client_request_id")
   type           MessageType
   content        String?
   mediaUrl       String?     @map("media_url")
@@ -577,6 +578,7 @@ model Message {
   @@index([chatId, createdAt])
   @@index([senderId, createdAt])
   @@index([expiresAt])
+  @@unique([senderId, clientRequestId])
   @@map("messages")
 }
 
@@ -637,6 +639,7 @@ model MessageStar {
 model Post {
   id         String        @id @default(uuid())
   userId     String        @map("user_id")
+  clientRequestId String?   @map("client_request_id")
   caption    String
   mediaUrl   String?       @map("media_url")
   mediaType  PostMediaType @default(TEXT) @map("media_type")
@@ -650,11 +653,29 @@ model Post {
   bookmarks PostBookmark[]
   comments  PostComment[]
   likes     PostLike[]
+  mediaItems PostMedia[]
   reposts   PostRepost[]
 
   @@index([userId, createdAt])
   @@index([visibility, createdAt])
+  @@unique([userId, clientRequestId])
   @@map("posts")
+}
+
+model PostMedia {
+  id        String        @id @default(uuid())
+  postId    String        @map("post_id")
+  mediaUrl  String        @map("media_url")
+  mediaType PostMediaType @map("media_type")
+  position  Int
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, position])
+  @@index([postId])
+  @@index([mediaUrl])
+  @@map("post_media")
 }
 
 model PostLike {
@@ -795,6 +816,7 @@ model ReelRepost {
 model Update {
   id         String       @id @default(uuid())
   userId     String       @map("user_id")
+  clientRequestId String?  @map("client_request_id")
   mediaUrl   String       @map("media_url")
   caption    String?
   visibility PrivacyLevel @default(PUBLIC)
@@ -806,6 +828,7 @@ model Update {
 
   @@index([userId, createdAt])
   @@index([expiresAt])
+  @@unique([userId, clientRequestId])
   @@map("updates")
 }
 

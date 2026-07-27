@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getOrSetJsonCache, invalidateJsonCachePrefix } from "../../lib/cache";
 import { collectUniqueFeedItems, getRecencyScore as getWindowedRecencyScore, getStableJitter, rankAndMixFeed } from "../../lib/feed-ranking";
 import { badRequest, forbidden, notFound } from "../../lib/errors";
+import { runIdempotentCreate } from "../../lib/idempotency";
 import { deleteMediaObject, deleteMediaObjectsByPrefix } from "../../lib/media";
 import type { MediaDeliveryResolver } from "../../lib/media-delivery";
 import { createNotification } from "../../lib/notifications";
@@ -15,21 +16,61 @@ import { getAcceptedFriendIds } from "../../lib/social";
 import { relativeOrAbsoluteUrlSchema } from "../../lib/url";
 import { assertCanViewContent, buildAccessibleContentWhere, buildUnblockedAuthorWhere } from "../../lib/visibility";
 
+const MAX_POST_MEDIA_ITEMS = 10;
+const postMediaItemSchema = z.object({
+  url: relativeOrAbsoluteUrlSchema,
+  type: z.enum([PostMediaType.IMAGE, PostMediaType.VIDEO]),
+});
+
 const createPostSchema = z
   .object({
     caption: z.string().max(2200).default(""),
+    clientRequestId: z.string().min(1).max(120).optional(),
     mediaUrl: relativeOrAbsoluteUrlSchema.nullable().optional(),
     mediaType: z.nativeEnum(PostMediaType).default(PostMediaType.TEXT),
+    media: z.array(postMediaItemSchema).max(MAX_POST_MEDIA_ITEMS).optional(),
     visibility: z.nativeEnum(PrivacyLevel).default(PrivacyLevel.PUBLIC),
   })
   .superRefine((value, ctx) => {
-    if (value.mediaType !== PostMediaType.TEXT && !value.mediaUrl) {
+    const media = value.media?.length
+      ? value.media
+      : value.mediaUrl && value.mediaType !== PostMediaType.TEXT
+        ? [{ url: value.mediaUrl, type: value.mediaType }]
+        : [];
+
+    if (value.mediaType !== PostMediaType.TEXT && media.length === 0) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "Media URL is required for non-text posts.",
       });
     }
+
+    if (new Set(media.map((item) => item.url)).size !== media.length) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "The same media cannot be added to a post more than once.",
+      });
+    }
+
+    if (media.length > 1 && media.some((item) => item.type === PostMediaType.VIDEO)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Video posts support one video at a time.",
+      });
+    }
   });
+
+function getRequestedPostMedia(body: z.infer<typeof createPostSchema>) {
+  if (body.media?.length) {
+    return body.media;
+  }
+
+  if (body.mediaUrl && body.mediaType !== PostMediaType.TEXT) {
+    return [{ url: body.mediaUrl, type: body.mediaType }];
+  }
+
+  return [];
+}
 
 const commentSchema = z.object({
   content: z.string().min(1).max(1000),
@@ -72,6 +113,17 @@ function getPostSelect(viewerId: string, options: { includePreviewComments?: boo
     caption: true,
     mediaUrl: true,
     mediaType: true,
+    mediaItems: {
+      orderBy: {
+        position: "asc" as const,
+      },
+      select: {
+        id: true,
+        mediaUrl: true,
+        mediaType: true,
+        position: true,
+      },
+    },
     visibility: true,
     shareCount: true,
     createdAt: true,
@@ -131,20 +183,46 @@ function serializePostForViewer(
     mediaId: null,
     url: typeof url === "string" ? url : null,
     thumbnailUrl: null,
+    mimeType: null,
   }),
 ) {
   const isFollowingAuthor = post.user.followers.length > 0;
-  const mediaDelivery =
-    post.mediaUrl && post.mediaType === PostMediaType.VIDEO
-      ? resolveMedia(post.mediaUrl, { preferStreaming: true })
-      : resolveMedia(post.mediaUrl);
+  const sourceMediaItems =
+    Array.isArray(post.mediaItems) && post.mediaItems.length > 0
+      ? post.mediaItems
+      : post.mediaUrl
+        ? [
+            {
+              id: `legacy-${post.id}`,
+              mediaUrl: post.mediaUrl,
+              mediaType: post.mediaType,
+              position: 0,
+            },
+          ]
+        : [];
+  const media = sourceMediaItems.map((item: any) => {
+    const delivery =
+      item.mediaType === PostMediaType.VIDEO
+        ? resolveMedia(item.mediaUrl, { preferStreaming: true })
+        : resolveMedia(item.mediaUrl);
+
+    return {
+      id: item.id,
+      url: delivery.url ?? item.mediaUrl,
+      thumbnailUrl: item.mediaType === PostMediaType.VIDEO ? delivery.thumbnailUrl : null,
+      type: item.mediaType,
+      position: item.position,
+    };
+  });
+  const primaryMedia = media[0] ?? null;
 
   return {
     id: post.id,
     caption: post.caption,
-    mediaUrl: mediaDelivery.url,
-    mediaThumbnailUrl: post.mediaType === PostMediaType.VIDEO ? mediaDelivery.thumbnailUrl : null,
-    mediaType: post.mediaType,
+    media,
+    mediaUrl: primaryMedia?.url ?? null,
+    mediaThumbnailUrl: primaryMedia?.thumbnailUrl ?? null,
+    mediaType: primaryMedia?.type ?? PostMediaType.TEXT,
     visibility: post.visibility,
     shareCount: post.shareCount,
     createdAt: post.createdAt,
@@ -167,6 +245,15 @@ function serializePostForViewer(
       isOwnAuthor: post.user.id === viewerId,
     },
   };
+}
+
+function getPostMediaUrls(post: { mediaUrl?: string | null; mediaItems?: Array<{ mediaUrl: string }> }) {
+  const urls = post.mediaItems?.map((item) => item.mediaUrl).filter(Boolean) ?? [];
+  if (urls.length > 0) {
+    return urls;
+  }
+
+  return post.mediaUrl ? [post.mediaUrl] : [];
 }
 
 function getRecencyScore(createdAt: Date) {
@@ -252,17 +339,20 @@ async function ensureAccessiblePost(
 
 async function cleanupPostMedia(
   fastify: Parameters<FastifyPluginAsync>[0],
-  post: { mediaUrl: string | null; userId: string },
+  post: { mediaUrl: string | null; mediaItems: Array<{ mediaUrl: string }>; userId: string },
 ) {
-  if (!post.mediaUrl) {
+  const mediaUrls = Array.from(new Set(getPostMediaUrls(post)));
+  if (mediaUrls.length === 0) {
     return;
   }
 
-  const media = await fastify.prisma.mediaObject.findFirst({
+  const mediaObjects = await fastify.prisma.mediaObject.findMany({
     where: {
       ownerId: post.userId,
       purpose: MediaPurpose.POST,
-      publicUrl: post.mediaUrl,
+      publicUrl: {
+        in: mediaUrls,
+      },
       deletedAt: null,
     },
     select: {
@@ -272,19 +362,17 @@ async function cleanupPostMedia(
     },
   });
 
-  if (!media) {
-    return;
-  }
-
-  try {
-    await deleteMediaObject(media.objectKey);
-    await deleteMediaObjectsByPrefix(`derived/${media.ownerId}/${media.id}`);
-    await fastify.prisma.mediaObject.update({
-      where: { id: media.id },
-      data: { deletedAt: new Date() },
-    });
-  } catch (error) {
-    fastify.log.warn({ error, mediaId: media.id }, "Unable to delete post media object during post deletion.");
+  for (const media of mediaObjects) {
+    try {
+      await deleteMediaObject(media.objectKey);
+      await deleteMediaObjectsByPrefix(`derived/${media.ownerId}/${media.id}`);
+      await fastify.prisma.mediaObject.update({
+        where: { id: media.id },
+        data: { deletedAt: new Date() },
+      });
+    } catch (error) {
+      fastify.log.warn({ error, mediaId: media.id }, "Unable to delete post media object during post deletion.");
+    }
   }
 }
 
@@ -296,35 +384,103 @@ const postsRoutes: FastifyPluginAsync = async (fastify) => {
     },
     async (request) => {
       const body = createPostSchema.parse(request.body);
-      let mediaUrl = body.mediaUrl;
-
-      if (body.mediaType !== PostMediaType.TEXT && body.mediaUrl) {
-        const media = await assertOwnedMediaReference(fastify.prisma, {
-          ownerId: request.authUser!.sub,
-          url: body.mediaUrl,
-          label: "post media",
-          allowedPurposes: [MediaPurpose.POST],
-          allowedMimePrefixes: [body.mediaType === PostMediaType.VIDEO ? "video/" : "image/"],
+      const userId = request.authUser!.sub;
+      const findExistingPost = () =>
+        fastify.prisma.post.findUnique({
+          where: {
+            userId_clientRequestId: {
+              userId,
+              clientRequestId: body.clientRequestId!,
+            },
+          },
+          select: {
+            id: true,
+            isArchived: true,
+          },
         });
-        mediaUrl = media.publicUrl;
+      if (body.clientRequestId) {
+        const existing = await findExistingPost();
+        if (existing?.isArchived) {
+          throw badRequest("This post was already deleted.");
+        }
+        if (existing) {
+          const payload = await getPostPayload(fastify, existing.id, userId);
+          const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, getPostMediaUrls(payload));
+          return {
+            post: serializePostForViewer(payload, userId, resolveMedia),
+          };
+        }
+      }
+      const requestedMedia = getRequestedPostMedia(body);
+      const validatedMedia = await Promise.all(
+        requestedMedia.map(async (item) => {
+          const media = await assertOwnedMediaReference(fastify.prisma, {
+          ownerId: userId,
+            url: item.url,
+            label: "post media",
+            allowedPurposes: [MediaPurpose.POST],
+            allowedMimePrefixes: [item.type === PostMediaType.VIDEO ? "video/" : "image/"],
+          });
+          return {
+            mediaUrl: media.publicUrl,
+            mediaType: item.type,
+          };
+        }),
+      );
+      const primaryMedia = validatedMedia[0] ?? null;
+
+      const createPost = () =>
+        fastify.prisma.post.create({
+          data: {
+            userId,
+            clientRequestId: body.clientRequestId,
+            caption: body.caption,
+            mediaUrl: primaryMedia?.mediaUrl ?? null,
+            mediaType: primaryMedia?.mediaType ?? PostMediaType.TEXT,
+            mediaItems:
+              validatedMedia.length > 0
+                ? {
+                    create: validatedMedia.map((item, position) => ({
+                      ...item,
+                      position,
+                    })),
+                  }
+                : undefined,
+            visibility: body.visibility,
+          },
+          select: {
+            id: true,
+            isArchived: true,
+          },
+        });
+      const result = body.clientRequestId
+        ? await runIdempotentCreate({
+            create: createPost,
+            findExisting: findExistingPost,
+          })
+        : {
+            value: await createPost(),
+            created: true,
+          };
+      const post = result.value;
+      if (post.isArchived) {
+        throw badRequest("This post was already deleted.");
+      }
+      if (!result.created) {
+        const payload = await getPostPayload(fastify, post.id, userId);
+        const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, getPostMediaUrls(payload));
+        return {
+          post: serializePostForViewer(payload, userId, resolveMedia),
+        };
       }
 
-      const post = await fastify.prisma.post.create({
-        data: {
-          userId: request.authUser!.sub,
-          caption: body.caption,
-          mediaUrl,
-          mediaType: body.mediaType,
-          visibility: body.visibility,
-        },
-      });
-      await enqueueFeedRollupJob(request.authUser!.sub);
+      await enqueueFeedRollupJob(userId);
       await invalidateJsonCachePrefix("posts-feed");
-      const payload = await getPostPayload(fastify, post.id, request.authUser!.sub);
-      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, [payload.mediaUrl]);
+      const payload = await getPostPayload(fastify, post.id, userId);
+      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, getPostMediaUrls(payload));
 
       return {
-        post: serializePostForViewer(payload, request.authUser!.sub, resolveMedia),
+        post: serializePostForViewer(payload, userId, resolveMedia),
       };
     },
   );
@@ -450,7 +606,7 @@ const postsRoutes: FastifyPluginAsync = async (fastify) => {
         const pageItems = rankedPosts.slice(skip, skip + limit);
         const resolveMedia = await createMediaDeliveryResolver(
           fastify.prisma,
-          pageItems.map((post) => post.mediaUrl),
+          pageItems.flatMap((post) => getPostMediaUrls(post)),
         );
 
         return {
@@ -505,7 +661,7 @@ const postsRoutes: FastifyPluginAsync = async (fastify) => {
       const params = z.object({ id: z.string().uuid() }).parse(request.params);
       await ensureAccessiblePost(fastify, params.id, request.authUser!.sub);
       const payload = await getPostPayload(fastify, params.id, request.authUser!.sub);
-      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, [payload.mediaUrl]);
+      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, getPostMediaUrls(payload));
       return {
         post: serializePostForViewer(payload, request.authUser!.sub, resolveMedia),
       };
@@ -526,6 +682,11 @@ const postsRoutes: FastifyPluginAsync = async (fastify) => {
           id: true,
           userId: true,
           mediaUrl: true,
+          mediaItems: {
+            select: {
+              mediaUrl: true,
+            },
+          },
         },
       });
 
@@ -611,7 +772,7 @@ const postsRoutes: FastifyPluginAsync = async (fastify) => {
       await enqueueFeedRollupJob(userId);
       await invalidateJsonCachePrefix("posts-feed");
       const payload = await getPostPayload(fastify, params.id, userId);
-      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, [payload.mediaUrl]);
+      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, getPostMediaUrls(payload));
 
       return {
         post: serializePostForViewer(payload, userId, resolveMedia),
@@ -665,7 +826,7 @@ const postsRoutes: FastifyPluginAsync = async (fastify) => {
       await enqueueFeedRollupJob(userId);
       await invalidateJsonCachePrefix("posts-feed");
       const payload = await getPostPayload(fastify, params.id, userId);
-      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, [payload.mediaUrl]);
+      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, getPostMediaUrls(payload));
 
       return {
         comment: serializePostComment(comment, userId, comment.post.userId),
@@ -729,7 +890,7 @@ const postsRoutes: FastifyPluginAsync = async (fastify) => {
       }
       await invalidateJsonCachePrefix("posts-feed");
       const payload = await getPostPayload(fastify, params.id, userId);
-      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, [payload.mediaUrl]);
+      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, getPostMediaUrls(payload));
 
       return {
         commentId: comment.id,
@@ -776,7 +937,7 @@ const postsRoutes: FastifyPluginAsync = async (fastify) => {
       }
       await invalidateJsonCachePrefix("posts-feed");
       const payload = await getPostPayload(fastify, params.id, userId);
-      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, [payload.mediaUrl]);
+      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, getPostMediaUrls(payload));
 
       return {
         post: serializePostForViewer(payload, userId, resolveMedia),
@@ -837,7 +998,7 @@ const postsRoutes: FastifyPluginAsync = async (fastify) => {
       await Promise.all([enqueueFeedRollupJob(userId), enqueueFeedRollupJob(post.userId)]);
       await invalidateJsonCachePrefix("posts-feed");
       const payload = await getPostPayload(fastify, params.id, userId);
-      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, [payload.mediaUrl]);
+      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, getPostMediaUrls(payload));
 
       return {
         reposted: !existing,
@@ -873,7 +1034,7 @@ const postsRoutes: FastifyPluginAsync = async (fastify) => {
       }
       await invalidateJsonCachePrefix("posts-feed");
       const payload = await getPostPayload(fastify, params.id, userId);
-      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, [payload.mediaUrl]);
+      const resolveMedia = await createMediaDeliveryResolver(fastify.prisma, getPostMediaUrls(payload));
 
       return {
         post: serializePostForViewer(payload, userId, resolveMedia),
@@ -935,7 +1096,7 @@ const postsRoutes: FastifyPluginAsync = async (fastify) => {
       ]);
       const resolveMedia = await createMediaDeliveryResolver(
         fastify.prisma,
-        items.map((item) => item.post.mediaUrl),
+        items.flatMap((item) => getPostMediaUrls(item.post)),
       );
 
       return {

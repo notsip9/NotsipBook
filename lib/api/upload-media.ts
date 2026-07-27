@@ -1,5 +1,6 @@
 "use client"
 
+import * as Sentry from "@sentry/nextjs"
 import { ApiError, apiFetch, isNetworkConnectionError } from "@/lib/api/client"
 import { appendMediaAccessToken } from "@/lib/api/media-access"
 import { getApiOrigin, resolveAppUrl } from "@/lib/api/runtime"
@@ -44,6 +45,10 @@ type UploadedMedia = {
   processingStatus?: "PENDING" | "READY" | "SOURCE_ONLY" | "FAILED"
 }
 
+export type UploadedMediaResult = UploadedMedia & {
+  url: string
+}
+
 export type MediaUploadStage =
   | "preparing"
   | "validating"
@@ -62,16 +67,90 @@ type UploadCapabilities = {
   maxUploadBytes: number
 }
 
-type UploadMediaOptions = {
+export type UploadMediaOptions = {
   onStage?: (stage: MediaUploadStage) => void
   waitForProcessing?: boolean
+  failureMessage?: string
 }
 
 let cachedUploadCapabilities: { value: UploadCapabilities; expiresAt: number } | null = null
 let uploadCapabilitiesPromise: Promise<UploadCapabilities | null> | null = null
 
+class PresignedStorageUploadError extends Error {
+  constructor(public readonly status: number) {
+    super(`Presigned storage upload failed with status ${status}.`)
+    this.name = "PresignedStorageUploadError"
+  }
+}
+
 function emitUploadStage(options: UploadMediaOptions | undefined, stage: MediaUploadStage) {
   options?.onStage?.(stage)
+}
+
+function getDefaultUploadFailureMessage(file: File, purpose: UploadPurpose) {
+  if (purpose === "CHAT" && /^voice-message-/i.test(file.name)) {
+    return "Couldn't send the voice message. Tap to retry."
+  }
+
+  if (purpose === "CHAT") {
+    return "Couldn't send this attachment. Tap to retry."
+  }
+
+  if (purpose === "DOCUMENT") {
+    return "Couldn't upload this document. Check your connection and try again."
+  }
+
+  return "Couldn't upload this media. Check your connection and try again."
+}
+
+function reportUploadFailure(
+  error: unknown,
+  input: {
+    stage: "direct" | "presigned" | "cleanup"
+    purpose: UploadPurpose
+    file: File
+    recovered: boolean
+  },
+) {
+  Sentry.captureException(error, {
+    tags: {
+      feature: "media-upload",
+      upload_stage: input.stage,
+      upload_purpose: input.purpose,
+      recovered: String(input.recovered),
+    },
+    extra: {
+      fileSizeBytes: input.file.size,
+      mimeType: getEffectiveFileType(input.file),
+    },
+  })
+}
+
+function isRecoverablePresignedFailure(error: unknown) {
+  if (error instanceof PresignedStorageUploadError || isNetworkConnectionError(error)) {
+    return true
+  }
+
+  if (error instanceof ApiError) {
+    return error.status === 0 || error.status >= 500
+  }
+
+  return false
+}
+
+function normalizeFinalUploadError(
+  error: unknown,
+  file: File,
+  purpose: UploadPurpose,
+  options: UploadMediaOptions,
+) {
+  if (error instanceof ApiError && [400, 413, 429].includes(error.status)) {
+    return error
+  }
+
+  return new Error(options.failureMessage ?? getDefaultUploadFailureMessage(file, purpose), {
+    cause: error,
+  })
 }
 
 async function getUploadCapabilities() {
@@ -273,33 +352,45 @@ export function getMediaUploadStageLabel(stage: MediaUploadStage) {
     case "validating":
       return "Checking file limits..."
     case "requesting_upload":
-      return "Preparing upload slot..."
+      return "Getting the upload ready..."
     case "uploading":
       return "Uploading media..."
     case "uploading_to_storage":
-      return "Uploading directly to storage..."
+      return "Uploading securely..."
     case "finalizing":
-      return "Finalizing upload..."
+      return "Finishing the upload..."
     case "uploaded":
-      return "Upload saved. Optimizing in the background..."
+      return "Upload saved. Preparing it for viewing..."
     case "processing":
-      return "Preparing streamable playback..."
+      return "Preparing playback..."
     case "retrying_direct":
-      return "Using the LAN upload path..."
+      return "Trying another upload method..."
     case "ready":
       return "Media ready."
   }
 }
 
-export async function uploadMediaFile(file: File, purpose: UploadPurpose, options: UploadMediaOptions = {}) {
+export async function discardUploadedMedia(mediaId: string) {
+  await apiFetch("/media", {
+    method: "DELETE",
+    body: {
+      mediaId,
+    },
+  })
+}
+
+export async function uploadMediaFileWithDetails(file: File, purpose: UploadPurpose, options: UploadMediaOptions = {}) {
   emitUploadStage(options, "preparing")
   const preparedFile = await prepareUploadFile(file, purpose)
   emitUploadStage(options, "validating")
   await validateUploadFile(preparedFile, purpose)
   const capabilities = await getUploadCapabilities()
   const canUsePresigned = capabilities?.presignedUploads ?? true
+  const canUseDirect = capabilities?.directUploads ?? true
+  let directAttempted = false
 
   const uploadViaApi = async () => {
+    directAttempted = true
     emitUploadStage(options, "uploading")
     const body = new FormData()
     body.append("purpose", purpose)
@@ -314,58 +405,86 @@ export async function uploadMediaFile(file: File, purpose: UploadPurpose, option
   }
 
   const uploadViaPresignedStorage = async () => {
-    emitUploadStage(options, "requesting_upload")
-    const presigned = await apiFetch<{
-      media: UploadedMedia
-      uploadUrl: string
-    }>("/media/presign", {
-      method: "POST",
-      body: {
-        filename: preparedFile.name,
-        contentType: getEffectiveFileType(preparedFile),
-        sizeBytes: preparedFile.size,
-        purpose,
-      },
-    })
+    let reservedMediaId: string | null = null
 
-    emitUploadStage(options, "uploading_to_storage")
-    await fetch(presigned.uploadUrl, {
-      method: "PUT",
-      headers: {
-        "content-type": getEffectiveFileType(preparedFile),
-      },
-      body: preparedFile,
-    }).then((response) => {
+    try {
+      emitUploadStage(options, "requesting_upload")
+      const presigned = await apiFetch<{
+        media: UploadedMedia
+        uploadUrl: string
+      }>("/media/presign", {
+        method: "POST",
+        body: {
+          filename: preparedFile.name,
+          contentType: getEffectiveFileType(preparedFile),
+          sizeBytes: preparedFile.size,
+          purpose,
+        },
+      })
+      reservedMediaId = presigned.media.id
+
+      emitUploadStage(options, "uploading_to_storage")
+      const response = await fetch(presigned.uploadUrl, {
+        method: "PUT",
+        headers: {
+          "content-type": getEffectiveFileType(preparedFile),
+        },
+        body: preparedFile,
+      })
       if (!response.ok) {
-        throw new Error("Unable to upload media to storage.")
+        throw new PresignedStorageUploadError(response.status)
       }
-    })
 
-    emitUploadStage(options, "finalizing")
-    const completed = await apiFetch<{ media: UploadedMedia }>("/media/complete", {
-      method: "POST",
-      body: {
-        mediaId: presigned.media.id,
-      },
-    })
+      emitUploadStage(options, "finalizing")
+      const completed = await apiFetch<{ media: UploadedMedia }>("/media/complete", {
+        method: "POST",
+        body: {
+          mediaId: presigned.media.id,
+        },
+      })
+      reservedMediaId = null
 
-    return completed.media
+      return completed.media
+    } catch (error) {
+      if (reservedMediaId) {
+        await apiFetch("/media", {
+          method: "DELETE",
+          body: {
+            mediaId: reservedMediaId,
+          },
+        }).catch((cleanupError) => {
+          reportUploadFailure(cleanupError, {
+            stage: "cleanup",
+            purpose,
+            file: preparedFile,
+            recovered: false,
+          })
+        })
+      }
+
+      throw error
+    }
   }
 
   const resolveBestMediaUrl = async (media: UploadedMedia) => {
+    const result = (url: string): UploadedMediaResult => ({
+      ...media,
+      url: canonicalizeMediaUrlForStorage(url),
+    })
+
     if (!getEffectiveFileType(preparedFile).startsWith("video/")) {
       emitUploadStage(options, "ready")
-      return canonicalizeMediaUrlForStorage(media.publicUrl)
+      return result(media.publicUrl)
     }
 
     if (media.streamingUrl) {
       emitUploadStage(options, "ready")
-      return canonicalizeMediaUrlForStorage(media.streamingUrl)
+      return result(media.streamingUrl)
     }
 
     emitUploadStage(options, "uploaded")
     if (!options.waitForProcessing) {
-      return canonicalizeMediaUrlForStorage(media.publicUrl)
+      return result(media.publicUrl)
     }
 
     emitUploadStage(options, "processing")
@@ -380,21 +499,31 @@ export async function uploadMediaFile(file: File, purpose: UploadPurpose, option
 
       if (nextMedia.streamingUrl) {
         emitUploadStage(options, "ready")
-        return canonicalizeMediaUrlForStorage(nextMedia.streamingUrl)
+        return result(nextMedia.streamingUrl)
       }
 
       if (nextMedia.processingStatus === "SOURCE_ONLY" || nextMedia.processingStatus === "FAILED") {
         emitUploadStage(options, "ready")
-        return canonicalizeMediaUrlForStorage(nextMedia.publicUrl)
+        return result(nextMedia.publicUrl)
       }
     }
 
     emitUploadStage(options, "ready")
-    return canonicalizeMediaUrlForStorage(media.publicUrl)
+    return result(media.publicUrl)
   }
 
   if (!canUsePresigned) {
-    return await resolveBestMediaUrl(await uploadViaApi())
+    try {
+      return await resolveBestMediaUrl(await uploadViaApi())
+    } catch (error) {
+      reportUploadFailure(error, {
+        stage: "direct",
+        purpose,
+        file: preparedFile,
+        recovered: false,
+      })
+      throw normalizeFinalUploadError(error, preparedFile, purpose, options)
+    }
   }
 
   if (!shouldPreferPresignedUpload(preparedFile, purpose)) {
@@ -405,9 +534,21 @@ export async function uploadMediaFile(file: File, purpose: UploadPurpose, option
         throw error
       }
       if (!isNetworkConnectionError(error)) {
-        throw error
+        reportUploadFailure(error, {
+          stage: "direct",
+          purpose,
+          file: preparedFile,
+          recovered: false,
+        })
+        throw normalizeFinalUploadError(error, preparedFile, purpose, options)
       }
-      // Fall through to direct-to-storage uploads when the relay path is temporarily unavailable.
+      reportUploadFailure(error, {
+        stage: "direct",
+        purpose,
+        file: preparedFile,
+        recovered: true,
+      })
+      // Fall through to the presigned path when the backend relay is temporarily unavailable.
     }
   }
 
@@ -415,11 +556,46 @@ export async function uploadMediaFile(file: File, purpose: UploadPurpose, option
     return await resolveBestMediaUrl(await uploadViaPresignedStorage())
   } catch (error) {
     const message = error instanceof Error ? error.message : ""
-    if (/presigned uploads require|media storage is not configured/i.test(message)) {
+    const shouldRetryDirect =
+      canUseDirect &&
+      !directAttempted &&
+      (
+        /presigned uploads require|media storage is not configured/i.test(message) ||
+        isRecoverablePresignedFailure(error)
+      )
+
+    if (shouldRetryDirect) {
+      reportUploadFailure(error, {
+        stage: "presigned",
+        purpose,
+        file: preparedFile,
+        recovered: true,
+      })
       emitUploadStage(options, "retrying_direct")
-      return resolveBestMediaUrl(await uploadViaApi())
+      try {
+        return await resolveBestMediaUrl(await uploadViaApi())
+      } catch (directError) {
+        reportUploadFailure(directError, {
+          stage: "direct",
+          purpose,
+          file: preparedFile,
+          recovered: false,
+        })
+        throw normalizeFinalUploadError(directError, preparedFile, purpose, options)
+      }
     }
 
-    throw error
+    reportUploadFailure(error, {
+      stage: "presigned",
+      purpose,
+      file: preparedFile,
+      recovered: false,
+    })
+    throw normalizeFinalUploadError(error, preparedFile, purpose, options)
   }
+}
+
+export async function uploadMediaFile(file: File, purpose: UploadPurpose, options: UploadMediaOptions = {}) {
+  const media = await uploadMediaFileWithDetails(file, purpose, options)
+  return media.url
 }

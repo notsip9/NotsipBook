@@ -22,6 +22,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { ApiError, apiFetch } from "@/lib/api/client"
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { getApiResourceCache, mutateApiResourceCachesMatching, setApiResourceCache, useApiResource } from "@/hooks/use-api-resource"
 import { useAppShell } from "@/components/providers/app-shell-provider"
 import { claimSharedFeedPlayback, releaseSharedFeedPlayback, useSharedFeedAudio } from "./shared-feed-audio"
@@ -388,7 +389,7 @@ function ReelCard({
       }
 
       onReelUpdated(reel)
-      toast.error(error instanceof Error ? error.message : "Unable to update this reel right now.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to update this reel right now."))
     }
   }
 
@@ -399,7 +400,7 @@ function ReelCard({
       })
       onReelUpdated(payload.reel)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to save this reel.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to save this reel."))
     }
   }
 
@@ -452,7 +453,7 @@ function ReelCard({
       }))
       setCommentDraft("")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to post your comment.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to post your comment."))
     } finally {
       setSubmittingComment(false)
     }
@@ -469,7 +470,7 @@ function ReelCard({
       const payload = await apiFetch<{ items: ChatTarget[] }>("/chats?limit=60")
       setSendTargets(payload.items)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to load chats.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to load chats."))
     } finally {
       setLoadingSendTargets(false)
     }
@@ -506,7 +507,7 @@ function ReelCard({
       toast.success("Reel sent.")
       setSendOpen(false)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to send this reel.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to send this reel."))
     } finally {
       setSendingToChatId(null)
     }
@@ -551,7 +552,7 @@ function ReelCard({
       onReelUpdated(payload.reel)
       toast.success(payload.reposted ? "Reposted to your network." : "Repost removed.")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to repost this reel.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to repost this reel."))
     } finally {
       setReposting(false)
     }
@@ -582,7 +583,7 @@ function ReelCard({
       onReelDeleted(reel.id)
       toast.success("Reel deleted.")
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to delete this reel.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to delete this reel."))
     } finally {
       setDeletingReel(false)
     }
@@ -619,7 +620,7 @@ function ReelCard({
           : current,
       )
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to delete this comment.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to delete this comment."))
     }
   }
 
@@ -1319,7 +1320,7 @@ export function Reels() {
 
       appendRecycledBatch()
     } catch (nextError) {
-      toast.error(nextError instanceof Error ? nextError.message : "Unable to load more reels.")
+      toast.error(getUserFacingErrorMessage(nextError, "Unable to load more reels."))
     } finally {
       loadingMoreRef.current = false
       if (isMountedRef.current) {
@@ -1351,7 +1352,7 @@ export function Reels() {
       }
 
       if (!cachedPayload) {
-        setError(nextError instanceof Error ? nextError.message : "Unable to load reels.")
+        setError(getUserFacingErrorMessage(nextError, "Unable to load reels."))
       }
     } finally {
       if (isMountedRef.current) {
@@ -1403,7 +1404,7 @@ export function Reels() {
       })
       .catch((error) => {
         if (!cancelled) {
-          toast.error(error instanceof Error ? error.message : "Unable to open this reel.")
+          toast.error(getUserFacingErrorMessage(error, "Unable to open this reel."))
           clearFocusedReel()
         }
       })

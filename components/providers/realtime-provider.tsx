@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ChatMessage } from "@/components/chats/chat-room-types";
 import { apiFetch, getStoredAccessToken, refreshApiSession } from "@/lib/api/client";
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing";
 import { normalizeResponsePayload } from "@/lib/api/normalize-response";
 import {
   getSocketUrl,
@@ -1118,7 +1119,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
         throw error;
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to answer the call.");
+      toast.error(getUserFacingErrorMessage(error, "Unable to answer the call."));
     }
   }, [attachTracksToPeerConnection, createPeerConnection, destroyPeerConnection, flushPendingIceCandidates, requestCallMedia, requestWakeLock, stopAttentionSignals, waitForSocketReady]);
 

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Search, UserPlus, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { apiFetch } from "@/lib/api/client"
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { useApiResource } from "@/hooks/use-api-resource"
 import { useAppShell } from "@/components/providers/app-shell-provider"
 import { useRealtime } from "@/components/providers/realtime-provider"
@@ -76,7 +77,7 @@ export function Discover({ searchQuery, hideSearch = false }: DiscoverProps) {
         return next
       })
       await refresh()
-      toast.error(error instanceof Error ? error.message : "Unable to send friend request.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to send friend request."))
       return
     }
 
@@ -139,7 +140,9 @@ export function Discover({ searchQuery, hideSearch = false }: DiscoverProps) {
         {!loading && error && filteredSuggestions.length === 0 && (
           <div className="col-span-2 rounded-xl border bg-card p-4 text-sm">
             <div className="font-medium text-foreground">Unable to load suggestions</div>
-            <div className="mt-1 text-muted-foreground">{error.message}</div>
+            <div className="mt-1 text-muted-foreground">
+              {getUserFacingErrorMessage(error, "Suggestions are unavailable right now.")}
+            </div>
             <Button size="sm" className="mt-3" onClick={() => void refresh()}>
               Retry
             </Button>

@@ -123,6 +123,7 @@ function serializeReel(
     mediaId: null,
     url: typeof url === "string" ? url : null,
     thumbnailUrl: null,
+    mimeType: null,
   }),
 ) {
   const isFollowingAuthor = reel.user.followers.length > 0;

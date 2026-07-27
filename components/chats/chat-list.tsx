@@ -12,6 +12,7 @@ import { openConfirmDialog } from "@/components/providers/interaction-provider"
 import { useAuth } from "@/components/providers/auth-provider"
 import { useRealtime } from "@/components/providers/realtime-provider"
 import { apiFetch } from "@/lib/api/client"
+import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { formatChatTimestamp, type ChatMessage } from "./chat-room-types"
 import { readAllChatConversationSnapshots } from "./chat-local-store"
 import {
@@ -261,7 +262,7 @@ export function ChatList() {
       toast.success("Chat cleared from your view.")
       await refresh()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to clear this chat.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to clear this chat."))
     }
   }
 
@@ -290,7 +291,7 @@ export function ChatList() {
       toast.success("Chat removed from your view.")
       await refresh()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to delete this chat.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to delete this chat."))
     }
   }
 
@@ -319,7 +320,7 @@ export function ChatList() {
       toast.success("You left the group.")
       await refresh()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to leave this group.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to leave this group."))
     }
   }
 
@@ -348,7 +349,7 @@ export function ChatList() {
       toast.success("Group deleted.")
       await refresh()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to delete this group.")
+      toast.error(getUserFacingErrorMessage(error, "Unable to delete this group."))
     }
   }
 
@@ -451,7 +452,7 @@ export function ChatList() {
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">
             {error.status === 0
               ? "No saved conversations are available on this device yet. Open your chats while online so they remain available offline."
-              : error.message}
+              : getUserFacingErrorMessage(error, "Conversations are unavailable right now.")}
           </p>
           <Button className="mt-4" onClick={() => void refresh()}>
             Retry
