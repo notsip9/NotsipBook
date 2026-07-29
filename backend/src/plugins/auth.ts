@@ -2,6 +2,7 @@ import fp from "fastify-plugin";
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
 import { readAccessToken } from "../lib/cookies";
 import { forbidden, unauthorized } from "../lib/errors";
+import { userHasOperationsPermission } from "../lib/operations-permissions";
 import { verifyAccessToken } from "../lib/security";
 import { getActiveSessionUser } from "../lib/sessions";
 
@@ -41,6 +42,15 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
   fastify.decorate("authorize", (roles) => async (request, reply) => {
     await fastify.authenticate(request, reply);
     if (!request.authUser || !roles.includes(request.authUser.role)) {
+      throw forbidden();
+    }
+  });
+  fastify.decorate("authorizePermission", (permission) => async (request, reply) => {
+    await fastify.authenticate(request, reply);
+    if (
+      !request.authUser ||
+      !(await userHasOperationsPermission(fastify.prisma, request.authUser.sub, permission))
+    ) {
       throw forbidden();
     }
   });

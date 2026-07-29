@@ -4,10 +4,23 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useRouter } from "next/navigation";
 import { ApiError, apiFetch, clearStoredAuthTokens } from "@/lib/api/client";
 import { clearMediaAccessToken, setMediaAccessToken } from "@/lib/api/media-access";
-import { clearApiResourceCache, setApiResourceCacheScope } from "@/hooks/use-api-resource";
-import { clearChatLocalStore, setChatLocalStoreScope } from "@/components/chats/chat-local-store";
+import {
+  clearApiResourceCache,
+  hydrateApiResourceCache,
+  setApiResourceCacheScope,
+} from "@/hooks/use-api-resource";
+import {
+  clearChatLocalStore,
+  hydrateChatLocalStore,
+  setChatLocalStoreScope,
+} from "@/components/chats/chat-local-store";
 import { clearClientUiStorage, dispatchClientStateReset } from "@/lib/client-state";
 import { clearOfflineOutboxForUser } from "@/lib/offline/outbox";
+import {
+  clearOfflineLocalQueues,
+  hydrateOfflineLocalQueues,
+  setOfflineLocalQueueScope,
+} from "@/lib/offline/local-queue";
 
 export type AuthUser = {
   id: string;
@@ -29,7 +42,10 @@ export type AuthUser = {
   lastActive: string | null;
   lastLogin: string | null;
   isOnline: boolean;
-  role: "USER" | "MODERATOR" | "ADMIN";
+  role: "USER" | "AGENT" | "EMPLOYEE" | "MODERATOR" | "ADMIN" | "SUPER_ADMIN";
+  status: "ACTIVE" | "SUSPENDED" | "DISABLED";
+  statusReason: string | null;
+  suspendedUntil: string | null;
 };
 
 export type AuthStats = {
@@ -137,6 +153,7 @@ function clearPersistedSessionSnapshot() {
 function clearClientUiState() {
   clearApiResourceCache();
   clearChatLocalStore();
+  clearOfflineLocalQueues();
   clearClientUiStorage();
   dispatchClientStateReset();
 }
@@ -164,17 +181,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const snapshot = readPersistedSessionSnapshot();
     setApiResourceCacheScope(snapshot?.user?.id ?? null);
     setChatLocalStoreScope(snapshot?.user?.id ?? null);
+    setOfflineLocalQueueScope(snapshot?.user?.id ?? null);
 
-    if (snapshot) {
-      userRef.current = snapshot.user;
-      statsRef.current = snapshot.stats;
-      runtimeConfigRef.current = snapshot.runtimeConfig;
-      setUser(snapshot.user);
-      setStats(snapshot.stats);
-      setRuntimeConfig(snapshot.runtimeConfig);
-    }
+    void Promise.all([
+      hydrateApiResourceCache(),
+      hydrateChatLocalStore(),
+      hydrateOfflineLocalQueues(),
+    ]).finally(() => {
+      if (snapshot) {
+        userRef.current = snapshot.user;
+        statsRef.current = snapshot.stats;
+        runtimeConfigRef.current = snapshot.runtimeConfig;
+        setUser(snapshot.user);
+        setStats(snapshot.stats);
+        setRuntimeConfig(snapshot.runtimeConfig);
+      }
 
-    setSnapshotHydrated(true);
+      setSnapshotHydrated(true);
+    });
   }, []);
 
   const applySession = useCallback((input: {
@@ -186,12 +210,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const nextRuntimeConfig = input.runtimeConfig ?? runtimeConfigRef.current;
     const nextStats = input.stats === undefined ? statsRef.current : input.stats;
 
-    setApiResourceCacheScope(input.user?.id ?? null);
-    setChatLocalStoreScope(input.user?.id ?? null);
-
     if (input.user && previousUserId !== input.user.id) {
       clearClientUiState();
     }
+
+    setApiResourceCacheScope(input.user?.id ?? null);
+    setChatLocalStoreScope(input.user?.id ?? null);
+    setOfflineLocalQueueScope(input.user?.id ?? null);
 
     userRef.current = input.user;
     statsRef.current = nextStats ?? null;
@@ -281,6 +306,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setApiResourceCacheScope(user?.id ?? null);
     setChatLocalStoreScope(user?.id ?? null);
+    setOfflineLocalQueueScope(user?.id ?? null);
   }, [user?.id]);
 
   async function logout() {

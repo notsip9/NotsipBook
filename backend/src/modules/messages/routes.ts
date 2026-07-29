@@ -13,6 +13,7 @@ import { assertChatMember } from "../../lib/social";
 import { getMessagePayload, serializeMessage, touchChatActivity, getMessageSelect } from "../../lib/messages";
 import { relativeOrAbsoluteUrlSchema } from "../../lib/url";
 import { isNotsipTransferMetadata } from "../../lib/wallet";
+import { resolveMessageReactionActive } from "../../lib/message-reactions";
 
 const createMessageSchema = z
   .object({
@@ -50,6 +51,7 @@ const createMessageSchema = z
 
 const reactionSchema = z.object({
   emoji: z.string().min(1).max(10),
+  active: z.boolean().optional(),
 });
 
 const editMessageSchema = z.object({
@@ -737,11 +739,12 @@ const messagesRoutes: FastifyPluginAsync = async (fastify) => {
         },
       });
 
-      if (existing) {
+      const shouldBeActive = resolveMessageReactionActive(Boolean(existing), body.active);
+      if (existing && !shouldBeActive) {
         await fastify.prisma.messageReaction.delete({
           where: { id: existing.id },
         });
-      } else {
+      } else if (!existing && shouldBeActive) {
         await fastify.prisma.messageReaction.create({
           data: {
             messageId: params.id,

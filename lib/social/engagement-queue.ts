@@ -1,6 +1,10 @@
 "use client";
 
 import { mutateApiResourceCache } from "@/hooks/use-api-resource";
+import {
+  readOfflineLocalQueue,
+  writeOfflineLocalQueue,
+} from "@/lib/offline/local-queue";
 
 export type FeedLikeEntity = "post" | "reel";
 
@@ -23,39 +27,8 @@ type LikeableItem = {
   likesCount: number;
 };
 
-const QUEUED_FEED_LIKES_KEY = "nb:feed-like-actions:v1";
 const FEED_LIKE_SYNC_EVENT = "nb:feed-like-sync";
 const POST_FEED_CACHE_PATHS = ["/posts/feed", "/posts/feed?limit=12", "/posts/feed?limit=100"] as const;
-
-function readJson<T>(key: string) {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeJson(key: string, value: unknown) {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  try {
-    if (value === null) {
-      window.localStorage.removeItem(key);
-      return;
-    }
-
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore persistence failures and keep the visible UI responsive.
-  }
-}
 
 function emitFeedLikeSync(detail: FeedLikeEventDetail) {
   if (typeof window === "undefined") {
@@ -96,11 +69,11 @@ export function toggleLikeState<T extends LikeableItem>(item: T) {
 }
 
 export function readQueuedFeedLikeActions() {
-  return readJson<QueuedFeedLikeAction[]>(QUEUED_FEED_LIKES_KEY) ?? [];
+  return readOfflineLocalQueue<QueuedFeedLikeAction>("feedLikes");
 }
 
 function writeQueuedFeedLikeActions(actions: QueuedFeedLikeAction[]) {
-  writeJson(QUEUED_FEED_LIKES_KEY, actions);
+  writeOfflineLocalQueue("feedLikes", actions);
 }
 
 export function enqueueQueuedFeedLikeToggle(entity: FeedLikeEntity, id: string) {

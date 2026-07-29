@@ -153,3 +153,128 @@ export function createWalletChatTransfer(input: {
     body: JSON.stringify(input),
   });
 }
+
+export type AgentOperationResult = {
+  operation: {
+    id: string;
+    reference: string;
+    type: "CASH_IN" | "CASH_OUT" | "FLOAT_ADJUSTMENT" | "CASH_ADJUSTMENT" | "REVERSAL";
+    status: "COMPLETED" | "REVERSED";
+    agentId: string | null;
+    customerId: string | null;
+    initiatedById: string;
+    originalOperationId: string | null;
+    amountNotsip: string;
+    cashAmountRwf: string;
+    feeNotsip: string;
+    commissionNotsip: string;
+    externalReference: string | null;
+    note: string | null;
+    reversedAt: string | null;
+    createdAt: string;
+  };
+  customer?: {
+    id: string;
+    username: string;
+  };
+  customerWallet?: {
+    id: string;
+    balanceNotsip: string;
+  };
+  agentLiquidity: {
+    cashBalanceRwf: string;
+    floatBalanceNotsip: string;
+  };
+};
+
+export function getAgentOperationsDashboard(agentId: string) {
+  return walletServiceFetch<{
+    agent: {
+      id: string;
+      agentCode: string;
+      businessName: string;
+      shopName: string | null;
+      tier: "STANDARD" | "SILVER" | "GOLD" | "DISTRIBUTOR";
+      status: "PENDING" | "ACTIVE" | "SUSPENDED" | "CLOSED";
+      kycStatus: "UNVERIFIED" | "PENDING" | "VERIFIED" | "REJECTED";
+      user: {
+        id: string;
+        username: string;
+        profilePictureUrl: string | null;
+      };
+      liquidity: {
+        cashBalanceRwf: string;
+        floatBalanceNotsip: string;
+      };
+      commissionPlan: {
+        id: string;
+        name: string;
+        depositBps: number;
+        withdrawalBps: number;
+      } | null;
+    };
+    today: Array<{
+      type: string;
+      count: number;
+      amountNotsip: string;
+      cashAmountRwf: string;
+      commissionNotsip: string;
+    }>;
+    pendingCommissionNotsip: string;
+    recentOperations: Array<AgentOperationResult["operation"] & {
+      customer: {
+        id: string;
+        username: string;
+      } | null;
+    }>;
+  }>(`/internal/agents/${agentId}/dashboard`);
+}
+
+export function createAgentWalletOperation(input: {
+  type: "CASH_IN" | "CASH_OUT";
+  agentId: string;
+  customerId: string;
+  initiatedById: string;
+  clientRequestId: string;
+  amountNotsip: string | number;
+  cashAmountRwf: string | number;
+  externalReference?: string;
+  note?: string;
+}) {
+  return walletServiceFetch<AgentOperationResult>("/internal/agent-operations", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function adjustAgentWalletLiquidity(input: {
+  agentId: string;
+  initiatedById: string;
+  clientRequestId: string;
+  balanceType: "CASH_RWF" | "FLOAT_NOTSIP";
+  direction: "DEBIT" | "CREDIT";
+  amount: string | number;
+  note: string;
+}) {
+  return walletServiceFetch<AgentOperationResult>("/internal/agent-liquidity/adjust", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function reverseAgentWalletOperation(input: {
+  operationId: string;
+  reversedById: string;
+  reason: string;
+}) {
+  return walletServiceFetch<AgentOperationResult>(
+    `/internal/agent-operations/${input.operationId}/reverse`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        reversedById: input.reversedById,
+        reason: input.reason,
+      }),
+    },
+  );
+}

@@ -6,6 +6,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { useRealtime } from "@/components/providers/realtime-provider";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { getUserFacingErrorMessage } from "@/lib/errors/user-facing";
+import { hydrateOfflineLocalQueues } from "@/lib/offline/local-queue";
 import { readQueuedFriendActions, removeQueuedFriendAction } from "@/components/profile/friend-local-store";
 
 export function FriendSyncProvider({ children }: { children: React.ReactNode }) {
@@ -18,6 +19,7 @@ export function FriendSyncProvider({ children }: { children: React.ReactNode }) 
       return;
     }
 
+    await hydrateOfflineLocalQueues();
     const queuedActions = readQueuedFriendActions();
     if (queuedActions.length === 0) {
       return;

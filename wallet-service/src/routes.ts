@@ -1,4 +1,5 @@
 import type { FastifyPluginAsync } from "fastify";
+import { AgentLiquidityBalanceType, WalletLedgerDirection } from "@prisma/client";
 import { z } from "zod";
 import { env } from "../../backend/src/lib/env";
 import { unauthorized } from "../../backend/src/lib/errors";
@@ -11,6 +12,12 @@ import {
   setWalletTransferPin,
   unlockWalletSummary,
 } from "./lib/wallet-ledger";
+import {
+  adjustAgentLiquidity,
+  createAgentCashOperation,
+  getAgentOperationsDashboard,
+  reverseAgentCashOperation,
+} from "./lib/agent-operations";
 
 const internalAuthHeaderSchema = z.string().min(1);
 
@@ -43,6 +50,41 @@ const transferSchema = z.object({
   chatId: z.string().uuid(),
   amount: z.union([z.string(), z.number()]),
   pin: z.string(),
+});
+
+const agentParamsSchema = z.object({
+  agentId: z.string().uuid(),
+});
+
+const operationParamsSchema = z.object({
+  operationId: z.string().uuid(),
+});
+
+const agentCashOperationSchema = z.object({
+  type: z.enum(["CASH_IN", "CASH_OUT"]),
+  agentId: z.string().uuid(),
+  customerId: z.string().uuid(),
+  initiatedById: z.string().uuid(),
+  clientRequestId: z.string().uuid(),
+  amountNotsip: z.union([z.string(), z.number()]),
+  cashAmountRwf: z.union([z.string(), z.number()]),
+  externalReference: z.string().max(120).optional(),
+  note: z.string().max(500).optional(),
+});
+
+const liquidityAdjustmentSchema = z.object({
+  agentId: z.string().uuid(),
+  initiatedById: z.string().uuid(),
+  clientRequestId: z.string().uuid(),
+  balanceType: z.nativeEnum(AgentLiquidityBalanceType),
+  direction: z.nativeEnum(WalletLedgerDirection),
+  amount: z.union([z.string(), z.number()]),
+  note: z.string().min(3).max(500),
+});
+
+const reversalSchema = z.object({
+  reversedById: z.string().uuid(),
+  reason: z.string().min(3).max(500),
 });
 
 const routes: FastifyPluginAsync = async (fastify) => {
@@ -130,6 +172,31 @@ const routes: FastifyPluginAsync = async (fastify) => {
   fastify.post("/internal/transfers/chat", async (request) => {
     const body = transferSchema.parse(request.body);
     return createChatWalletTransfer(fastify.prisma, body);
+  });
+
+  fastify.get("/internal/agents/:agentId/dashboard", async (request) => {
+    const params = agentParamsSchema.parse(request.params);
+    return getAgentOperationsDashboard(fastify.prisma, params.agentId);
+  });
+
+  fastify.post("/internal/agent-operations", async (request) => {
+    const body = agentCashOperationSchema.parse(request.body);
+    return createAgentCashOperation(fastify.prisma, body);
+  });
+
+  fastify.post("/internal/agent-liquidity/adjust", async (request) => {
+    const body = liquidityAdjustmentSchema.parse(request.body);
+    return adjustAgentLiquidity(fastify.prisma, body);
+  });
+
+  fastify.post("/internal/agent-operations/:operationId/reverse", async (request) => {
+    const params = operationParamsSchema.parse(request.params);
+    const body = reversalSchema.parse(request.body);
+    return reverseAgentCashOperation(fastify.prisma, {
+      operationId: params.operationId,
+      reversedById: body.reversedById,
+      reason: body.reason,
+    });
   });
 };
 

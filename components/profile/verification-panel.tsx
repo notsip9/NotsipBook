@@ -289,7 +289,11 @@ export function VerificationPanel() {
   const [credentialSummaries, setCredentialSummaries] = useState<Record<string, string>>({})
   const [reviewingIds, setReviewingIds] = useState<Set<string>>(new Set())
 
-  const isReviewer = user?.role === "MODERATOR" || user?.role === "ADMIN"
+  const isReviewer =
+    user?.role === "EMPLOYEE" ||
+    user?.role === "MODERATOR" ||
+    user?.role === "ADMIN" ||
+    user?.role === "SUPER_ADMIN"
   const latestApplication = payload?.latestApplication ?? null
   const currentStatus = payload?.status.verificationStatus ?? user?.verificationStatus ?? "UNVERIFIED"
   const credentialSummary = payload?.status.verifiedCredentialSummary ?? user?.verifiedCredentialSummary

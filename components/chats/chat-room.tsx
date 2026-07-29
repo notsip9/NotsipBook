@@ -2835,10 +2835,14 @@ export function ChatRoom({ chatId }: { chatId: string }) {
   }
 
   async function handleReaction(messageId: string, emoji: string) {
+    const currentMessage = messagesRef.current.find((message) => message.id === messageId);
+    const active = !currentMessage?.reactions.some(
+      (reaction) => reaction.userId === currentUserId && reaction.emoji === emoji,
+    );
     try {
       const payload = await apiFetch<{ message: ChatMessage }>(`/messages/${messageId}/react`, {
         method: "POST",
-        body: { emoji },
+        body: { emoji, active },
       });
       setMessages((current) => mergeMessage(current, payload.message));
       setMessageInfo((current) => (current?.id === payload.message.id ? payload.message : current));
@@ -2851,6 +2855,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
           payload: {
             messageId,
             emoji,
+            active,
           },
           files: [],
           uploadedMedia: [],

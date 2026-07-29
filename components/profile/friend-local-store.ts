@@ -2,9 +2,11 @@
 
 import { mutateApiResourceCache } from "@/hooks/use-api-resource";
 import { markFriendRequestNotificationsReadInCache } from "@/lib/realtime/cache-sync";
+import {
+  readOfflineLocalQueue,
+  writeOfflineLocalQueue,
+} from "@/lib/offline/local-queue";
 import type { VerificationApplicantType, VerificationStatus } from "./verification-badge";
-
-const FRIEND_ACTIONS_KEY = "nb:friend-actions:v1";
 
 export type CachedFriend = {
   id: string;
@@ -63,42 +65,12 @@ type CachedFriendRequests = {
   meta?: Record<string, unknown>;
 };
 
-function readJson<T>(key: string) {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeJson(key: string, value: unknown) {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  try {
-    if (value === null) {
-      window.localStorage.removeItem(key);
-      return;
-    }
-
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore local persistence failures and keep the in-memory UI responsive.
-  }
-}
-
 export function readQueuedFriendActions() {
-  return readJson<QueuedFriendAction[]>(FRIEND_ACTIONS_KEY) ?? [];
+  return readOfflineLocalQueue<QueuedFriendAction>("friendActions");
 }
 
 function writeQueuedFriendActions(actions: QueuedFriendAction[]) {
-  writeJson(FRIEND_ACTIONS_KEY, actions);
+  writeOfflineLocalQueue("friendActions", actions);
 }
 
 export function enqueueQueuedFriendAction(action: QueuedFriendAction) {

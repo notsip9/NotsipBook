@@ -1,6 +1,9 @@
-const APP_SHELL_CACHE = "notsipbook-shell-v1";
-const STATIC_CACHE = "notsipbook-static-v1";
+const APP_SHELL_CACHE = "notsipbook-shell-v2";
+const STATIC_CACHE = "notsipbook-static-v2";
 const ACTIVE_CACHES = new Set([APP_SHELL_CACHE, STATIC_CACHE]);
+const OFFLINE_DB_NAME = "notsipbook-offline";
+const OFFLINE_DB_VERSION = 2;
+const OUTBOX_STORE = "outbox";
 const APP_SHELL_URL = "/";
 const CORE_ASSETS = [
   APP_SHELL_URL,
@@ -37,6 +40,175 @@ async function cacheCoreAssets() {
       }
     }),
   );
+}
+
+function openOfflineDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(OFFLINE_DB_NAME, OFFLINE_DB_VERSION);
+    request.addEventListener("upgradeneeded", () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(OUTBOX_STORE)) {
+        const outbox = database.createObjectStore(OUTBOX_STORE, { keyPath: "id" });
+        outbox.createIndex("userId", "userId", { unique: false });
+        outbox.createIndex("createdAt", "createdAt", { unique: false });
+      }
+
+      for (const storeName of [
+        "apiResources",
+        "chatSnapshots",
+        "chatOutboxes",
+        "chatActions",
+        "localQueues",
+      ]) {
+        if (!database.objectStoreNames.contains(storeName)) {
+          const store = database.createObjectStore(storeName, { keyPath: "key" });
+          store.createIndex("scope", "scope", { unique: false });
+          store.createIndex("savedAt", "savedAt", { unique: false });
+        }
+      }
+    });
+    request.addEventListener("success", () => resolve(request.result), { once: true });
+    request.addEventListener(
+      "error",
+      () => reject(request.error || new Error("Offline database unavailable.")),
+      { once: true },
+    );
+  });
+}
+
+function requestResult(request) {
+  return new Promise((resolve, reject) => {
+    request.addEventListener("success", () => resolve(request.result), { once: true });
+    request.addEventListener(
+      "error",
+      () => reject(request.error || new Error("Offline database request failed.")),
+      { once: true },
+    );
+  });
+}
+
+function transactionDone(transaction) {
+  return new Promise((resolve, reject) => {
+    transaction.addEventListener("complete", resolve, { once: true });
+    transaction.addEventListener(
+      "abort",
+      () => reject(transaction.error || new Error("Offline database transaction aborted.")),
+      { once: true },
+    );
+    transaction.addEventListener(
+      "error",
+      () => reject(transaction.error || new Error("Offline database transaction failed.")),
+      { once: true },
+    );
+  });
+}
+
+async function getAuthenticatedUserId() {
+  let response = await fetch("/api/v1/auth/session", {
+    method: "GET",
+    cache: "no-store",
+    credentials: "include",
+  });
+  if (response.status === 401) {
+    await fetch("/api/v1/auth/refresh", {
+      method: "POST",
+      cache: "no-store",
+      credentials: "include",
+    }).catch(() => null);
+    response = await fetch("/api/v1/auth/session", {
+      method: "GET",
+      cache: "no-store",
+      credentials: "include",
+    });
+  }
+  if (!response.ok) {
+    return null;
+  }
+
+  const payload = await response.json().catch(() => null);
+  return payload?.authenticated && typeof payload.user?.id === "string"
+    ? payload.user.id
+    : null;
+}
+
+async function readUserOutbox(database, userId) {
+  const transaction = database.transaction(OUTBOX_STORE, "readonly");
+  const records = await requestResult(
+    transaction.objectStore(OUTBOX_STORE).index("userId").getAll(userId),
+  );
+  await transactionDone(transaction);
+  return records.sort((left, right) => left.createdAt.localeCompare(right.createdAt));
+}
+
+async function deleteOutboxRecord(database, id) {
+  const transaction = database.transaction(OUTBOX_STORE, "readwrite");
+  transaction.objectStore(OUTBOX_STORE).delete(id);
+  await transactionDone(transaction);
+}
+
+async function sendQueuedRecord(record) {
+  if (record.kind === "CHAT_TEXT") {
+    return fetch("/api/v1/messages", {
+      method: "POST",
+      cache: "no-store",
+      credentials: "include",
+      headers: {
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        chatId: record.payload.chatId,
+        clientRequestId: record.payload.tempId,
+        type: "TEXT",
+        content: record.payload.content,
+        replyToId: record.payload.replyToId || undefined,
+        expiresAt: record.payload.expiresAt || undefined,
+      }),
+    });
+  }
+
+  if (record.kind === "CHAT_REACTION" && typeof record.payload.active === "boolean") {
+    return fetch(`/api/v1/messages/${encodeURIComponent(record.payload.messageId)}/react`, {
+      method: "POST",
+      cache: "no-store",
+      credentials: "include",
+      headers: {
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        emoji: record.payload.emoji,
+        active: record.payload.active,
+      }),
+    });
+  }
+
+  return null;
+}
+
+async function flushHeadlessOutbox() {
+  const userId = await getAuthenticatedUserId();
+  if (!userId) {
+    return;
+  }
+
+  const database = await openOfflineDatabase();
+  try {
+    const records = await readUserOutbox(database, userId);
+    for (const record of records) {
+      const response = await sendQueuedRecord(record);
+      if (!response) {
+        continue;
+      }
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403 || response.status >= 500) {
+          return;
+        }
+        continue;
+      }
+      await deleteOutboxRecord(database, record.id);
+    }
+  } finally {
+    database.close();
+  }
 }
 
 self.addEventListener("install", (event) => {
@@ -117,15 +289,20 @@ self.addEventListener("sync", (event) => {
   }
 
   event.waitUntil(
-    self.clients.matchAll({
-      type: "window",
-      includeUncontrolled: true,
-    }).then((clients) => {
-      clients.forEach((client) => {
-        client.postMessage({
-          type: "NB_FLUSH_OFFLINE_OUTBOX",
+    flushHeadlessOutbox()
+      .catch(() => undefined)
+      .then(() =>
+        self.clients.matchAll({
+          type: "window",
+          includeUncontrolled: true,
+        }),
+      )
+      .then((clients) => {
+        clients.forEach((client) => {
+          client.postMessage({
+            type: "NB_FLUSH_OFFLINE_OUTBOX",
+          });
         });
-      });
-    }),
+      }),
   );
 });

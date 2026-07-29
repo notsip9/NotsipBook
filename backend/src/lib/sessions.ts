@@ -1,5 +1,9 @@
 import type { FastifyRequest } from "fastify";
-import type { Prisma, PrismaClient } from "@prisma/client";
+import { UserStatus, type Prisma, type PrismaClient, type UserRole } from "@prisma/client";
+import {
+  ensureAccountAccessAllowed,
+  type AccountStatusSnapshot,
+} from "./account-status";
 import { createOpaqueToken, getRefreshTokenExpiry, hashOpaqueToken, signAccessToken } from "./security";
 import type { AccessTokenClaims } from "./security";
 
@@ -9,7 +13,7 @@ export async function createAuthSession(
     id: string;
     email: string;
     username: string;
-    role: "USER" | "MODERATOR" | "ADMIN";
+    role: UserRole;
   },
   request: FastifyRequest,
 ) {
@@ -48,10 +52,21 @@ export async function isAccessSessionActive(prisma: PrismaClient, claims: Pick<A
     },
     select: {
       id: true,
+      user: {
+        select: {
+          id: true,
+          status: true,
+          suspendedUntil: true,
+        },
+      },
     },
   });
 
-  return Boolean(session);
+  if (!session) {
+    return false;
+  }
+
+  return (await ensureAccountAccessAllowed(prisma, session.user)).allowed;
 }
 
 export async function getActiveSessionUser<T extends Prisma.UserSelect>(
@@ -59,6 +74,13 @@ export async function getActiveSessionUser<T extends Prisma.UserSelect>(
   claims: Pick<AccessTokenClaims, "sub" | "sessionId">,
   select: T,
 ) {
+  const resolvedSelect = {
+    ...select,
+    id: true,
+    status: true,
+    statusReason: true,
+    suspendedUntil: true,
+  } satisfies Prisma.UserSelect;
   const session = await prisma.refreshSession.findFirst({
     where: {
       id: claims.sessionId,
@@ -70,10 +92,29 @@ export async function getActiveSessionUser<T extends Prisma.UserSelect>(
     },
     select: {
       user: {
-        select,
+        select: resolvedSelect,
       },
     },
   });
 
-  return session?.user ?? null;
+  if (!session) {
+    return null;
+  }
+
+  const sessionUser = session.user as unknown as AccountStatusSnapshot & {
+    statusReason: string | null;
+  };
+  const access = await ensureAccountAccessAllowed(prisma, sessionUser);
+  if (!access.allowed) {
+    return null;
+  }
+
+  return (access.reactivated
+    ? {
+        ...sessionUser,
+        status: UserStatus.ACTIVE,
+        statusReason: null,
+        suspendedUntil: null,
+      }
+    : sessionUser) as unknown as Prisma.UserGetPayload<{ select: T }>;
 }

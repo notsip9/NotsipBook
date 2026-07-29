@@ -3,6 +3,13 @@
 import { startTransition, useCallback, useEffect, useSyncExternalStore, useState } from "react";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { maxDeliveryStatus } from "@/components/chats/chat-room-types";
+import {
+  OFFLINE_STORES,
+  offlineStoreClear,
+  offlineStoreDelete,
+  offlineStoreGetAllByIndex,
+  offlineStorePut,
+} from "@/lib/offline/database";
 
 type UseApiResourceOptions<T> = {
   enabled?: boolean;
@@ -13,9 +20,12 @@ const resourceCache = new Map<string, unknown>();
 const resourceListeners = new Map<string, Set<() => void>>();
 const resourceChangeListeners = new Set<(path: string | null) => void>();
 const resourceRequests = new Map<string, Promise<unknown>>();
+const persistedResourceCache = new Map<string, PersistedApiResource>();
+const resourceHydrationPromises = new Map<string, Promise<void>>();
 const LEGACY_PERSISTED_RESOURCE_PREFIX = "nb:api-resource:v1:";
 const PERSISTED_RESOURCE_PREFIX = "nb:api-resource:v2:";
 const MAX_PERSISTED_RESOURCE_BYTES = 350_000;
+const API_RESOURCE_SCHEMA_VERSION = 1;
 const PERSISTED_RESOURCE_PATTERNS = [
   /^\/chats(?:[/?]|$)/,
   /^\/posts\/feed(?:[/?]|$)/,
@@ -34,6 +44,15 @@ const PERSISTED_RESOURCE_PATTERNS = [
 ];
 
 let resourceCacheScope = "anonymous";
+
+type PersistedApiResource = {
+  key: string;
+  scope: string;
+  path: string;
+  schemaVersion: number;
+  savedAt: number;
+  data: unknown;
+};
 
 type CachedChatItem = {
     id: string;
@@ -324,10 +343,6 @@ function getPersistedResourceKey(path: string) {
   return `${PERSISTED_RESOURCE_PREFIX}${encodeURIComponent(resourceCacheScope)}:${encodeURIComponent(path)}`;
 }
 
-function getLegacyPersistedResourceKey(path: string) {
-  return `${LEGACY_PERSISTED_RESOURCE_PREFIX}${encodeURIComponent(path)}`;
-}
-
 function notifyAllApiResourceListeners() {
   resourceListeners.forEach((listeners) => {
     listeners.forEach((listener) => listener());
@@ -338,41 +353,24 @@ function notifyAllApiResourceListeners() {
 export function setApiResourceCacheScope(scope: string | null) {
   const nextScope = scope ?? "anonymous";
   if (nextScope === resourceCacheScope) {
+    void hydratePersistedApiResources(nextScope);
     return;
   }
 
   resourceCacheScope = nextScope;
   resourceCache.clear();
   resourceRequests.clear();
+  persistedResourceCache.clear();
   notifyAllApiResourceListeners();
+  void hydratePersistedApiResources(nextScope);
 }
 
 function readPersistedApiResource<T>(path: string) {
-  if (typeof window === "undefined" || !shouldPersistApiResource(path)) {
+  if (!shouldPersistApiResource(path)) {
     return null;
   }
 
-  try {
-    const raw = window.localStorage.getItem(getPersistedResourceKey(path));
-    if (!raw) {
-      return null;
-    }
-
-    window.localStorage.removeItem(getLegacyPersistedResourceKey(path));
-    const parsed = JSON.parse(raw) as {
-      savedAt?: number;
-      data?: T;
-    };
-
-    if (!Object.prototype.hasOwnProperty.call(parsed, "data")) {
-      window.localStorage.removeItem(getPersistedResourceKey(path));
-      return null;
-    }
-
-    return (parsed.data as T | undefined) ?? null;
-  } catch {
-    return null;
-  }
+  return (persistedResourceCache.get(getPersistedResourceKey(path))?.data as T | undefined) ?? null;
 }
 
 function persistApiResource(path: string, value: unknown) {
@@ -381,8 +379,10 @@ function persistApiResource(path: string, value: unknown) {
   }
 
   try {
+    const key = getPersistedResourceKey(path);
     if (value === null) {
-      window.localStorage.removeItem(getPersistedResourceKey(path));
+      persistedResourceCache.delete(key);
+      void offlineStoreDelete(OFFLINE_STORES.apiResources, key).catch(() => undefined);
       return;
     }
 
@@ -392,14 +392,119 @@ function persistApiResource(path: string, value: unknown) {
     });
 
     if (serialized.length > MAX_PERSISTED_RESOURCE_BYTES) {
-      window.localStorage.removeItem(getPersistedResourceKey(path));
+      persistedResourceCache.delete(key);
+      void offlineStoreDelete(OFFLINE_STORES.apiResources, key).catch(() => undefined);
       return;
     }
 
-    window.localStorage.setItem(getPersistedResourceKey(path), serialized);
+    const record = {
+      key,
+      scope: resourceCacheScope,
+      path,
+      schemaVersion: API_RESOURCE_SCHEMA_VERSION,
+      savedAt: Date.now(),
+      data: value,
+    } satisfies PersistedApiResource;
+    persistedResourceCache.set(key, record);
+    void offlineStorePut(OFFLINE_STORES.apiResources, record).catch(() => undefined);
   } catch {
     // Ignore persistence failures and fall back to in-memory cache only.
   }
+}
+
+function migrateLegacyPersistedApiResources(scope: string) {
+  if (typeof window === "undefined") {
+    return [] as PersistedApiResource[];
+  }
+
+  const migrated: PersistedApiResource[] = [];
+  const scopedPrefix = `${PERSISTED_RESOURCE_PREFIX}${encodeURIComponent(scope)}:`;
+  const keysToRemove: string[] = [];
+
+  for (let index = 0; index < window.localStorage.length; index += 1) {
+    const key = window.localStorage.key(index);
+    if (!key) {
+      continue;
+    }
+    if (key.startsWith(LEGACY_PERSISTED_RESOURCE_PREFIX)) {
+      keysToRemove.push(key);
+      continue;
+    }
+    if (!key.startsWith(scopedPrefix)) {
+      continue;
+    }
+
+    try {
+      const raw = window.localStorage.getItem(key);
+      const parsed = raw ? (JSON.parse(raw) as { savedAt?: number; data?: unknown }) : null;
+      if (!parsed || !Object.prototype.hasOwnProperty.call(parsed, "data")) {
+        keysToRemove.push(key);
+        continue;
+      }
+
+      const path = decodeURIComponent(key.slice(scopedPrefix.length));
+      migrated.push({
+        key,
+        scope,
+        path,
+        schemaVersion: API_RESOURCE_SCHEMA_VERSION,
+        savedAt: parsed.savedAt ?? Date.now(),
+        data: parsed.data,
+      });
+      keysToRemove.push(key);
+    } catch {
+      keysToRemove.push(key);
+    }
+  }
+
+  keysToRemove.forEach((key) => window.localStorage.removeItem(key));
+  return migrated;
+}
+
+function hydratePersistedApiResources(scope: string) {
+  const existing = resourceHydrationPromises.get(scope);
+  if (existing) {
+    return existing;
+  }
+
+  const hydration = (async () => {
+    const migrated = migrateLegacyPersistedApiResources(scope);
+    await Promise.all(
+      migrated.map((record) =>
+        offlineStorePut(OFFLINE_STORES.apiResources, record).catch(() => undefined),
+      ),
+    );
+    const records = await offlineStoreGetAllByIndex<PersistedApiResource>(
+      OFFLINE_STORES.apiResources,
+      "scope",
+      scope,
+    ).catch(() => migrated);
+    if (resourceCacheScope !== scope) {
+      return;
+    }
+
+    for (const record of records) {
+      if (
+        record.schemaVersion !== API_RESOURCE_SCHEMA_VERSION ||
+        !shouldPersistApiResource(record.path)
+      ) {
+        void offlineStoreDelete(OFFLINE_STORES.apiResources, record.key).catch(() => undefined);
+        continue;
+      }
+      persistedResourceCache.set(record.key, record);
+      resourceCache.set(`${scope}:${record.path}`, record.data);
+    }
+    notifyAllApiResourceListeners();
+  })().finally(() => {
+    resourceHydrationPromises.delete(scope);
+  });
+
+  resourceHydrationPromises.set(scope, hydration);
+  return hydration;
+}
+
+export function hydrateApiResourceCache() {
+  return hydratePersistedApiResources(resourceCacheScope);
 }
 
 function fetchApiResource<T>(path: string) {
@@ -539,6 +644,8 @@ export async function revalidateApiResourcesMatching(predicate: (path: string) =
 export function clearApiResourceCache() {
   resourceCache.clear();
   resourceRequests.clear();
+  persistedResourceCache.clear();
+  void offlineStoreClear(OFFLINE_STORES.apiResources).catch(() => undefined);
   if (typeof window !== "undefined") {
     const keysToRemove: string[] = [];
     for (let index = 0; index < window.localStorage.length; index += 1) {

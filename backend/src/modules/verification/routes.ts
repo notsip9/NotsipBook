@@ -14,6 +14,7 @@ import { assertOwnedMediaReference } from "../../lib/media-reference";
 import { badRequest, conflict, notFound } from "../../lib/errors";
 import { relativeOrAbsoluteUrlSchema } from "../../lib/url";
 import { writeAuditLogSafe } from "../../lib/audit-log";
+import { operationsPermissions } from "../../lib/operations-permissions";
 
 const documentSchema = z.object({
   documentType: z.nativeEnum(VerificationDocumentType),
@@ -320,7 +321,7 @@ const verificationRoutes: FastifyPluginAsync = async (fastify) => {
       const reviewers = await fastify.prisma.user.findMany({
         where: {
           role: {
-            in: ["MODERATOR", "ADMIN"],
+            in: ["EMPLOYEE", "MODERATOR", "ADMIN", "SUPER_ADMIN"],
           },
         },
         select: { id: true },
@@ -362,7 +363,7 @@ const verificationRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get(
     "/verification/applications",
     {
-      preHandler: fastify.authorize(["MODERATOR", "ADMIN"]),
+      preHandler: fastify.authorizePermission(operationsPermissions.verificationReview),
       config: {
         rateLimit: verificationReviewRateLimit,
       },
@@ -399,7 +400,7 @@ const verificationRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post(
     "/verification/applications/:id/review",
     {
-      preHandler: fastify.authorize(["MODERATOR", "ADMIN"]),
+      preHandler: fastify.authorizePermission(operationsPermissions.verificationReview),
       config: {
         rateLimit: verificationReviewRateLimit,
       },

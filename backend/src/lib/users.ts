@@ -41,6 +41,9 @@ export const selfUserSummarySelect = {
   lastLogin: true,
   isOnline: true,
   role: true,
+  status: true,
+  statusReason: true,
+  suspendedUntil: true,
 } satisfies Prisma.UserSelect;
 
 export const viewerFacingUserSelect = {

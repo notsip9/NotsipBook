@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  OFFLINE_STORES,
+  type OfflineStoreName,
+  offlineStoreClear,
+  offlineStoreDelete,
+  offlineStoreGetAllByIndex,
+  offlineStorePut,
+} from "@/lib/offline/database";
 import { ChatDetail, ChatMessage, mergeMessage, PaginationMeta } from "./chat-room-types";
 
 const LEGACY_CHAT_SNAPSHOT_PREFIX = "nb:chat-snapshot:v1:";
@@ -12,7 +20,16 @@ const MAX_SNAPSHOT_MESSAGES = 600;
 const messageToChatIndex = new Map<string, string>();
 const chatMessageIdsIndex = new Map<string, Set<string>>();
 const chatSnapshotListeners = new Map<string, Set<(snapshot: ChatConversationSnapshot | null) => void>>();
+const chatLocalMemory = new Map<string, unknown>();
+const chatHydrationPromises = new Map<string, Promise<void>>();
 let chatLocalStoreScope = "anonymous";
+
+type PersistedChatRecord = {
+  key: string;
+  scope: string;
+  savedAt: number;
+  value: unknown;
+};
 
 export type ChatConversationSnapshot = {
   chat: ChatDetail | null;
@@ -47,16 +64,7 @@ export type QueuedChatAction =
     };
 
 function readJson<T>(key: string) {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : null;
-  } catch {
-    return null;
-  }
+  return (chatLocalMemory.get(key) as T | undefined) ?? null;
 }
 
 function writeJson(key: string, value: unknown) {
@@ -64,16 +72,23 @@ function writeJson(key: string, value: unknown) {
     return;
   }
 
-  try {
-    if (value === null) {
-      window.localStorage.removeItem(key);
-      return;
-    }
-
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore local storage failures and keep the in-memory UI responsive.
+  const storeName = getStoreForKey(key);
+  if (!storeName) {
+    return;
   }
+  if (value === null) {
+    chatLocalMemory.delete(key);
+    void offlineStoreDelete(storeName, key).catch(() => undefined);
+    return;
+  }
+
+  chatLocalMemory.set(key, value);
+  void offlineStorePut(storeName, {
+    key,
+    scope: chatLocalStoreScope,
+    savedAt: Date.now(),
+    value,
+  } satisfies PersistedChatRecord).catch(() => undefined);
 }
 
 function getEncodedScope() {
@@ -100,12 +115,27 @@ function getActionQueueKey() {
   return `${CHAT_ACTION_QUEUE_PREFIX}${getEncodedScope()}`;
 }
 
-function removeLegacyUnscopedChatLocalStore() {
+function getStoreForKey(key: string): OfflineStoreName | null {
+  if (key.startsWith(CHAT_SNAPSHOT_PREFIX)) {
+    return OFFLINE_STORES.chatSnapshots;
+  }
+  if (key.startsWith(CHAT_OUTBOX_PREFIX)) {
+    return OFFLINE_STORES.chatOutboxes;
+  }
+  if (key.startsWith(CHAT_ACTION_QUEUE_PREFIX)) {
+    return OFFLINE_STORES.chatActions;
+  }
+  return null;
+}
+
+function migrateLegacyChatLocalStore(scope: string) {
   if (typeof window === "undefined") {
-    return;
+    return [] as Array<{ storeName: OfflineStoreName; record: PersistedChatRecord }>;
   }
 
   const keysToRemove: string[] = [];
+  const migrated: Array<{ storeName: OfflineStoreName; record: PersistedChatRecord }> = [];
+  const encodedScope = encodeURIComponent(scope);
   for (let index = 0; index < window.localStorage.length; index += 1) {
     const key = window.localStorage.key(index);
     if (
@@ -115,25 +145,105 @@ function removeLegacyUnscopedChatLocalStore() {
     ) {
       keysToRemove.push(key);
     }
+    if (
+      key?.startsWith(`${CHAT_SNAPSHOT_PREFIX}${encodedScope}:`) ||
+      key?.startsWith(`${CHAT_OUTBOX_PREFIX}${encodedScope}:`) ||
+      key === `${CHAT_ACTION_QUEUE_PREFIX}${encodedScope}`
+    ) {
+      const storeName = getStoreForKey(key);
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (storeName && raw) {
+          migrated.push({
+            storeName,
+            record: {
+              key,
+              scope,
+              savedAt: Date.now(),
+              value: JSON.parse(raw) as unknown,
+            },
+          });
+        }
+      } catch {
+        // Invalid legacy entries are discarded.
+      }
+      keysToRemove.push(key);
+    }
   }
 
   keysToRemove.forEach((key) => window.localStorage.removeItem(key));
+  return migrated;
+}
+
+function hydrateChatLocalStoreScope(scope: string) {
+  const existing = chatHydrationPromises.get(scope);
+  if (existing) {
+    return existing;
+  }
+
+  const hydration = (async () => {
+    const migrated = migrateLegacyChatLocalStore(scope);
+    await Promise.all(
+      migrated.map(({ storeName, record }) =>
+        offlineStorePut(storeName, record).catch(() => undefined),
+      ),
+    );
+    const records = (
+      await Promise.all(
+        [
+          OFFLINE_STORES.chatSnapshots,
+          OFFLINE_STORES.chatOutboxes,
+          OFFLINE_STORES.chatActions,
+        ].map((storeName) =>
+          offlineStoreGetAllByIndex<PersistedChatRecord>(
+            storeName,
+            "scope",
+            scope,
+          ).catch(() => []),
+        ),
+      )
+    ).flat();
+    if (chatLocalStoreScope !== scope) {
+      return;
+    }
+
+    records.forEach((record) => chatLocalMemory.set(record.key, record.value));
+    const snapshotPrefix = getSnapshotScopedPrefix();
+    records
+      .filter((record) => record.key.startsWith(snapshotPrefix))
+      .forEach((record) => {
+        const chatId = decodeURIComponent(record.key.slice(snapshotPrefix.length));
+        const snapshot = record.value as ChatConversationSnapshot;
+        reindexChatSnapshot(chatId, snapshot);
+        notifyChatConversationSnapshotListeners(chatId, snapshot);
+      });
+  })().finally(() => {
+    chatHydrationPromises.delete(scope);
+  });
+
+  chatHydrationPromises.set(scope, hydration);
+  return hydration;
 }
 
 export function setChatLocalStoreScope(scope: string | null) {
   const nextScope = scope ?? "anonymous";
   if (nextScope === chatLocalStoreScope) {
-    removeLegacyUnscopedChatLocalStore();
+    void hydrateChatLocalStoreScope(nextScope);
     return;
   }
 
   chatLocalStoreScope = nextScope;
+  chatLocalMemory.clear();
   messageToChatIndex.clear();
   chatMessageIdsIndex.clear();
   chatSnapshotListeners.forEach((listeners) => {
-    listeners.forEach((listener) => listener(null));
+      listeners.forEach((listener) => listener(null));
   });
-  removeLegacyUnscopedChatLocalStore();
+  void hydrateChatLocalStoreScope(nextScope);
+}
+
+export function hydrateChatLocalStore() {
+  return hydrateChatLocalStoreScope(chatLocalStoreScope);
 }
 
 function notifyChatConversationSnapshotListeners(chatId: string, snapshot: ChatConversationSnapshot | null) {
@@ -246,13 +356,9 @@ export function mutateAllChatConversationSnapshots(
   }
 
   const scopedPrefix = getSnapshotScopedPrefix();
-  const chatIds: string[] = [];
-  for (let index = 0; index < window.localStorage.length; index += 1) {
-    const key = window.localStorage.key(index);
-    if (key?.startsWith(scopedPrefix)) {
-      chatIds.push(decodeURIComponent(key.slice(scopedPrefix.length)));
-    }
-  }
+  const chatIds = Array.from(chatLocalMemory.keys())
+    .filter((key) => key.startsWith(scopedPrefix))
+    .map((key) => decodeURIComponent(key.slice(scopedPrefix.length)));
 
   chatIds.forEach((chatId) => {
     const current = readChatConversationSnapshot(chatId);
@@ -325,8 +431,7 @@ export function updateChatConversationMessageById(
   }
 
   const scopedPrefix = getSnapshotScopedPrefix();
-  for (let index = 0; index < window.localStorage.length; index += 1) {
-    const key = window.localStorage.key(index);
+  for (const key of chatLocalMemory.keys()) {
     if (!key?.startsWith(scopedPrefix)) {
       continue;
     }
@@ -362,8 +467,7 @@ export function readAllChatConversationSnapshots() {
   const snapshots: ChatConversationSnapshot[] = [];
 
   const scopedPrefix = getSnapshotScopedPrefix();
-  for (let index = 0; index < window.localStorage.length; index += 1) {
-    const key = window.localStorage.key(index);
+  for (const key of chatLocalMemory.keys()) {
     if (!key?.startsWith(scopedPrefix)) {
       continue;
     }
@@ -418,8 +522,14 @@ export function removeQueuedChatAction(actionId: string) {
 }
 
 export function clearChatLocalStore() {
+  chatLocalMemory.clear();
   messageToChatIndex.clear();
   chatMessageIdsIndex.clear();
+  void Promise.all([
+    offlineStoreClear(OFFLINE_STORES.chatSnapshots),
+    offlineStoreClear(OFFLINE_STORES.chatOutboxes),
+    offlineStoreClear(OFFLINE_STORES.chatActions),
+  ]).catch(() => undefined);
 
   if (typeof window === "undefined") {
     return;

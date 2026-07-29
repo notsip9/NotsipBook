@@ -11,7 +11,10 @@ import {
   Star,
   Settings,
   Plus,
+  UsersRound,
+  BriefcaseBusiness,
 } from "lucide-react"
+import Link from "next/link"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -31,7 +34,7 @@ import { useAuth } from "@/components/providers/auth-provider"
 import { useAppShell } from "@/components/providers/app-shell-provider"
 import { useActivity } from "@/components/providers/activity-provider"
 import { createStandaloneGroupFlow } from "@/lib/chats/create-standalone-group"
-import { WorkspaceSwitcher } from "@/components/workspace-switcher"
+import { buildNotsipBrowserSearchUrl } from "@/lib/notsip-browser"
 
 type SearchResultState = {
   users: Array<{ id: string; username: string; profilePictureUrl: string | null }>
@@ -63,8 +66,18 @@ export function Header() {
   } = useAppShell()
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState("")
+  const [medicalQuery, setMedicalQuery] = useState("")
   const [results, setResults] = useState<SearchResultState>({ users: [], communities: [], posts: [], messages: [] })
   const deferredQuery = useDeferredValue(query)
+  const medicalSearchConfigured = Boolean(buildNotsipBrowserSearchUrl("__availability__"))
+  const operationsPath =
+    user?.role === "AGENT"
+      ? "/agent"
+      : user?.role === "EMPLOYEE" || user?.role === "MODERATOR"
+        ? "/employee"
+        : user?.role === "ADMIN" || user?.role === "SUPER_ADMIN"
+          ? "/admin"
+          : null
 
   useEffect(() => {
     if (!searchOpen || deferredQuery.trim().length < 2) {
@@ -128,12 +141,55 @@ export function Header() {
     }
   }
 
+  function handleMedicalSearch(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const searchUrl = buildNotsipBrowserSearchUrl(medicalQuery)
+    if (!searchUrl) {
+      setQuery(medicalQuery)
+      setSearchOpen(true)
+      return
+    }
+
+    window.location.assign(searchUrl)
+  }
+
   return (
     <>
-      <header className="sticky top-0 z-50 flex h-14 items-center justify-between border-b bg-card px-4">
-        <h1 className="text-lg font-bold text-primary">NotsipBook</h1>
+      <header className="sticky top-0 z-50 flex min-h-14 shrink-0 items-center gap-2 border-b bg-card px-3 py-2 sm:px-4">
+        <h1 className="shrink-0 text-base font-bold text-primary sm:text-lg">
+          <span className="sm:hidden">NB</span>
+          <span className="hidden sm:inline">NotsipBook</span>
+        </h1>
 
-        <div className="flex items-center gap-2">
+        <form className="relative mx-auto flex min-w-0 max-w-2xl flex-1" onSubmit={handleMedicalSearch}>
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={medicalQuery}
+            onChange={(event) => setMedicalQuery(event.target.value)}
+            placeholder={medicalSearchConfigured ? "Search trusted medical sources" : "Search NotsipBook"}
+            aria-label={
+              medicalSearchConfigured
+                ? "Search trusted medical sources with NotsipBrowser"
+                : "Search NotsipBook"
+            }
+            className="h-9 min-w-0 bg-background pl-9 pr-10"
+          />
+          <Button
+            type="submit"
+            variant="ghost"
+            size="icon"
+            className="absolute right-0 top-0 h-9 w-9"
+            disabled={!medicalQuery.trim()}
+            title={medicalSearchConfigured ? "Search with NotsipBrowser" : "Search NotsipBook"}
+          >
+            <Search className="h-4 w-4" />
+            <span className="sr-only">
+              {medicalSearchConfigured ? "Search with NotsipBrowser" : "Search NotsipBook"}
+            </span>
+          </Button>
+        </form>
+
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Button variant="ghost" size="icon" className="relative h-9 w-9" onClick={() => setNotificationsOpen(true)}>
             <Bell className="h-5 w-5" />
             {counts.notifications > 0 && (
@@ -144,9 +200,15 @@ export function Header() {
             <span className="sr-only">Notifications</span>
           </Button>
 
-          <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setSearchOpen(true)}>
-            <Search className="h-5 w-5" />
-            <span className="sr-only">Search</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="hidden h-9 w-9 sm:inline-flex"
+            onClick={() => setSearchOpen(true)}
+            title="Search NotsipBook"
+          >
+            <UsersRound className="h-5 w-5" />
+            <span className="sr-only">Search NotsipBook</span>
           </Button>
 
           <DropdownMenu>
@@ -171,6 +233,14 @@ export function Header() {
                 <Megaphone className="mr-2 h-4 w-4" />
                 New broadcast
               </DropdownMenuItem>
+              {operationsPath ? (
+                <DropdownMenuItem asChild>
+                  <Link href={operationsPath}>
+                    <BriefcaseBusiness className="mr-2 h-4 w-4" />
+                    Operations
+                  </Link>
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => toast("Starred messages are available inside each chat's message actions.")}>
                 <Star className="mr-2 h-4 w-4" />
@@ -181,22 +251,28 @@ export function Header() {
                 <Settings className="mr-2 h-4 w-4" />
                 Settings
               </DropdownMenuItem>
+              <DropdownMenuItem className="sm:hidden" onClick={() => setSearchOpen(true)}>
+                <UsersRound className="mr-2 h-4 w-4" />
+                Search NotsipBook
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+                {resolvedTheme === "dark" ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}
+                {resolvedTheme === "dark" ? "Light theme" : "Dark theme"}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-
-          <WorkspaceSwitcher />
 
           <Button
             variant="ghost"
             size="icon"
-            className="h-9 w-9"
+            className="hidden h-9 w-9 md:inline-flex"
             onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
           >
             {resolvedTheme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             <span className="sr-only">Toggle theme</span>
           </Button>
 
-          <Avatar className="h-8 w-8">
+          <Avatar className="hidden h-8 w-8 lg:flex">
             <AvatarImage src={user?.profilePictureUrl ?? undefined} />
             <AvatarFallback>{user?.username.slice(0, 2).toUpperCase() ?? "NB"}</AvatarFallback>
           </Avatar>
@@ -206,7 +282,7 @@ export function Header() {
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Search</DialogTitle>
+            <DialogTitle>Search NotsipBook</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <Input

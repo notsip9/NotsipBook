@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { getUserFacingErrorMessage } from "@/lib/errors/user-facing";
+import { hydrateOfflineLocalQueues } from "@/lib/offline/local-queue";
 import {
   applySyncedFeedLikeResult,
   readQueuedFeedLikeActions,
@@ -36,6 +37,7 @@ export function FeedSyncProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    await hydrateOfflineLocalQueues();
     const queuedActions = readQueuedFeedLikeActions();
     if (queuedActions.length === 0) {
       return;

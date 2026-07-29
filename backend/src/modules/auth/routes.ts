@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
+import { UserStatus } from "@prisma/client";
 import { z } from "zod";
+import { ensureAccountAccessAllowed } from "../../lib/account-status";
 import { clearAuthCookies, readAccessToken, readRefreshToken, setAuthCookies } from "../../lib/cookies";
 import { assertNotsipEmail, buildNotsipEmail, normalizeLoginIdentifier, normalizeUsername } from "../../lib/domain";
 import { badRequest, conflict, notFound, unauthorized } from "../../lib/errors";
@@ -123,6 +125,29 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
       return null;
     }
 
+    const accountAccess = await ensureAccountAccessAllowed(fastify.prisma, session.user);
+    if (!accountAccess.allowed) {
+      await fastify.prisma.refreshSession.updateMany({
+        where: {
+          id: session.id,
+          revokedAt: null,
+        },
+        data: {
+          revokedAt: new Date(),
+        },
+      });
+      fastify.io.in(`session:${session.id}`).disconnectSockets(true);
+      return null;
+    }
+    const activeUser = accountAccess.reactivated
+      ? {
+          ...session.user,
+          status: UserStatus.ACTIVE,
+          statusReason: null,
+          suspendedUntil: null,
+        }
+      : session.user;
+
     const revokedSession = await fastify.prisma.refreshSession.updateMany({
       where: {
         id: session.id,
@@ -140,10 +165,10 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
     const nextSession = await createAuthSession(
       fastify.prisma,
       {
-        id: session.user.id,
-        email: session.user.email,
-        username: session.user.username,
-        role: session.user.role,
+        id: activeUser.id,
+        email: activeUser.email,
+        username: activeUser.username,
+        role: activeUser.role,
       },
       request,
     );
@@ -153,7 +178,7 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     return {
-      user: await withLiveSelfPresence(session.user),
+      user: await withLiveSelfPresence(activeUser),
       accessToken: nextSession.accessToken,
       refreshToken: tokenTransport === "json" ? nextSession.refreshToken : undefined,
       sessionId: nextSession.session.id,
@@ -228,8 +253,25 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
       throw unauthorized("Invalid credentials.");
     }
 
+    const accountAccess = await ensureAccountAccessAllowed(fastify.prisma, user);
+    if (!accountAccess.allowed) {
+      throw unauthorized(
+        user.status === UserStatus.DISABLED
+          ? "This account is unavailable. Contact support."
+          : "This account is temporarily suspended.",
+      );
+    }
+    const activeUser = accountAccess.reactivated
+      ? {
+          ...user,
+          status: UserStatus.ACTIVE,
+          statusReason: null,
+          suspendedUntil: null,
+        }
+      : user;
+
     await fastify.prisma.user.update({
-      where: { id: user.id },
+      where: { id: activeUser.id },
       data: {
         lastLogin: new Date(),
         lastActive: new Date(),
@@ -240,9 +282,9 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
       fastify.prisma,
       {
         id: user.id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
+        username: activeUser.username,
+        email: activeUser.email,
+        role: activeUser.role,
       },
       request,
     );
@@ -251,7 +293,7 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
       setAuthCookies(reply, accessToken, refreshToken);
     }
 
-    const { passwordHash: _passwordHash, ...safeUser } = user;
+    const { passwordHash: _passwordHash, ...safeUser } = activeUser;
     return {
       user: await withLiveSelfPresence(safeUser),
       stats: await getUserStats(fastify.prisma, user.id),

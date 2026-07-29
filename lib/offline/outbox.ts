@@ -1,8 +1,13 @@
 "use client";
 
-const OFFLINE_DB_NAME = "notsipbook-offline";
-const OFFLINE_DB_VERSION = 1;
-const OUTBOX_STORE = "outbox";
+import {
+  OFFLINE_STORES,
+  offlineStoreDelete,
+  offlineStoreGetAllByIndex,
+  offlineStorePut,
+} from "./database";
+
+const OUTBOX_STORE = OFFLINE_STORES.outbox;
 const OUTBOX_SYNC_TAG = "notsipbook-offline-outbox";
 const OUTBOX_CHANGED_EVENT = "nb:offline-outbox-changed";
 export const OFFLINE_CHAT_MESSAGE_SENT_EVENT = "nb:offline-chat-message-sent";
@@ -88,6 +93,7 @@ export type OfflineChatReactionRecord = OfflineOutboxBase<
   {
     messageId: string;
     emoji: string;
+    active?: boolean;
   }
 >;
 
@@ -97,63 +103,6 @@ export type OfflineOutboxRecord =
   | OfflinePostRecord
   | OfflineStatusRecord
   | OfflineChatReactionRecord;
-
-let databasePromise: Promise<IDBDatabase> | null = null;
-
-function requestToPromise<T>(request: IDBRequest<T>) {
-  return new Promise<T>((resolve, reject) => {
-    request.addEventListener("success", () => resolve(request.result), { once: true });
-    request.addEventListener("error", () => reject(request.error ?? new Error("Offline storage request failed.")), {
-      once: true,
-    });
-  });
-}
-
-function transactionToPromise(transaction: IDBTransaction) {
-  return new Promise<void>((resolve, reject) => {
-    transaction.addEventListener("complete", () => resolve(), { once: true });
-    transaction.addEventListener("abort", () => reject(transaction.error ?? new Error("Offline storage transaction was aborted.")), {
-      once: true,
-    });
-    transaction.addEventListener("error", () => reject(transaction.error ?? new Error("Offline storage transaction failed.")), {
-      once: true,
-    });
-  });
-}
-
-function openOfflineDatabase() {
-  if (typeof window === "undefined" || !("indexedDB" in window)) {
-    return Promise.reject(new Error("Offline storage is unavailable in this browser."));
-  }
-
-  if (!databasePromise) {
-    databasePromise = new Promise<IDBDatabase>((resolve, reject) => {
-      const request = window.indexedDB.open(OFFLINE_DB_NAME, OFFLINE_DB_VERSION);
-      request.addEventListener("upgradeneeded", () => {
-        const database = request.result;
-        if (!database.objectStoreNames.contains(OUTBOX_STORE)) {
-          const store = database.createObjectStore(OUTBOX_STORE, { keyPath: "id" });
-          store.createIndex("userId", "userId", { unique: false });
-          store.createIndex("createdAt", "createdAt", { unique: false });
-        }
-      });
-      request.addEventListener("success", () => {
-        const database = request.result;
-        database.addEventListener("versionchange", () => {
-          database.close();
-          databasePromise = null;
-        });
-        resolve(database);
-      }, { once: true });
-      request.addEventListener("error", () => {
-        databasePromise = null;
-        reject(request.error ?? new Error("Offline storage could not be opened."));
-      }, { once: true });
-    });
-  }
-
-  return databasePromise;
-}
 
 function emitOutboxChanged() {
   if (typeof window !== "undefined") {
@@ -201,29 +150,22 @@ export function restoreOfflineFile(file: OfflineStoredFile) {
 }
 
 export async function saveOfflineOutboxRecord(record: OfflineOutboxRecord) {
-  const database = await openOfflineDatabase();
-  const transaction = database.transaction(OUTBOX_STORE, "readwrite");
-  transaction.objectStore(OUTBOX_STORE).put(record);
-  await transactionToPromise(transaction);
+  await offlineStorePut(OUTBOX_STORE, record);
   emitOutboxChanged();
   await requestBackgroundSync();
 }
 
 export async function readOfflineOutboxRecords(userId: string) {
-  const database = await openOfflineDatabase();
-  const transaction = database.transaction(OUTBOX_STORE, "readonly");
-  const records = await requestToPromise(
-    transaction.objectStore(OUTBOX_STORE).index("userId").getAll(userId),
-  ) as OfflineOutboxRecord[];
-  await transactionToPromise(transaction);
+  const records = await offlineStoreGetAllByIndex<OfflineOutboxRecord>(
+    OUTBOX_STORE,
+    "userId",
+    userId,
+  );
   return records.sort((left, right) => left.createdAt.localeCompare(right.createdAt));
 }
 
 export async function removeOfflineOutboxRecord(id: string) {
-  const database = await openOfflineDatabase();
-  const transaction = database.transaction(OUTBOX_STORE, "readwrite");
-  transaction.objectStore(OUTBOX_STORE).delete(id);
-  await transactionToPromise(transaction);
+  await offlineStoreDelete(OUTBOX_STORE, id);
   emitOutboxChanged();
 }
 

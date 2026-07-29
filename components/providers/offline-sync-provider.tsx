@@ -58,6 +58,7 @@ export function OfflineSyncProvider({ children }: { children: React.ReactNode })
               method: "POST",
               body: {
                 emoji: record.payload.emoji,
+                active: record.payload.active,
               },
             });
             await removeOfflineOutboxRecord(record.id);
