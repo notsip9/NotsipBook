@@ -25,6 +25,7 @@ import { UpdatesCarousel } from "./updates-carousel"
 import { syncFollowStateAcrossFeedCaches } from "@/lib/social/follow-cache"
 import { enqueueQueuedFeedLikeToggle, toggleLikeState } from "@/lib/social/engagement-queue"
 import { AdaptiveVideo } from "@/components/media/adaptive-video"
+import { useMediaAccessUrl } from "@/lib/api/use-media-access-url"
 import {
   canRunBackgroundRefresh,
   getAdaptiveBackgroundRefreshInterval,
@@ -198,6 +199,8 @@ function PostCard({
     [post.id, post.media, post.mediaThumbnailUrl, post.mediaType, post.mediaUrl],
   )
   const activeMedia = mediaItems[activeMediaIndex] ?? mediaItems[0] ?? null
+  const resolvedActiveMediaUrl = useMediaAccessUrl(activeMedia?.url)
+  const resolvedActiveThumbnailUrl = useMediaAccessUrl(activeMedia?.thumbnailUrl)
 
   const playPostVideo = useCallback(async () => {
     if (!videoRef.current) {
@@ -705,8 +708,8 @@ function PostCard({
               {activeMedia.type === "VIDEO" ? (
                 <AdaptiveVideo
                   ref={videoRef}
-                  src={activeMedia.url}
-                  poster={activeMedia.thumbnailUrl ?? undefined}
+                  src={resolvedActiveMediaUrl ?? undefined}
+                  poster={resolvedActiveThumbnailUrl ?? undefined}
                   className="h-full w-full object-contain"
                   loop
                   playsInline
@@ -721,7 +724,7 @@ function PostCard({
                 />
               ) : (
                 <img
-                  src={activeMedia.url}
+                  src={resolvedActiveMediaUrl ?? undefined}
                   alt={`Post content ${activeMediaIndex + 1} of ${mediaItems.length}`}
                   className="h-full w-full object-contain"
                   draggable={false}

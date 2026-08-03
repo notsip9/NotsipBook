@@ -3,6 +3,7 @@ import { ChatType, CommunityRole, JoinRequestStatus } from "@prisma/client";
 import { z } from "zod";
 import { badRequest, forbidden, notFound } from "../../lib/errors";
 import { buildPaginationMeta, getPagination } from "../../lib/pagination";
+import { assertPlatformFeatureEnabled } from "../../lib/platform-control";
 import { relativeOrAbsoluteUrlSchema } from "../../lib/url";
 
 const createCommunitySchema = z.object({
@@ -327,6 +328,11 @@ const communitiesRoutes: FastifyPluginAsync = async (fastify) => {
     async (request) => {
       const body = createCommunitySchema.parse(request.body);
       const userId = request.authUser!.sub;
+      await assertPlatformFeatureEnabled(
+        fastify.prisma,
+        "communities",
+        "Community creation is temporarily unavailable.",
+      );
 
       const community = await fastify.prisma.community.create({
         data: {
@@ -491,6 +497,11 @@ const communitiesRoutes: FastifyPluginAsync = async (fastify) => {
       const params = communityParamsSchema.parse(request.params);
       const body = createGroupSchema.parse(request.body);
       const userId = request.authUser!.sub;
+      await assertPlatformFeatureEnabled(
+        fastify.prisma,
+        "communities",
+        "Community group creation is temporarily unavailable.",
+      );
       await ensureCommunityAdmin(fastify, params.id, userId);
 
       const uniqueMembers = Array.from(new Set(body.memberIds.filter((id) => id !== userId)));
@@ -549,6 +560,11 @@ const communitiesRoutes: FastifyPluginAsync = async (fastify) => {
       const params = communityParamsSchema.parse(request.params);
       const body = attachGroupSchema.parse(request.body);
       const userId = request.authUser!.sub;
+      await assertPlatformFeatureEnabled(
+        fastify.prisma,
+        "communities",
+        "Community group changes are temporarily unavailable.",
+      );
       await ensureCommunityAdmin(fastify, params.id, userId);
 
       const chat = await fastify.prisma.chat.findUnique({

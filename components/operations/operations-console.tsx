@@ -15,6 +15,7 @@ import {
   Menu,
   ReceiptText,
   ShieldAlert,
+  SlidersHorizontal,
   UserRoundCog,
   Users,
 } from "lucide-react";
@@ -36,6 +37,7 @@ import { CashOperationsPanel, CommissionsPanel, TransactionsPanel } from "./oper
 import { OperationsOverview } from "./operations-overview";
 import { AuditPanel, HealthAnalyticsPanel } from "./operations-oversight";
 import { ModerationPanel, SupportPanel, VerificationReviewPanel } from "./operations-trust";
+import { PlatformControlPanel } from "./platform-control-panel";
 import type {
   OperationsAccess,
   OperationsDashboardPayload,
@@ -71,6 +73,7 @@ const navigation: NavigationItem[] = [
     icon: Activity,
     permissions: ["operations.system_health.view", "operations.analytics.view"],
   },
+  { id: "platform", label: "Control center", icon: SlidersHorizontal, permission: "operations.platform.view" },
 ];
 
 function roleConsolePath(role: OperationsRole) {
@@ -285,6 +288,7 @@ export function OperationsConsole({ kind }: { kind: ConsoleKind }) {
           {resolvedActiveView === "commissions" ? <CommissionsPanel access={access} /> : null}
           {resolvedActiveView === "audit" ? <AuditPanel /> : null}
           {resolvedActiveView === "health" ? <HealthAnalyticsPanel /> : null}
+          {resolvedActiveView === "platform" ? <PlatformControlPanel access={access} /> : null}
         </main>
       </div>
     </div>

@@ -1,7 +1,18 @@
 "use client";
 
+import { getApiOrigin, resolveAppUrl } from "@/lib/api/runtime";
+
 const MEDIA_ACCESS_STORAGE_KEY = "nb:media-access-token:v1";
 const MEDIA_ACCESS_EXPIRY_SKEW_MS = 5 * 60_000;
+const LOCAL_MEDIA_HOSTS = new Set([
+  "localhost",
+  "127.0.0.1",
+  "notsip",
+  "notsip.local",
+  "app.notsip.book",
+  "auth.notsip.book",
+  "api.notsip.book",
+]);
 
 type StoredMediaAccess = {
   token: string;
@@ -10,6 +21,8 @@ type StoredMediaAccess = {
 
 let mediaAccessToken: string | null = null;
 let mediaAccessTokenExpiresAt: string | null = null;
+let mediaAccessVersion = 0;
+const mediaAccessListeners = new Set<() => void>();
 
 function canUseWindow() {
   return typeof window !== "undefined";
@@ -90,18 +103,23 @@ function shouldAttachMediaToken(url: URL) {
 }
 
 export function setMediaAccessToken(token: string | null, expiresAt: string | null = null) {
+  const changed = mediaAccessToken !== token || mediaAccessTokenExpiresAt !== expiresAt;
   mediaAccessToken = token;
   mediaAccessTokenExpiresAt = expiresAt;
 
   if (!token) {
     writeStoredMediaAccess(null);
-    return;
+  } else {
+    writeStoredMediaAccess({
+      token,
+      expiresAt,
+    });
   }
 
-  writeStoredMediaAccess({
-    token,
-    expiresAt,
-  });
+  if (changed) {
+    mediaAccessVersion += 1;
+    mediaAccessListeners.forEach((listener) => listener());
+  }
 }
 
 export function clearMediaAccessToken() {
@@ -128,6 +146,45 @@ export function appendMediaAccessToken(url: string) {
   } catch {
     return url;
   }
+}
+
+export function resolveMediaAccessUrl(publicUrl: string) {
+  if (!publicUrl || typeof window === "undefined") {
+    return publicUrl;
+  }
+
+  try {
+    const mediaOrigin = getApiOrigin();
+    const resolvedUrl = new URL(publicUrl, `${mediaOrigin}/`);
+    if (!/^https?:$/i.test(resolvedUrl.protocol)) {
+      return publicUrl;
+    }
+
+    const isPortableLocalMedia =
+      resolvedUrl.pathname.startsWith("/storage/") &&
+      LOCAL_MEDIA_HOSTS.has(resolvedUrl.hostname.toLowerCase());
+
+    if (resolvedUrl.origin === mediaOrigin || isPortableLocalMedia) {
+      return appendMediaAccessToken(
+        resolveAppUrl(`${resolvedUrl.pathname}${resolvedUrl.search}${resolvedUrl.hash}`),
+      );
+    }
+
+    return appendMediaAccessToken(resolvedUrl.toString());
+  } catch {
+    return publicUrl;
+  }
+}
+
+export function subscribeToMediaAccess(listener: () => void) {
+  mediaAccessListeners.add(listener);
+  return () => {
+    mediaAccessListeners.delete(listener);
+  };
+}
+
+export function getMediaAccessVersionSnapshot() {
+  return mediaAccessVersion;
 }
 
 export function getMediaAccessTokenSnapshot() {

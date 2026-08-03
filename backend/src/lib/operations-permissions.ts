@@ -22,6 +22,8 @@ export const operationsPermissions = {
   supportManage: "operations.support.manage",
   systemHealthView: "operations.system_health.view",
   auditView: "operations.audit.view",
+  platformView: "operations.platform.view",
+  platformManage: "operations.platform.manage",
 } as const;
 
 export type OperationsPermission = (typeof operationsPermissions)[keyof typeof operationsPermissions];

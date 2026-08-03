@@ -16,6 +16,7 @@ import {
   selfUserSummarySelect,
 } from "../../lib/users";
 import { buildRuntimeConfig } from "../../lib/webrtc";
+import { assertPlatformFeatureEnabled } from "../../lib/platform-control";
 
 const registerSchema = z.object({
   username: z.string().min(3).max(32),
@@ -187,6 +188,11 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.post("/auth/register", { config: { rateLimit: authAttemptRateLimit } }, async (request, reply) => {
     const body = registerSchema.parse(request.body);
+    await assertPlatformFeatureEnabled(
+      fastify.prisma,
+      "account.registration",
+      "New registrations are temporarily paused.",
+    );
     const username = normalizeUsername(body.username);
     const email = body.email ? assertNotsipEmail(body.email) : buildNotsipEmail(username);
 

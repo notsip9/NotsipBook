@@ -8,6 +8,7 @@ import { ActivityProvider } from '@/components/providers/activity-provider'
 import { FriendSyncProvider } from '@/components/providers/friend-sync-provider'
 import { FeedSyncProvider } from '@/components/providers/feed-sync-provider'
 import { OfflineSyncProvider } from '@/components/providers/offline-sync-provider'
+import { PlatformRuntimeProvider } from '@/components/providers/platform-runtime-provider'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
@@ -69,20 +70,22 @@ export default function RootLayout({
           <PwaProvider>
             <InteractionProvider>
               <AuthProvider>
-                <AppShellProvider>
-                  <RealtimeProvider>
-                    <FriendSyncProvider>
-                      <OfflineSyncProvider>
-                        <FeedSyncProvider>
-                          <ActivityProvider>
-                            {children}
-                            <Toaster richColors closeButton visibleToasts={2} duration={2500} position="top-center" />
-                          </ActivityProvider>
-                        </FeedSyncProvider>
-                      </OfflineSyncProvider>
-                    </FriendSyncProvider>
-                  </RealtimeProvider>
-                </AppShellProvider>
+                <PlatformRuntimeProvider>
+                  <AppShellProvider>
+                    <RealtimeProvider>
+                      <FriendSyncProvider>
+                        <OfflineSyncProvider>
+                          <FeedSyncProvider>
+                            <ActivityProvider>
+                              {children}
+                              <Toaster richColors closeButton visibleToasts={2} duration={2500} position="top-center" />
+                            </ActivityProvider>
+                          </FeedSyncProvider>
+                        </OfflineSyncProvider>
+                      </FriendSyncProvider>
+                    </RealtimeProvider>
+                  </AppShellProvider>
+                </PlatformRuntimeProvider>
               </AuthProvider>
             </InteractionProvider>
           </PwaProvider>

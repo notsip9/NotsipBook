@@ -23,6 +23,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useMediaAccessUrl } from "@/lib/api/use-media-access-url";
 import { cn } from "@/lib/utils";
 import { ChatMessage, formatDurationLabel, formatMessageTime, getGroupedState } from "./chat-room-types";
 import { VoiceMessageBubble } from "./voice-message-bubble";
@@ -237,6 +238,15 @@ export function ChatMessageItem({
   const isOwn = message.senderId === currentUserId;
   const forwardedLabel = getForwardedLabel(message);
   const sharedFeed = getSharedFeedPayload(message);
+  const resolvedSenderAvatarUrl = useMediaAccessUrl(message.sender.profilePictureUrl);
+  const resolvedMessageMediaUrl = useMediaAccessUrl(message.mediaUrl);
+  const resolvedSharedMediaUrl = useMediaAccessUrl(sharedFeed?.mediaUrl);
+  const resolvedSharedThumbnailUrl = useMediaAccessUrl(sharedFeed?.thumbnailUrl);
+  const rawStatusPreviewUrl =
+    typeof message.metadata.statusPreviewUrl === "string"
+      ? message.metadata.statusPreviewUrl
+      : null;
+  const resolvedStatusPreviewUrl = useMediaAccessUrl(rawStatusPreviewUrl);
   const { groupedWithPrevious, groupedWithNext } = getGroupedState(previousMessage, nextMessage, message);
   const callViewerDirection =
     typeof message.metadata.callerId === "string" && message.metadata.callerId === currentUserId
@@ -394,7 +404,7 @@ export function ChatMessageItem({
       <div className={cn("flex items-end gap-2", isOwn && "flex-row-reverse")}>
         {!isOwn && !groupedWithNext ? (
           <Avatar className="mb-1 h-8 w-8">
-            <AvatarImage src={message.sender.profilePictureUrl ?? undefined} />
+            <AvatarImage src={resolvedSenderAvatarUrl ?? undefined} />
             <AvatarFallback>{message.sender.username.slice(0, 2).toUpperCase()}</AvatarFallback>
           </Avatar>
         ) : (
@@ -458,18 +468,18 @@ export function ChatMessageItem({
                   >
                     <div className="flex gap-3 p-2">
                       <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-black/15">
-                        {sharedFeed.thumbnailUrl || sharedFeed.mediaUrl ? (
+                        {resolvedSharedThumbnailUrl || resolvedSharedMediaUrl ? (
                           sharedFeed.mediaType === "VIDEO" ? (
                             <video
-                              src={sharedFeed.mediaUrl ?? sharedFeed.thumbnailUrl ?? undefined}
-                              poster={sharedFeed.thumbnailUrl ?? undefined}
+                              src={resolvedSharedMediaUrl ?? resolvedSharedThumbnailUrl ?? undefined}
+                              poster={resolvedSharedThumbnailUrl ?? undefined}
                               className="h-full w-full object-cover"
                               muted
                               playsInline
                             />
                           ) : (
                             <img
-                              src={sharedFeed.thumbnailUrl ?? sharedFeed.mediaUrl ?? ""}
+                              src={resolvedSharedThumbnailUrl ?? resolvedSharedMediaUrl ?? ""}
                               alt=""
                               className="h-full w-full object-cover"
                             />
@@ -538,16 +548,16 @@ export function ChatMessageItem({
                     <div className="mb-2 text-xs font-medium uppercase tracking-wide opacity-75">
                       Replied to @{String(message.metadata.statusUsername ?? "status")}
                     </div>
-                    {typeof message.metadata.statusPreviewUrl === "string" && (
+                    {resolvedStatusPreviewUrl && (
                       <button
                         className="mb-2 overflow-hidden rounded-2xl"
-                        onClick={() => onOpenMedia(String(message.metadata.statusPreviewUrl))}
+                        onClick={() => onOpenMedia(resolvedStatusPreviewUrl)}
                       >
-                        {/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(String(message.metadata.statusPreviewUrl)) ? (
-                          <video src={String(message.metadata.statusPreviewUrl)} className="max-h-48 w-full object-cover" muted />
+                        {/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(resolvedStatusPreviewUrl) ? (
+                          <video src={resolvedStatusPreviewUrl} className="max-h-48 w-full object-cover" muted />
                         ) : (
                           <img
-                            src={String(message.metadata.statusPreviewUrl)}
+                            src={resolvedStatusPreviewUrl}
                             alt="Status preview"
                             className="max-h-48 w-full object-cover"
                           />
@@ -617,15 +627,15 @@ export function ChatMessageItem({
               </div>
             ) : message.type === "IMAGE" ? (
               <div className="space-y-2">
-                <button className="overflow-hidden rounded-2xl" onClick={() => message.mediaUrl && onOpenMedia(message.mediaUrl)}>
-                  <img src={message.mediaUrl ?? ""} alt={message.content ?? "Shared image"} className="max-h-80 w-full object-cover" />
+                <button className="overflow-hidden rounded-2xl" onClick={() => resolvedMessageMediaUrl && onOpenMedia(resolvedMessageMediaUrl)}>
+                  <img src={resolvedMessageMediaUrl ?? ""} alt={message.content ?? "Shared image"} className="max-h-80 w-full object-cover" />
                 </button>
                 {message.content && <p className="text-sm leading-6">{message.content}</p>}
               </div>
             ) : message.type === "VIDEO" ? (
               <div className="space-y-2">
-                <button className="overflow-hidden rounded-2xl" onClick={() => message.mediaUrl && onOpenMedia(message.mediaUrl)}>
-                  <video src={message.mediaUrl ?? ""} className="max-h-80 w-full rounded-2xl object-cover" controls />
+                <button className="overflow-hidden rounded-2xl" onClick={() => resolvedMessageMediaUrl && onOpenMedia(resolvedMessageMediaUrl)}>
+                  <video src={resolvedMessageMediaUrl ?? ""} className="max-h-80 w-full rounded-2xl object-cover" controls />
                 </button>
                 {message.content && <p className="text-sm leading-6">{message.content}</p>}
               </div>
@@ -641,7 +651,7 @@ export function ChatMessageItem({
               </div>
             ) : message.type === "DOCUMENT" ? (
               <a
-                href={message.mediaUrl ?? "#"}
+                href={resolvedMessageMediaUrl ?? "#"}
                 target="_blank"
                 rel="noreferrer"
                 className={cn(

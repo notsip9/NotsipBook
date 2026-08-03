@@ -1,0 +1,411 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Build target
+        required: true
+        default: ALL
+        type: choice
+        options:
+          - ALL
+          - WEB
+          - ANDROID
+          - IOS
+      version_label:
+        description: Release version, for example 1.0.0
+        required: false
+        type: string
+      notes:
+        description: Release notes
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}-${{ inputs.target }}
+  cancel-in-progress: false
+
+env:
+  NODE_ENV: production
+  DATABASE_URL: postgresql://release:release@database.invalid:5432/notsipbook_release
+  APP_URL: https://notsipbook.vercel.app
+  AUTH_URL: https://notsipbook.vercel.app
+  API_URL: https://notsipbook-api-production.up.railway.app
+  API_PROXY_ORIGIN: https://notsipbook-api-production.up.railway.app
+  NEXT_PUBLIC_API_URL: /api/v1
+  APP_ORIGINS: https://notsipbook.vercel.app
+  COOKIE_SECURE: "true"
+  JWT_SECRET: release-build-only-long-random-secret
+  INTERNAL_SERVICE_TOKEN: release-build-only-internal-service-token
+  MEDIA_BACKEND: local
+  LOCAL_MEDIA_ROOT: public/storage
+  SOCKET_REDIS_ENABLED: "false"
+  WALLET_SERVICE_URL: https://notsipbook-api-production.up.railway.app
+  NATIVE_BACKEND_ORIGIN: https://notsipbook-api-production.up.railway.app
+
+jobs:
+  validate:
+    name: Validate release source
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.14.4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: corepack pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: corepack pnpm db:generate
+
+      - name: Run release checks
+        run: |
+          corepack pnpm test:unit
+          corepack pnpm lint:src
+          corepack pnpm typecheck:app
+          corepack pnpm typecheck:backend
+          corepack pnpm exec prisma validate
+
+  web:
+    name: Web production package
+    if: ${{ inputs.target == 'WEB' || inputs.target == 'ALL' }}
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.14.4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: corepack pnpm install --frozen-lockfile
+
+      - name: Build web and API
+        run: corepack pnpm build
+
+      - name: Package web build
+        run: tar -czf notsipbook-web.tar.gz .next public package.json pnpm-lock.yaml next.config.mjs
+
+      - name: Upload web package
+        uses: actions/upload-artifact@v4
+        with:
+          name: notsipbook-web
+          path: notsipbook-web.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+
+  android:
+    name: Signed Android packages
+    if: ${{ inputs.target == 'ANDROID' || inputs.target == 'ALL' }}
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANDROID_VERSION_NAME: ${{ inputs.version_label || format('1.0.{0}', github.run_number) }}
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify Android release configuration
+        env:
+          CONFIGURED_NATIVE_BACKEND_ORIGIN: ${{ secrets.NATIVE_BACKEND_ORIGIN }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test "$CONFIGURED_NATIVE_BACKEND_ORIGIN" = "$NATIVE_BACKEND_ORIGIN"
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.14.4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: "21"
+          cache: gradle
+
+      - name: Install dependencies
+        run: corepack pnpm install --frozen-lockfile
+
+      - name: Configure Android signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/release.keystore
+          {
+            echo "storeFile=release.keystore"
+            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+          } > android/keystore.properties
+
+      - name: Build signed Android App Bundle
+        run: corepack pnpm android:build:bundle
+
+      - name: Build signed Android APK
+        working-directory: android
+        run: ./gradlew :app:assembleRelease --no-daemon --console=plain
+
+      - name: Verify and stage Android packages
+        run: |
+          BUILD_TOOLS_VERSION=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk
+          mkdir -p release-assets
+          cp android/app/build/outputs/apk/release/app-release.apk release-assets/notsipbook-android.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab release-assets/notsipbook-android.aab
+          sha256sum release-assets/notsipbook-android.apk release-assets/notsipbook-android.aab
+
+      - name: Upload Android packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: notsipbook-android
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 30
+
+  ios:
+    name: Signed iOS package
+    if: ${{ inputs.target == 'IOS' || inputs.target == 'ALL' }}
+    needs: validate
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      IOS_VERSION_NAME: ${{ inputs.version_label || format('1.0.{0}', github.run_number) }}
+      IOS_BUILD_NUMBER: ${{ github.run_number }}
+      IOS_DEVELOPMENT_TEAM: ${{ secrets.IOS_DEVELOPMENT_TEAM }}
+    steps:
+      - name: Check Apple signing availability
+        id: signing
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_EXPORT_OPTIONS_PLIST_BASE64: ${{ secrets.IOS_EXPORT_OPTIONS_PLIST_BASE64 }}
+          IOS_KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
+        run: |
+          if [ -n "$IOS_DEVELOPMENT_TEAM" ] &&
+             [ -n "$IOS_CERTIFICATE_BASE64" ] &&
+             [ -n "$IOS_CERTIFICATE_PASSWORD" ] &&
+             [ -n "$IOS_PROVISIONING_PROFILE_BASE64" ] &&
+             [ -n "$IOS_EXPORT_OPTIONS_PLIST_BASE64" ] &&
+             [ -n "$IOS_KEYCHAIN_PASSWORD" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Apple signing secrets are not configured. The iOS package is skipped."
+          fi
+
+      - name: Checkout
+        if: ${{ steps.signing.outputs.ready == 'true' }}
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        if: ${{ steps.signing.outputs.ready == 'true' }}
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.14.4
+
+      - name: Setup Node
+        if: ${{ steps.signing.outputs.ready == 'true' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        if: ${{ steps.signing.outputs.ready == 'true' }}
+        run: corepack pnpm install --frozen-lockfile
+
+      - name: Configure Apple signing
+        if: ${{ steps.signing.outputs.ready == 'true' }}
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_EXPORT_OPTIONS_PLIST_BASE64: ${{ secrets.IOS_EXPORT_OPTIONS_PLIST_BASE64 }}
+          IOS_KEYCHAIN_PASSWORD: ${{ secrets.IOS_KEYCHAIN_PASSWORD }}
+        run: |
+          CERTIFICATE_PATH="$RUNNER_TEMP/release-certificate.p12"
+          PROFILE_PATH="$RUNNER_TEMP/release-profile.mobileprovision"
+          EXPORT_OPTIONS_PATH="$RUNNER_TEMP/ExportOptions.plist"
+          KEYCHAIN_PATH="$RUNNER_TEMP/release-signing.keychain-db"
+
+          printf '%s' "$IOS_CERTIFICATE_BASE64" | base64 -D > "$CERTIFICATE_PATH"
+          printf '%s' "$IOS_PROVISIONING_PROFILE_BASE64" | base64 -D > "$PROFILE_PATH"
+          printf '%s' "$IOS_EXPORT_OPTIONS_PLIST_BASE64" | base64 -D > "$EXPORT_OPTIONS_PATH"
+
+          security create-keychain -p "$IOS_KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$IOS_KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERTIFICATE_PATH" -P "$IOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -k "$IOS_KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH" login.keychain-db
+
+          security cms -D -i "$PROFILE_PATH" > "$RUNNER_TEMP/profile.plist"
+          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" "$RUNNER_TEMP/profile.plist")
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print Name" "$RUNNER_TEMP/profile.plist")
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+
+          echo "IOS_PROVISIONING_PROFILE_SPECIFIER=$PROFILE_NAME" >> "$GITHUB_ENV"
+          echo "IOS_EXPORT_OPTIONS_PATH=$EXPORT_OPTIONS_PATH" >> "$GITHUB_ENV"
+          echo "IOS_KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+
+      - name: Build signed iOS archive
+        if: ${{ steps.signing.outputs.ready == 'true' }}
+        run: corepack pnpm ios:build:archive
+
+      - name: Export signed IPA
+        if: ${{ steps.signing.outputs.ready == 'true' }}
+        run: |
+          mkdir -p ios/build/export release-assets
+          xcodebuild -exportArchive \
+            -archivePath ios/build/NotsipBook.xcarchive \
+            -exportPath ios/build/export \
+            -exportOptionsPlist "$IOS_EXPORT_OPTIONS_PATH"
+          cp ios/build/export/*.ipa release-assets/notsipbook-ios.ipa
+
+      - name: Upload iOS package
+        if: ${{ steps.signing.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: notsipbook-ios
+          path: release-assets/notsipbook-ios.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove temporary signing keychain
+        if: ${{ always() && steps.signing.outputs.ready == 'true' }}
+        run: |
+          if [ -n "${IOS_KEYCHAIN_PATH:-}" ]; then
+            security delete-keychain "$IOS_KEYCHAIN_PATH" || true
+          fi
+
+  publish:
+    name: Publish GitHub Release
+    needs:
+      - validate
+      - web
+      - android
+      - ios
+    if: >-
+      ${{
+        always() &&
+        !cancelled() &&
+        needs.validate.result == 'success' &&
+        (needs.web.result == 'success' || needs.web.result == 'skipped') &&
+        (needs.android.result == 'success' || needs.android.result == 'skipped') &&
+        (needs.ios.result == 'success' || needs.ios.result == 'skipped')
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download release packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: notsipbook-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create release metadata
+        env:
+          RELEASE_NOTES: ${{ inputs.notes }}
+          VERSION_LABEL: ${{ inputs.version_label }}
+          RELEASE_TARGET: ${{ inputs.target }}
+        run: |
+          ASSETS=$(
+            find release-assets -maxdepth 1 -type f -printf '%f\n' |
+              sort |
+              while read -r FILE; do
+                HASH=$(sha256sum "release-assets/$FILE" | cut -d' ' -f1)
+                SIZE=$(stat -c%s "release-assets/$FILE")
+                jq -n --arg name "$FILE" --arg sha256 "$HASH" --argjson bytes "$SIZE" \
+                  '{name: $name, sha256: $sha256, bytes: $bytes}'
+              done |
+              jq -s .
+          )
+          jq -n \
+            --arg product "NotsipBook" \
+            --arg version "${VERSION_LABEL:-1.0.${GITHUB_RUN_NUMBER}}" \
+            --arg target "$RELEASE_TARGET" \
+            --arg commit "$GITHUB_SHA" \
+            --arg frontend "https://notsipbook.vercel.app" \
+            --arg api "https://notsipbook-api-production.up.railway.app" \
+            --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --argjson assets "$ASSETS" \
+            '{
+              product: $product,
+              version: $version,
+              target: $target,
+              commit: $commit,
+              frontend: $frontend,
+              api: $api,
+              workflowRun: $run,
+              assets: $assets
+            }' > release-assets/notsipbook-release.json
+
+          {
+            echo "NotsipBook production release ${VERSION_LABEL:-1.0.${GITHUB_RUN_NUMBER}}"
+            echo
+            if [ -n "$RELEASE_NOTES" ]; then
+              printf '%s\n' "$RELEASE_NOTES"
+              echo
+            fi
+            echo "Frontend: https://notsipbook.vercel.app"
+            echo "API: https://notsipbook-api-production.up.railway.app"
+            echo "Target: $RELEASE_TARGET"
+            echo "Commit: $GITHUB_SHA"
+          } > release-notes.md
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version_label != '' && format('v{0}', inputs.version_label) || format('release-{0}', github.run_number) }}
+          name: NotsipBook ${{ inputs.version_label || format('1.0.{0}', github.run_number) }}
+          body_path: release-notes.md
+          files: release-assets/*
+          fail_on_unmatched_files: false
+          generate_release_notes: true

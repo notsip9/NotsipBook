@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card"
 import { useApiResource } from "@/hooks/use-api-resource"
 import { useAuth } from "@/components/providers/auth-provider"
 import { useAppShell } from "@/components/providers/app-shell-provider"
+import { usePlatformRuntime } from "@/components/providers/platform-runtime-provider"
 import { PostStudioDialog } from "./post-studio-dialog"
 import { ReelStudioDialog } from "./reel-studio-dialog"
 import { OwnedPostCard, OwnedReelCard, StudioActionCard, type ContentTab, type OwnedPost, type OwnedReel } from "./studio-shared"
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils"
 
 export function AddContent() {
   const { user, stats, refresh } = useAuth()
+  const { isFeatureEnabled } = usePlatformRuntime()
   const { setFeedSubTab } = useAppShell()
   const { data: postsData, refresh: refreshPosts } = useApiResource<{ items: OwnedPost[] }>("/posts/feed?limit=100")
   const { data: reelsData, refresh: refreshReels } = useApiResource<{ items: OwnedReel[] }>("/reels/feed?limit=100")
@@ -23,6 +25,8 @@ export function AddContent() {
   const [activeTab, setActiveTab] = useState<ContentTab>("posts")
   const [postOpen, setPostOpen] = useState(false)
   const [reelOpen, setReelOpen] = useState(false)
+  const postsEnabled = isFeatureEnabled("social.posts")
+  const reelsEnabled = isFeatureEnabled("social.reels")
 
   const ownedPosts = useMemo(
     () => (postsData?.items ?? []).filter((post) => post.user.id === user?.id),
@@ -70,11 +74,11 @@ export function AddContent() {
                   <p className="mt-1 text-sm text-muted-foreground">{user?.bio || "No bio yet."}</p>
                 </div>
                 <div className="flex gap-2">
-                  <Button type="button" className="rounded-full" onClick={() => setPostOpen(true)}>
+                  <Button type="button" className="rounded-full" onClick={() => setPostOpen(true)} disabled={!postsEnabled}>
                     <PlusSquare className="mr-2 h-4 w-4" />
                     Post
                   </Button>
-                  <Button type="button" variant="outline" className="rounded-full" onClick={() => setReelOpen(true)}>
+                  <Button type="button" variant="outline" className="rounded-full" onClick={() => setReelOpen(true)} disabled={!reelsEnabled}>
                     <Film className="mr-2 h-4 w-4" />
                     Reel
                   </Button>
@@ -119,12 +123,14 @@ export function AddContent() {
               title="Create Post"
               description="Share photos or videos with captions, image tuning, crop presets, and a clean feed preview before publishing."
               onClick={() => setPostOpen(true)}
+              disabled={!postsEnabled}
             />
             <StudioActionCard
               icon={<Film className="h-8 w-8" />}
               title="Create Reel"
               description="Upload a vertical video, set trim markers, choose a cover frame, tune playback, and preview it like a real reel."
               onClick={() => setReelOpen(true)}
+              disabled={!reelsEnabled}
             />
           </div>
         </section>

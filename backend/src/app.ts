@@ -14,11 +14,14 @@ import { readAccessToken } from "./lib/cookies";
 import { ensureMediaBucket } from "./lib/media";
 import { MAX_MEDIA_UPLOAD_BYTES } from "./lib/media-policy";
 import { isAllowedOrigin } from "./lib/origins";
+import { isPlatformInMaintenance } from "./lib/platform-control";
 import { closeQueues } from "./lib/queues";
 import { closeRedisConnections, ensureRedisConnection, getRedisCommandClient, isRedisConfigured } from "./lib/redis";
 import authPlugin from "./plugins/auth";
 import socketPlugin from "./plugins/socket";
 import registerModules from "./modules";
+import { verifyAccessToken } from "./lib/security";
+import { getActiveSessionUser } from "./lib/sessions";
 
 export async function buildApp() {
   const app = Fastify({
@@ -110,6 +113,44 @@ export async function buildApp() {
   });
   app.addHook("preValidation", async (request) => {
     assertSafeCookieAuthRequest(request);
+
+    if (
+      request.method === "OPTIONS" ||
+      request.url.startsWith("/health") ||
+      request.url.startsWith("/docs") ||
+      request.url.startsWith("/socket.io") ||
+      request.url.startsWith("/storage/") ||
+      request.url.startsWith("/v1/auth/") ||
+      request.url.startsWith("/v1/platform/runtime") ||
+      request.url.startsWith("/v1/operations/")
+    ) {
+      return;
+    }
+
+    if (!(await isPlatformInMaintenance(app.prisma))) {
+      return;
+    }
+
+    const token = readAccessToken(request);
+    if (token) {
+      try {
+        const claims = await verifyAccessToken(token);
+        const user = await getActiveSessionUser(app.prisma, claims, {
+          role: true,
+        });
+        if (user?.role === "ADMIN" || user?.role === "SUPER_ADMIN") {
+          return;
+        }
+      } catch {
+        // Continue to the maintenance response for invalid or expired sessions.
+      }
+    }
+
+    throw new AppError(
+      "NotsipBook is temporarily offline while we complete technical maintenance. Please try again shortly.",
+      503,
+      "MAINTENANCE_MODE",
+    );
   });
   await app.register(swagger, {
     openapi: {

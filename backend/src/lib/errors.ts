@@ -25,3 +25,6 @@ export const conflict = (message: string, details?: unknown) =>
 
 export const rateLimited = (message = "Too many requests") =>
   new AppError(message, 429, "RATE_LIMITED");
+
+export const serviceUnavailable = (message = "The service is temporarily unavailable.") =>
+  new AppError(message, 503, "SERVICE_UNAVAILABLE");

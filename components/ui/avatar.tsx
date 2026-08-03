@@ -3,6 +3,7 @@
 import * as React from 'react'
 import * as AvatarPrimitive from '@radix-ui/react-avatar'
 
+import { useMediaAccessUrl } from '@/lib/api/use-media-access-url'
 import { cn } from '@/lib/utils'
 
 function Avatar({
@@ -23,12 +24,16 @@ function Avatar({
 
 function AvatarImage({
   className,
+  src,
   ...props
 }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
+  const resolvedSrc = useMediaAccessUrl(typeof src === 'string' ? src : null)
+
   return (
     <AvatarPrimitive.Image
       data-slot="avatar-image"
       className={cn('aspect-square size-full', className)}
+      src={resolvedSrc ?? undefined}
       {...props}
     />
   )

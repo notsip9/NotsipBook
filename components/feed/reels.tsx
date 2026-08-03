@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input"
 import { syncFollowStateAcrossFeedCaches } from "@/lib/social/follow-cache"
 import { enqueueQueuedFeedLikeToggle, subscribeToFeedLikeSync, toggleLikeState } from "@/lib/social/engagement-queue"
 import { AdaptiveVideo } from "@/components/media/adaptive-video"
+import { useMediaAccessUrl } from "@/lib/api/use-media-access-url"
 import { openConfirmDialog } from "@/components/providers/interaction-provider"
 import { warmMediaCacheBatch } from "@/lib/media/cache"
 import {
@@ -254,6 +255,8 @@ function ReelCard({
   })
   const comments = commentsData?.items ?? reel.comments
   const following = reel.viewerContext.isFollowingAuthor
+  const resolvedVideoUrl = useMediaAccessUrl(reel.videoUrl)
+  const resolvedThumbnailUrl = useMediaAccessUrl(reel.thumbnailUrl)
 
   useEffect(() => {
     if (!highlighted || !ref.current) {
@@ -760,8 +763,8 @@ function ReelCard({
           {shouldMountVideo ? (
             <AdaptiveVideo
               ref={videoRef}
-              src={reel.videoUrl}
-              poster={reel.thumbnailUrl ?? undefined}
+              src={resolvedVideoUrl ?? undefined}
+              poster={resolvedThumbnailUrl ?? undefined}
               className="h-full w-full object-contain"
               loop
               playsInline
@@ -774,9 +777,9 @@ function ReelCard({
               onContextMenu={(event) => event.preventDefault()}
               onDragStart={(event) => event.preventDefault()}
             />
-          ) : reel.thumbnailUrl ? (
+          ) : resolvedThumbnailUrl ? (
             <img
-              src={reel.thumbnailUrl}
+              src={resolvedThumbnailUrl}
               alt={reel.caption || "Reel preview"}
               className="h-full w-full object-contain"
               draggable={false}

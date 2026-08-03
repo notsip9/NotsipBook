@@ -1018,6 +1018,56 @@ model AuditLog {
   @@map("audit_logs")
 }
 
+model PlatformSetting {
+  key         String   @id
+  category    String
+  label       String
+  description String?
+  value       Json
+  updatedById  String?  @map("updated_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([category])
+  @@map("platform_settings")
+}
+
+model ManagedFeature {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  name        String
+  description String
+  category    String
+  enabled     Boolean  @default(true)
+  isCore      Boolean  @default(false) @map("is_core")
+  createdById  String?  @map("created_by_id")
+  updatedById  String?  @map("updated_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([category, enabled])
+  @@map("managed_features")
+}
+
+model ReleaseRequest {
+  id           String   @id @default(uuid())
+  target       String
+  versionLabel String?  @map("version_label")
+  notes        String?
+  status       String   @default("QUEUED")
+  provider     String?
+  externalId   String?  @map("external_id")
+  errorMessage String?  @map("error_message")
+  requestedById String   @map("requested_by_id")
+  dispatchedAt DateTime? @map("dispatched_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([requestedById, createdAt])
+  @@map("release_requests")
+}
+
 model MediaObject {
   id                 String                @id @default(uuid())
   ownerId            String                @map("owner_id")

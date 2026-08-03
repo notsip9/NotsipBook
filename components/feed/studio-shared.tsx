@@ -184,17 +184,20 @@ export function StudioActionCard({
   title,
   description,
   onClick,
+  disabled = false,
 }: {
   icon: ReactNode
   title: string
   description: string
   onClick: () => void
+  disabled?: boolean
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="group rounded-[2rem] border border-border/80 bg-card/80 p-7 text-left transition-transform duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-card"
+      disabled={disabled}
+      className="group rounded-[2rem] border border-border/80 bg-card/80 p-7 text-left transition-transform duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-card disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
     >
       <div className="flex h-16 w-16 items-center justify-center rounded-[1.35rem] bg-primary/10 text-primary">{icon}</div>
       <div className="mt-8 space-y-3">

@@ -17,6 +17,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { apiFetch, isNetworkConnectionError } from "@/lib/api/client";
+import { resolveMediaAccessUrl } from "@/lib/api/media-access";
+import { useMediaAccessUrl } from "@/lib/api/use-media-access-url";
 import { getUserFacingErrorMessage } from "@/lib/errors/user-facing";
 import {
   discardUploadedMedia,
@@ -49,6 +51,7 @@ import {
 } from "@/lib/offline/outbox";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useAppShell } from "@/components/providers/app-shell-provider";
+import { usePlatformRuntime } from "@/components/providers/platform-runtime-provider";
 import { AdaptiveVideo } from "@/components/media/adaptive-video";
 
 const EMPTY_UUID = "00000000-0000-0000-0000-000000000000";
@@ -229,6 +232,8 @@ function createStatusDraftItem(file: File): StatusDraftItem {
 export function Updates() {
   const { user } = useAuth();
   const { focusCommunity } = useAppShell();
+  const { isFeatureEnabled } = usePlatformRuntime();
+  const statusesEnabled = isFeatureEnabled("social.statuses");
   const inputRef = useRef<HTMLInputElement | null>(null);
   const cameraRef = useRef<HTMLInputElement | null>(null);
   const viewerVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -333,6 +338,8 @@ export function Updates() {
   );
   const currentGroup = viewerGroups[viewerGroupIndex] ?? null;
   const currentItem = currentGroup?.items[viewerItemIndex] ?? null;
+  const resolvedCurrentMediaUrl = useMediaAccessUrl(currentItem?.mediaUrl);
+  const resolvedCurrentThumbnailUrl = useMediaAccessUrl(currentItem?.thumbnailUrl);
   const viewingOwn = currentItem?.user.id === user?.id;
   const filteredChannels = (channelsData?.items ?? []).filter((item) => {
     if (!query.trim()) {
@@ -483,6 +490,11 @@ export function Updates() {
   }
 
   async function prepareStatusFiles(fileList?: FileList | File[] | null) {
+    if (!statusesEnabled) {
+      toast.error("Status publishing is temporarily unavailable.");
+      return;
+    }
+
     const selectedFiles = Array.from(fileList ?? []).slice(0, MAX_STATUS_BATCH_ITEMS);
     if (selectedFiles.length === 0) return;
 
@@ -550,6 +562,11 @@ export function Updates() {
   }
 
   async function postStatus() {
+    if (!statusesEnabled) {
+      toast.error("Status publishing is temporarily unavailable.");
+      return;
+    }
+
     if (createItems.length === 0) return;
     setSaving(true);
     setCreateProgress(8);
@@ -714,6 +731,11 @@ export function Updates() {
   }
 
   function createTextStatus() {
+    if (!statusesEnabled) {
+      toast.error("Status publishing is temporarily unavailable.");
+      return;
+    }
+
     setTextStatusValue("");
     setTextStatusColor(TEXT_STATUS_COLORS[0]);
     setTextStatusOpen(true);
@@ -795,10 +817,25 @@ export function Updates() {
       <div className="space-y-8 px-4 pb-32 pt-5">
         <section className="space-y-3">
           <div className="text-[1.25rem] font-semibold tracking-tight">Status</div>
+          {!statusesEnabled ? (
+            <div className="border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200">
+              Status publishing is temporarily unavailable. Existing statuses remain viewable.
+            </div>
+          ) : null}
           <div className="flex gap-3 overflow-x-auto pb-1">
             <button
               className="flex min-h-[11rem] min-w-[7.75rem] flex-col justify-between rounded-[2rem] border bg-card px-4 py-4 text-left shadow-sm"
-              onClick={() => (myGroup ? openViewer(myGroup) : inputRef.current?.click())}
+              onClick={() => {
+                if (myGroup) {
+                  openViewer(myGroup);
+                  return;
+                }
+                if (!statusesEnabled) {
+                  toast.error("Status publishing is temporarily unavailable.");
+                  return;
+                }
+                inputRef.current?.click();
+              }}
             >
               <div className="relative">
                 <Avatar className="h-16 w-16 border border-border/70">
@@ -829,7 +866,7 @@ export function Updates() {
                     {previewIsVideo ? (
                       <div className="relative h-full w-full">
                         {group.preview.thumbnailUrl ? (
-                          <img src={group.preview.thumbnailUrl} alt={group.user.username} className="h-full w-full object-cover" />
+                          <img src={resolveMediaAccessUrl(group.preview.thumbnailUrl)} alt={group.user.username} className="h-full w-full object-cover" />
                         ) : (
                           <div className="h-full w-full bg-gradient-to-br from-slate-700 via-slate-900 to-black" />
                         )}
@@ -840,7 +877,7 @@ export function Updates() {
                         </div>
                       </div>
                     ) : (
-                      <img src={group.preview.mediaUrl} alt={group.user.username} className="h-full w-full object-cover" />
+                      <img src={resolveMediaAccessUrl(group.preview.mediaUrl)} alt={group.user.username} className="h-full w-full object-cover" />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/10" />
                   </div>
@@ -933,12 +970,12 @@ export function Updates() {
       </div>
 
       <div className="pointer-events-none fixed bottom-20 right-4 z-20 flex flex-col items-end gap-3">
-        <Button variant="secondary" className="pointer-events-auto h-12 w-12 rounded-full shadow-lg" onClick={() => void createTextStatus()}><PenSquare className="h-5 w-5" /></Button>
-        <Button className="pointer-events-auto h-14 w-14 rounded-full shadow-lg" onClick={() => inputRef.current?.click()}><Camera className="h-6 w-6" /></Button>
+        <Button variant="secondary" className="pointer-events-auto h-12 w-12 rounded-full shadow-lg" onClick={() => void createTextStatus()} disabled={!statusesEnabled}><PenSquare className="h-5 w-5" /></Button>
+        <Button className="pointer-events-auto h-14 w-14 rounded-full shadow-lg" onClick={() => inputRef.current?.click()} disabled={!statusesEnabled}><Camera className="h-6 w-6" /></Button>
       </div>
 
-      <input ref={cameraRef} type="file" accept="image/*,video/*" capture="environment" className="hidden" onChange={(event) => { void prepareStatus(event.target.files?.[0]); event.target.value = ""; }} />
-      <input ref={inputRef} type="file" accept="image/*,video/*" multiple className="hidden" onChange={(event) => { void prepareStatusFiles(event.target.files); event.target.value = ""; }} />
+      <input ref={cameraRef} type="file" accept="image/*,video/*" capture="environment" className="hidden" disabled={!statusesEnabled} onChange={(event) => { void prepareStatus(event.target.files?.[0]); event.target.value = ""; }} />
+      <input ref={inputRef} type="file" accept="image/*,video/*" multiple className="hidden" disabled={!statusesEnabled} onChange={(event) => { void prepareStatusFiles(event.target.files); event.target.value = ""; }} />
 
       <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) resetCreateComposer(); }}>
         <DialogContent className="max-h-[95vh] overflow-y-auto p-0 sm:max-w-4xl">
@@ -975,11 +1012,11 @@ export function Updates() {
                     <div className="space-y-2">
                       <div className="text-sm font-semibold">Status source</div>
                       <div className="grid gap-2 sm:grid-cols-2">
-                        <Button className="gap-2" onClick={() => inputRef.current?.click()}>
+                        <Button className="gap-2" onClick={() => inputRef.current?.click()} disabled={!statusesEnabled}>
                           <Plus className="h-4 w-4" />
                           Gallery
                         </Button>
-                        <Button variant="outline" className="gap-2" onClick={() => cameraRef.current?.click()}>
+                        <Button variant="outline" className="gap-2" onClick={() => cameraRef.current?.click()} disabled={!statusesEnabled}>
                           <Camera className="h-4 w-4" />
                           Camera
                         </Button>
@@ -1156,7 +1193,7 @@ export function Updates() {
                   <Button variant="outline" onClick={() => setCreateOpen(false)}>
                     Cancel
                   </Button>
-                  <Button onClick={() => void postStatus()} disabled={createItems.length === 0 || saving}>
+                  <Button onClick={() => void postStatus()} disabled={!statusesEnabled || createItems.length === 0 || saving}>
                     {saving && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
                     {createItems.length > 1 ? `Post ${createItems.length} statuses` : "Post status"}
                   </Button>
@@ -1215,7 +1252,7 @@ export function Updates() {
               <Button variant="outline" onClick={() => setTextStatusOpen(false)}>
                 Cancel
               </Button>
-              <Button onClick={() => void handleCreateTextStatus()}>
+              <Button onClick={() => void handleCreateTextStatus()} disabled={!statusesEnabled}>
                 Continue
               </Button>
             </div>
@@ -1236,7 +1273,7 @@ export function Updates() {
                 <div className="flex items-center gap-3">
                   <Avatar className="h-10 w-10 border border-white/20"><AvatarImage src={currentGroup.user.profilePictureUrl ?? undefined} /><AvatarFallback>{currentGroup.user.username.slice(0, 2).toUpperCase()}</AvatarFallback></Avatar>
                   <div className="min-w-0 flex-1"><div className="truncate font-semibold">@{currentGroup.user.username}</div><div className="text-xs text-white/70">{formatStamp(currentItem.createdAt)}</div></div>
-                  <a href={currentItem.mediaUrl} download className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10"><Download className="h-5 w-5" /></a>
+                  <a href={resolvedCurrentMediaUrl ?? "#"} download className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10"><Download className="h-5 w-5" /></a>
                   {isVideoUpdate(currentItem) && (
                     <Button
                       variant="ghost"
@@ -1257,8 +1294,8 @@ export function Updates() {
                 {isVideoUpdate(currentItem) ? (
                   <AdaptiveVideo
                     ref={viewerVideoRef}
-                    src={currentItem.mediaUrl}
-                    poster={currentItem.thumbnailUrl ?? undefined}
+                    src={resolvedCurrentMediaUrl ?? undefined}
+                    poster={resolvedCurrentThumbnailUrl ?? undefined}
                     className="max-h-full w-full object-contain"
                     autoPlay
                     playsInline
@@ -1278,7 +1315,7 @@ export function Updates() {
                     }}
                     onEnded={handleNext}
                   />
-                ) : <img src={currentItem.mediaUrl} alt={currentItem.caption ?? currentGroup.user.username} className="max-h-full w-full object-contain" />}
+                ) : <img src={resolvedCurrentMediaUrl ?? undefined} alt={currentItem.caption ?? currentGroup.user.username} className="max-h-full w-full object-contain" />}
               </div>
 
               <div className="space-y-3 bg-gradient-to-t from-black via-black/85 to-transparent px-4 pb-6 pt-4">

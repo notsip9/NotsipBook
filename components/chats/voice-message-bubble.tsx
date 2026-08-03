@@ -3,7 +3,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Pause, Play } from "lucide-react";
-import { normalizeMediaUrl } from "@/lib/api/upload-media";
+import { useMediaAccessUrl } from "@/lib/api/use-media-access-url";
 import { cn } from "@/lib/utils";
 import { ChatMessage, formatDurationLabel } from "./chat-room-types";
 
@@ -57,10 +57,7 @@ export function VoiceMessageBubble({
   const progress = duration > 0 ? Math.max(0, Math.min(1, currentTime / duration)) : 0;
   const hasPlayed = isOwn || message.playedByViewer;
   const mimeType = typeof message.metadata.mimeType === "string" ? message.metadata.mimeType : null;
-  const resolvedMediaUrl = useMemo(
-    () => (typeof message.mediaUrl === "string" && message.mediaUrl ? normalizeMediaUrl(message.mediaUrl) : null),
-    [message.mediaUrl],
-  );
+  const resolvedMediaUrl = useMediaAccessUrl(message.mediaUrl);
   const reportPlaybackFailure = useCallback(
     (reason: string, mediaError?: MediaError | null) => {
       if (playbackErrorReportedRef.current) {

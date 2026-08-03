@@ -35,6 +35,7 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string
   })
 
   const isLogin = mode === "login"
+  const destination = nextPath?.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/"
 
   useEffect(() => {
     void warmRuntimeConfig().catch(() => undefined)
@@ -73,7 +74,7 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string
         runtimeConfig: payload.runtime,
       })
       void refresh().catch(() => undefined)
-      router.replace(nextPath || "/")
+      router.replace(destination)
       router.refresh()
     } catch (caught) {
       if (caught instanceof ApiError) {
@@ -212,6 +213,11 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string
             {isLogin ? "Need a NotsipBook account?" : "Already have an account?"}{" "}
             <Link href={isLogin ? "/register" : "/login"} className="font-medium text-primary">
               {isLogin ? "Register" : "Login"}
+            </Link>
+          </p>
+          <p className="text-center text-xs text-muted-foreground">
+            <Link href="/welcome" className="font-medium hover:text-foreground">
+              Product, downloads, and manual
             </Link>
           </p>
         </Card>

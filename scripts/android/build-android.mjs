@@ -7,29 +7,75 @@ const androidDir = path.join(rootDir, "android");
 const androidPackagedStorageDir = path.join(androidDir, "app", "src", "main", "assets", "public", "storage");
 const gradleHome = path.join(rootDir, ".gradle-user");
 const wrapper = process.platform === "win32" ? "gradlew.bat" : "./gradlew";
-const packageManager = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
+const activePackageManagerScript =
+  process.env.npm_execpath && fs.existsSync(process.env.npm_execpath)
+    ? process.env.npm_execpath
+    : null;
+const corepackScript = path.join(
+  path.dirname(process.execPath),
+  "node_modules",
+  "corepack",
+  "dist",
+  "corepack.js",
+);
+const packageManager = process.execPath;
+const packageManagerPrefix = activePackageManagerScript
+  ? [activePackageManagerScript]
+  : [corepackScript, "pnpm"];
 const requestedVariant = (process.argv[2] ?? "debug").toLowerCase();
 const requestedTask =
   requestedVariant === "release"
-    ? "assembleRelease"
+    ? ":app:assembleRelease"
     : requestedVariant === "bundle" || requestedVariant === "aab"
-      ? "bundleRelease"
-      : "assembleDebug";
+      ? ":app:bundleRelease"
+      : ":app:assembleDebug";
 const gradleVersion = "8.11.1";
+const productionBuild = requestedTask.includes("Release");
+
+if (!activePackageManagerScript && !fs.existsSync(corepackScript)) {
+  throw new Error(`Corepack was not found at ${corepackScript}.`);
+}
 
 function findJavaHome() {
-  if (process.env.JAVA_HOME && fs.existsSync(path.join(process.env.JAVA_HOME, "bin", process.platform === "win32" ? "java.exe" : "java"))) {
+  const javaExecutable = process.platform === "win32" ? "java.exe" : "java";
+  const isJavaHome = (candidate) =>
+    Boolean(candidate) && fs.existsSync(path.join(candidate, "bin", javaExecutable));
+
+  if (process.env.JAVA_HOME && isJavaHome(process.env.JAVA_HOME)) {
     return process.env.JAVA_HOME;
   }
 
   const candidates = [
-    "C:\\Program Files\\Microsoft\\jdk-21.0.10.7-hotspot",
-    "C:\\Program Files\\Microsoft\\jdk-21.0.9.10-hotspot",
-    "C:\\Program Files\\Microsoft\\jdk-21.0.8.9-hotspot",
+    process.env.LOCALAPPDATA
+      ? path.join(process.env.LOCALAPPDATA, "Programs", "Android Studio", "jbr")
+      : null,
+    "C:\\Program Files\\Android\\Android Studio\\jbr",
+  ];
+  const javaRoots = [
+    "C:\\Program Files\\Microsoft",
+    "C:\\Program Files\\Java",
+    "C:\\Program Files\\Eclipse Adoptium",
+    "C:\\Program Files\\Amazon Corretto",
+    "C:\\Program Files\\Zulu",
   ];
 
+  for (const root of javaRoots) {
+    if (!fs.existsSync(root)) {
+      continue;
+    }
+
+    candidates.push(
+      ...fs
+        .readdirSync(root, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && /(?:jdk|jbr|corretto|zulu).*21|21.*(?:jdk|jbr|corretto|zulu)/i.test(entry.name))
+        .map((entry) => path.join(root, entry.name))
+        .sort()
+        .reverse(),
+    );
+  }
+
   for (const candidate of candidates) {
-    if (fs.existsSync(path.join(candidate, "bin", "java.exe"))) {
+    if (candidate && isJavaHome(candidate)) {
       return candidate;
     }
   }
@@ -41,7 +87,9 @@ function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
     cwd: options.cwd ?? rootDir,
     stdio: "inherit",
-    shell: process.platform === "win32",
+    shell:
+      options.shell ??
+      (process.platform === "win32" && /\.(?:cmd|bat)$/i.test(command)),
     env: {
       ...process.env,
       ...options.env,
@@ -100,21 +148,22 @@ const env = {
   JAVA_HOME: javaHome,
   PATH: `${path.join(javaHome, "bin")}${path.delimiter}${process.env.PATH ?? ""}`,
   GRADLE_USER_HOME: gradleHome,
+  NATIVE_BUILD_MODE: productionBuild ? "production" : "development",
 };
 
-if (run(packageManager, ["android:web:export"], { env }) !== 0) {
+if (run(packageManager, [...packageManagerPrefix, "android:web:export"], { env }) !== 0) {
   process.exit(1);
 }
 
 if (!fs.existsSync(path.join(androidDir, "app"))) {
-  if (run(packageManager, ["android:cap:add"], { env }) !== 0) {
+  if (run(packageManager, [...packageManagerPrefix, "android:cap:add"], { env }) !== 0) {
     process.exit(1);
   }
 }
 
 fs.rmSync(androidPackagedStorageDir, { recursive: true, force: true });
 
-if (run(packageManager, ["android:cap:sync"], { env }) !== 0) {
+if (run(packageManager, [...packageManagerPrefix, "android:cap:sync"], { env }) !== 0) {
   process.exit(1);
 }
 
@@ -139,11 +188,11 @@ if (!success) {
   process.exit(1);
 }
 
-if (requestedTask === "bundleRelease") {
+if (requestedTask === ":app:bundleRelease") {
   const bundlePath = path.join(androidDir, "app", "build", "outputs", "bundle", "release");
   console.log(`\n[notsipbook] Android release AAB output: ${bundlePath}\n`);
 } else {
-  const variant = requestedTask === "assembleRelease" ? "release" : "debug";
+  const variant = requestedTask === ":app:assembleRelease" ? "release" : "debug";
   const apkPath = path.join(androidDir, "app", "build", "outputs", "apk", variant);
   console.log(`\n[notsipbook] Android ${variant} APK output: ${apkPath}\n`);
 }

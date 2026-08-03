@@ -8,6 +8,7 @@ import {
   unlockWalletForUser,
 } from "../../lib/wallet-client";
 import { materializeWalletTransferMessage } from "../../lib/wallet-materializer";
+import { assertPlatformFeatureEnabled } from "../../lib/platform-control";
 
 const pinSchema = z.object({
   pin: z.string(),
@@ -98,6 +99,11 @@ const walletRoutes: FastifyPluginAsync = async (fastify) => {
     },
     async (request) => {
       const body = chatTransferSchema.parse(request.body);
+      await assertPlatformFeatureEnabled(
+        fastify.prisma,
+        "wallet.transfers",
+        "NotsipBooks transfers are temporarily unavailable.",
+      );
       const result = await createWalletChatTransfer({
         senderId: request.authUser!.sub,
         chatId: body.chatId,

@@ -384,3 +384,82 @@ export type OperationsAnalytics = {
     commissionNotsip: string;
   };
 };
+
+export type PlatformFeature = {
+  key: string;
+  name: string;
+  description: string;
+  category: string;
+  enabled: boolean;
+  isCore: boolean;
+  updatedAt: string | null;
+};
+
+export type PlatformModule = {
+  key: string;
+  name: string;
+  description: string;
+  featureKey: string | null;
+  enabled: boolean;
+};
+
+export type ReleaseRequest = {
+  id: string;
+  target: "WEB" | "ANDROID" | "IOS" | "ALL";
+  versionLabel: string | null;
+  notes: string | null;
+  status: string;
+  provider: string | null;
+  externalId: string | null;
+  errorMessage: string | null;
+  requestedById: string;
+  dispatchedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type OperationsStaffMember = {
+  id: string;
+  username: string;
+  email: string;
+  role: "EMPLOYEE" | "MODERATOR" | "ADMIN" | "SUPER_ADMIN";
+  status: "ACTIVE" | "SUSPENDED" | "DISABLED";
+  staffProfile: {
+    employeeCode: string;
+    title: string | null;
+    department: string | null;
+    status: string;
+    permissions: string[];
+  } | null;
+};
+
+export type PlatformControlPayload = {
+  runtime: {
+    maintenance: {
+      enabled: boolean;
+      message: string;
+      updatedAt: string | null;
+    };
+    features: PlatformFeature[];
+    modules: PlatformModule[];
+  };
+  coreFeatures: Array<{
+    key: string;
+    name: string;
+    description: string;
+    category: string;
+  }>;
+  modules: Array<{
+    key: string;
+    name: string;
+    description: string;
+    featureKey: string | null;
+  }>;
+  releaseAutomation: {
+    configured: boolean;
+    repository: string | null;
+    workflow: string;
+    ref: string;
+  };
+  releases: ReleaseRequest[];
+};

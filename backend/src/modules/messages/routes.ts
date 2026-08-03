@@ -14,6 +14,7 @@ import { getMessagePayload, serializeMessage, touchChatActivity, getMessageSelec
 import { relativeOrAbsoluteUrlSchema } from "../../lib/url";
 import { isNotsipTransferMetadata } from "../../lib/wallet";
 import { resolveMessageReactionActive } from "../../lib/message-reactions";
+import { assertPlatformFeatureEnabled } from "../../lib/platform-control";
 
 const createMessageSchema = z
   .object({
@@ -48,6 +49,8 @@ const createMessageSchema = z
       });
     }
   });
+
+const structuredAttachmentDisplayTypes = new Set(["contact", "location", "poll", "sticker"]);
 
 const reactionSchema = z.object({
   emoji: z.string().min(1).max(10),
@@ -400,6 +403,32 @@ const messagesRoutes: FastifyPluginAsync = async (fastify) => {
     async (request) => {
       const body = createMessageSchema.parse(request.body);
       const userId = request.authUser!.sub;
+      const isVoiceMessage =
+        body.type === MessageType.AUDIO &&
+        body.metadata !== null &&
+        typeof body.metadata === "object" &&
+        body.metadata.voiceMessage === true;
+      const isStructuredAttachment =
+        body.type === MessageType.TEXT &&
+        body.metadata !== null &&
+        typeof body.metadata === "object" &&
+        typeof body.metadata.displayType === "string" &&
+        structuredAttachmentDisplayTypes.has(body.metadata.displayType);
+      const featureKey =
+        body.type === MessageType.TEXT && !isStructuredAttachment
+          ? "messaging.text"
+          : isVoiceMessage
+            ? "messaging.voice"
+            : "messaging.attachments";
+      await assertPlatformFeatureEnabled(
+        fastify.prisma,
+        featureKey,
+        body.type === MessageType.TEXT && !isStructuredAttachment
+          ? "Chat messaging is temporarily unavailable."
+          : isVoiceMessage
+            ? "Voice messages are temporarily unavailable."
+          : "Chat attachments are temporarily unavailable.",
+      );
       const findExistingMessage = () =>
         fastify.prisma.message.findUnique({
           where: {

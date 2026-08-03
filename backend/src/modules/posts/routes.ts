@@ -15,6 +15,7 @@ import { assertOwnedMediaReference } from "../../lib/media-reference";
 import { getAcceptedFriendIds } from "../../lib/social";
 import { relativeOrAbsoluteUrlSchema } from "../../lib/url";
 import { assertCanViewContent, buildAccessibleContentWhere, buildUnblockedAuthorWhere } from "../../lib/visibility";
+import { assertPlatformFeatureEnabled } from "../../lib/platform-control";
 
 const MAX_POST_MEDIA_ITEMS = 10;
 const postMediaItemSchema = z.object({
@@ -385,6 +386,11 @@ const postsRoutes: FastifyPluginAsync = async (fastify) => {
     async (request) => {
       const body = createPostSchema.parse(request.body);
       const userId = request.authUser!.sub;
+      await assertPlatformFeatureEnabled(
+        fastify.prisma,
+        "social.posts",
+        "Post publishing is temporarily unavailable.",
+      );
       const findExistingPost = () =>
         fastify.prisma.post.findUnique({
           where: {

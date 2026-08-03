@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useApiResource } from "@/hooks/use-api-resource"
 import { apiFetch } from "@/lib/api/client"
+import { useMediaAccessUrl } from "@/lib/api/use-media-access-url"
 import { warmMediaCacheBatch } from "@/lib/media/cache"
 import {
   canRunBackgroundRefresh,
@@ -67,6 +68,8 @@ export function UpdatesCarousel() {
   const viewerGroups = groups.filter((g) => g.unseenCount > 0).concat(groups.filter((g) => g.unseenCount === 0))
   const currentGroup = viewerGroups[viewerGroupIndex] ?? null
   const currentItem = currentGroup?.items[viewerItemIndex] ?? null
+  const resolvedCurrentMediaUrl = useMediaAccessUrl(currentItem?.mediaUrl)
+  const resolvedCurrentThumbnailUrl = useMediaAccessUrl(currentItem?.thumbnailUrl)
   const progress = viewerOpen && progressState.itemId === currentItem?.id ? progressState.value : 0
 
   useEffect(() => {
@@ -296,8 +299,8 @@ export function UpdatesCarousel() {
                 {isVideoUrl(currentItem.mediaUrl) ? (
                   <AdaptiveVideo
                     ref={viewerVideoRef}
-                    src={currentItem.mediaUrl}
-                    poster={currentItem.thumbnailUrl ?? undefined}
+                    src={resolvedCurrentMediaUrl ?? undefined}
+                    poster={resolvedCurrentThumbnailUrl ?? undefined}
                     className="max-h-full w-full object-contain"
                     autoPlay
                     playsInline
@@ -318,7 +321,7 @@ export function UpdatesCarousel() {
                   />
                 ) : (
                   <img
-                    src={currentItem.mediaUrl}
+                    src={resolvedCurrentMediaUrl ?? undefined}
                     alt={currentItem.caption ?? currentGroup.user.username}
                     className="max-h-full w-full object-contain"
                   />

@@ -1,7 +1,16 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/register"];
+const PUBLIC_PATHS = ["/login", "/register", "/welcome", "/manual"];
+
+function isPublicPath(pathname: string) {
+  return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
+
+function safeNextPath(request: NextRequest) {
+  const nextPath = request.nextUrl.searchParams.get("next");
+  return nextPath?.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/";
+}
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -18,16 +27,16 @@ export function proxy(request: NextRequest) {
   }
 
   const hasSession = Boolean(request.cookies.get("nb_access_token")?.value);
-  const isPublicPath = PUBLIC_PATHS.some((path) => pathname.startsWith(path));
+  const publicPath = isPublicPath(pathname);
 
-  if (!hasSession && !isPublicPath) {
+  if (!hasSession && !publicPath) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  if (hasSession && isPublicPath) {
-    return NextResponse.redirect(new URL("/", request.url));
+  if (hasSession && (pathname === "/login" || pathname === "/register")) {
+    return NextResponse.redirect(new URL(safeNextPath(request), request.url));
   }
 
   return NextResponse.next();

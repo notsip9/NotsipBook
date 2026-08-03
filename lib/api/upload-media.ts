@@ -2,8 +2,7 @@
 
 import * as Sentry from "@sentry/nextjs"
 import { ApiError, apiFetch, isNetworkConnectionError } from "@/lib/api/client"
-import { appendMediaAccessToken } from "@/lib/api/media-access"
-import { getApiOrigin, resolveAppUrl } from "@/lib/api/runtime"
+import { resolveMediaAccessUrl } from "@/lib/api/media-access"
 import { getVideoDuration } from "@/lib/media/editor"
 import {
   getEffectiveFileType,
@@ -13,15 +12,6 @@ import {
   validateVideoDurationForPurpose,
 } from "@/lib/media/upload-policy"
 
-const LOCAL_MEDIA_HOSTS = new Set([
-  "localhost",
-  "127.0.0.1",
-  "notsip",
-  "notsip.local",
-  "app.notsip.book",
-  "auth.notsip.book",
-  "api.notsip.book",
-])
 const IMAGE_UPLOAD_RULES: Record<UploadPurpose, { maxDimension: number; quality: number }> = {
   PROFILE: { maxDimension: 960, quality: 0.78 },
   COVER: { maxDimension: 1600, quality: 0.8 },
@@ -295,35 +285,7 @@ export async function prepareUploadFile(file: File, purpose: UploadPurpose) {
 }
 
 export function normalizeMediaUrl(publicUrl: string) {
-  if (typeof window === "undefined") {
-    return publicUrl
-  }
-
-  try {
-    const mediaOrigin = getApiOrigin()
-    const resolvedUrl = new URL(publicUrl, `${mediaOrigin}/`)
-    const currentOrigin = mediaOrigin
-
-    if (!/^https?:$/i.test(resolvedUrl.protocol)) {
-      return publicUrl
-    }
-
-    if (resolvedUrl.origin === currentOrigin) {
-      return resolvedUrl.toString()
-    }
-
-    const isPortableLocalMedia =
-      resolvedUrl.pathname.startsWith("/storage/") &&
-      LOCAL_MEDIA_HOSTS.has(resolvedUrl.hostname.toLowerCase())
-
-    if (isPortableLocalMedia) {
-      return appendMediaAccessToken(resolveAppUrl(`${resolvedUrl.pathname}${resolvedUrl.search}${resolvedUrl.hash}`))
-    }
-
-    return appendMediaAccessToken(resolvedUrl.toString())
-  } catch {
-    return publicUrl
-  }
+  return resolveMediaAccessUrl(publicUrl)
 }
 
 export function canonicalizeMediaUrlForStorage(url: string) {

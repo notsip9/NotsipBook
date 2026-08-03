@@ -5,15 +5,11 @@ import { withSentryConfig } from "@sentry/nextjs"
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const isExportBuild = process.env.NEXT_OUTPUT_MODE === "export"
-const defaultApiProxyOrigin =
-  process.env.NODE_ENV === "production"
-    ? "https://notsipbook-api-production.up.railway.app"
-    : "http://127.0.0.1:4000"
-const apiProxyOrigin = (process.env.API_PROXY_ORIGIN || defaultApiProxyOrigin).replace(/\/$/, "")
+const apiProxyOrigin = "https://notsipbook-api-production.up.railway.app"
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  allowedDevOrigins: ['localhost', '127.0.0.1', 'notsip', 'notsip.local', '*.notsip.book'],
+  allowedDevOrigins: ['notsip', 'notsip.local', '*.notsip.book'],
   output: isExportBuild ? "export" : undefined,
   turbopack: {
     root: __dirname,

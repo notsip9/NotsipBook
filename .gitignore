@@ -32,6 +32,7 @@ infra/run/
 public/storage/
 dist-backend/
 out/
+.gradle-user/
 backups/
 memurai.log
 apps/mobile/credentials.json

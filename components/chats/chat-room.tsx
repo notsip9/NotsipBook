@@ -36,7 +36,9 @@ import { toast } from "sonner";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { ApiError, apiFetch, isNetworkConnectionError } from "@/lib/api/client";
 import { getUserFacingErrorMessage } from "@/lib/errors/user-facing";
+import { resolveMediaAccessUrl } from "@/lib/api/media-access";
 import { normalizeResponsePayload } from "@/lib/api/normalize-response";
+import { useMediaAccessUrl } from "@/lib/api/use-media-access-url";
 import { markChatReadInCaches } from "@/lib/realtime/cache-sync";
 import {
   discardUploadedMedia,
@@ -57,6 +59,7 @@ import { cn } from "@/lib/utils";
 import { useAppShell } from "@/components/providers/app-shell-provider";
 import { useAuth } from "@/components/providers/auth-provider";
 import { openConfirmDialog, openPromptDialog } from "@/components/providers/interaction-provider";
+import { usePlatformRuntime } from "@/components/providers/platform-runtime-provider";
 import { useRealtime } from "@/components/providers/realtime-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -430,6 +433,13 @@ export function ChatRoom({ chatId }: { chatId: string }) {
   const { user, authenticated, loading: authLoading } = useAuth();
   const { socket, connected, startCall } = useRealtime();
   const { closeChat, activeChatMessageId, openUserPreview } = useAppShell();
+  const { isFeatureEnabled } = usePlatformRuntime();
+  const textMessagesEnabled = isFeatureEnabled("messaging.text");
+  const attachmentsEnabled = isFeatureEnabled("messaging.attachments");
+  const voiceMessagesEnabled = isFeatureEnabled("messaging.voice");
+  const voiceCallsEnabled = isFeatureEnabled("calls.voice");
+  const videoCallsEnabled = isFeatureEnabled("calls.video");
+  const walletTransfersEnabled = isFeatureEnabled("wallet.transfers");
   const [sendMoneyOpen, setSendMoneyOpen] = useState(false);
   const { data: chatData, loading: loadingChat, refresh: refreshChatData, setData: setChatData } = useApiResource<{
     chat: ChatDetail;
@@ -489,6 +499,8 @@ export function ChatRoom({ chatId }: { chatId: string }) {
   const [transferPinConfirm, setTransferPinConfirm] = useState("");
   const [sendingTransfer, setSendingTransfer] = useState(false);
   const [presenceLabelClock, setPresenceLabelClock] = useState(0);
+  const resolvedViewerMediaUrl = useMediaAccessUrl(viewerMediaUrl);
+  const resolvedProfilePreviewUrl = useMediaAccessUrl(profilePreviewUrl);
 
   const listRef = useRef<HTMLDivElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -519,6 +531,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
   const audioInputRef = useRef<HTMLInputElement | null>(null);
+  const voiceInputRef = useRef<HTMLInputElement | null>(null);
   const documentInputRef = useRef<HTMLInputElement | null>(null);
   const reactionInputRef = useRef<HTMLInputElement | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -580,7 +593,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
     chat && currentUserId ? getPresenceLabel(chat, currentUserId, typingUsers, connected) : "Loading...";
   const currentUserMembership = chat?.members.find((member) => member.userId === currentUserId) ?? null;
   const otherMember = chat?.type === "PRIVATE" ? chat.members.find((member) => member.userId !== currentUserId) ?? null : null;
-  const canSendNotsipTransfer = chat?.type === "PRIVATE" && Boolean(otherMember);
+  const canSendNotsipTransfer = walletTransfersEnabled && chat?.type === "PRIVATE" && Boolean(otherMember);
   const mediaEntries = getMediaEntries(messages);
   const linkEntries = getLinkEntries(messages);
   const documentEntries = getDocumentEntries(messages);
@@ -2116,6 +2129,10 @@ export function ChatRoom({ chatId }: { chatId: string }) {
     if (!content) {
       return;
     }
+    if (!textMessagesEnabled) {
+      toast.error("Chat messaging is temporarily unavailable.");
+      return;
+    }
 
     if (editingMessage) {
       try {
@@ -2379,6 +2396,15 @@ export function ChatRoom({ chatId }: { chatId: string }) {
     if (!pending) {
       return;
     }
+    const pendingIsVoiceMessage = pending.messageType === "AUDIO" && pending.metadata.voiceMessage === true;
+    if (pendingIsVoiceMessage ? !voiceMessagesEnabled : !attachmentsEnabled) {
+      toast.error(
+        pendingIsVoiceMessage
+          ? "Voice messages are temporarily unavailable."
+          : "Chat attachments are temporarily unavailable.",
+      );
+      return;
+    }
 
     setMessages((current) =>
       current.map((message) =>
@@ -2505,8 +2531,18 @@ export function ChatRoom({ chatId }: { chatId: string }) {
   }
 
   async function sendFileMessage(file: File, additionalMetadata: Record<string, unknown> = {}) {
-    const tempId = `temp-${Date.now()}`;
     const messageType = getMessageTypeForFile(file);
+    const isVoiceMessage = messageType === "AUDIO" && additionalMetadata.voiceMessage === true;
+    if (isVoiceMessage ? !voiceMessagesEnabled : !attachmentsEnabled) {
+      toast.error(
+        isVoiceMessage
+          ? "Voice messages are temporarily unavailable."
+          : "Chat attachments are temporarily unavailable.",
+      );
+      return;
+    }
+
+    const tempId = `temp-${Date.now()}`;
     const tempUrl = URL.createObjectURL(file);
     const caption = draft.trim() || null;
     const replyToId = replyingTo?.id;
@@ -2773,6 +2809,11 @@ export function ChatRoom({ chatId }: { chatId: string }) {
   }
 
   async function sendStructuredMessage(content: string, metadata: Record<string, unknown>) {
+    if (!attachmentsEnabled) {
+      toast.error("Chat attachments are temporarily unavailable.");
+      return;
+    }
+
     try {
       const expiresAt = getExpiresAtValue();
       const payload = await apiFetch<{ message: ChatMessage }>("/messages", {
@@ -3030,6 +3071,12 @@ export function ChatRoom({ chatId }: { chatId: string }) {
   }
 
   async function handleStartCall(callType: "VOICE" | "VIDEO") {
+    const callEnabled = callType === "VIDEO" ? videoCallsEnabled : voiceCallsEnabled;
+    if (!callEnabled) {
+      toast.error(`${callType === "VIDEO" ? "Video" : "Voice"} calls are temporarily unavailable.`);
+      return;
+    }
+
     let receiver: ChatDetail["members"][number] | null =
       chat?.type === "PRIVATE" ? chat.members.find((member) => member.userId !== currentUserId) ?? null : null;
 
@@ -3445,6 +3492,10 @@ export function ChatRoom({ chatId }: { chatId: string }) {
 
   async function handleStartVoiceRecording() {
     if (isRecordingAudio) {
+      return false;
+    }
+    if (!voiceMessagesEnabled) {
+      toast.error("Voice messages are temporarily unavailable.");
       return false;
     }
 
@@ -3878,8 +3929,26 @@ export function ChatRoom({ chatId }: { chatId: string }) {
 
   function handleFileInput(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    if (!attachmentsEnabled) {
+      toast.error("Chat attachments are temporarily unavailable.");
+      event.target.value = "";
+      return;
+    }
     if (file) {
       void sendFileMessage(file);
+    }
+    event.target.value = "";
+  }
+
+  function handleVoiceFileInput(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!voiceMessagesEnabled) {
+      toast.error("Voice messages are temporarily unavailable.");
+      event.target.value = "";
+      return;
+    }
+    if (file) {
+      void sendFileMessage(file, { voiceMessage: true });
     }
     event.target.value = "";
   }
@@ -3959,10 +4028,10 @@ export function ChatRoom({ chatId }: { chatId: string }) {
             </div>
 
             <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" onClick={() => void handleStartCall("VIDEO")}>
+              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" onClick={() => void handleStartCall("VIDEO")} disabled={!videoCallsEnabled}>
                 <Video className="h-5 w-5" />
               </Button>
-              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" onClick={() => void handleStartCall("VOICE")}>
+              <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" onClick={() => void handleStartCall("VOICE")} disabled={!voiceCallsEnabled}>
                 <Phone className="h-5 w-5" />
               </Button>
 
@@ -4156,6 +4225,12 @@ export function ChatRoom({ chatId }: { chatId: string }) {
           </div>
         )}
 
+        {(!textMessagesEnabled || !attachmentsEnabled || !voiceMessagesEnabled) && (
+          <div className="mb-2 border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
+            Some sending tools are temporarily unavailable. Received messages and files remain accessible.
+          </div>
+        )}
+
         {disappearingHours > 0 && (
           <div className="mb-2 flex items-center justify-between rounded-2xl border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
             <span>New messages from this device disappear after {getDisappearingLabel(disappearingHours).toLowerCase()}.</span>
@@ -4251,6 +4326,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
               size="icon"
               className="h-11 w-11 rounded-full"
               onClick={() => setAttachmentOpen(true)}
+              disabled={!attachmentsEnabled}
             >
               <Paperclip className="h-5 w-5" />
             </Button>
@@ -4279,7 +4355,8 @@ export function ChatRoom({ chatId }: { chatId: string }) {
                       void sendTextMessage();
                     }
                   }}
-                  placeholder="Message"
+                  placeholder={textMessagesEnabled ? "Message" : "Messaging unavailable"}
+                  disabled={!textMessagesEnabled}
                   rows={1}
                   className="min-h-[40px] max-h-32 resize-none border-0 bg-transparent px-0 py-1 shadow-none focus-visible:ring-0"
                 />
@@ -4308,7 +4385,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
                     return;
                   }
                   if (!canUseInlineVoiceRecording()) {
-                    audioInputRef.current?.click();
+                    voiceInputRef.current?.click();
                     return;
                   }
                   void handleStartLockedVoiceRecording();
@@ -4321,6 +4398,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
               onTouchMove={handleVoiceButtonTouchMove}
               onTouchEnd={handleVoiceButtonTouchEnd}
               onTouchCancel={handleVoiceButtonTouchCancel}
+              disabled={draft.trim() ? !textMessagesEnabled : !voiceMessagesEnabled}
             >
               {draft.trim() ? <SendHorizontal className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
             </Button>
@@ -4335,6 +4413,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
           accept="image/*,video/*"
           capture="environment"
           className="hidden"
+          disabled={!attachmentsEnabled}
           onChange={handleFileInput}
         />
         <input
@@ -4344,6 +4423,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
           type="file"
           accept="image/*,video/*"
           className="hidden"
+          disabled={!attachmentsEnabled}
           onChange={handleFileInput}
         />
         <input
@@ -4354,6 +4434,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
           accept="audio/*"
           capture
           className="hidden"
+          disabled={!attachmentsEnabled}
           onChange={handleFileInput}
         />
         <input
@@ -4363,7 +4444,19 @@ export function ChatRoom({ chatId }: { chatId: string }) {
           type="file"
           accept=".pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,application/pdf,text/plain,text/csv,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip,application/x-zip-compressed"
           className="hidden"
+          disabled={!attachmentsEnabled}
           onChange={handleFileInput}
+        />
+        <input
+          id="chat-voice-upload"
+          name="chatVoiceUpload"
+          ref={voiceInputRef}
+          type="file"
+          accept="audio/*"
+          capture
+          className="hidden"
+          disabled={!voiceMessagesEnabled}
+          onChange={handleVoiceFileInput}
         />
       </div>
         </>
@@ -4532,19 +4625,19 @@ export function ChatRoom({ chatId }: { chatId: string }) {
           </DialogHeader>
 
           <div className="grid grid-cols-2 gap-3">
-            <Button variant="outline" className="h-24 flex-col gap-2" onClick={() => documentInputRef.current?.click()}>
+            <Button variant="outline" className="h-24 flex-col gap-2" onClick={() => documentInputRef.current?.click()} disabled={!attachmentsEnabled}>
               <FileText className="h-5 w-5" />
               Document
             </Button>
-            <Button variant="outline" className="h-24 flex-col gap-2" onClick={() => cameraInputRef.current?.click()}>
+            <Button variant="outline" className="h-24 flex-col gap-2" onClick={() => cameraInputRef.current?.click()} disabled={!attachmentsEnabled}>
               <Film className="h-5 w-5" />
               Camera
             </Button>
-            <Button variant="outline" className="h-24 flex-col gap-2" onClick={() => galleryInputRef.current?.click()}>
+            <Button variant="outline" className="h-24 flex-col gap-2" onClick={() => galleryInputRef.current?.click()} disabled={!attachmentsEnabled}>
               <ImageIcon className="h-5 w-5" />
               Gallery
             </Button>
-            <Button variant="outline" className="h-24 flex-col gap-2" onClick={() => audioInputRef.current?.click()}>
+            <Button variant="outline" className="h-24 flex-col gap-2" onClick={() => audioInputRef.current?.click()} disabled={!attachmentsEnabled}>
               <Mic className="h-5 w-5" />
               Audio
             </Button>
@@ -4552,6 +4645,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
               variant="outline"
               className="h-24 flex-col gap-2"
               onClick={() => void handleSendGifAttachment()}
+              disabled={!attachmentsEnabled}
             >
               <Smile className="h-5 w-5" />
               GIF
@@ -4560,6 +4654,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
               variant="outline"
               className="h-24 flex-col gap-2"
               onClick={() => void handleSendLocationAttachment()}
+              disabled={!attachmentsEnabled}
             >
               <MapPin className="h-5 w-5" />
               Location
@@ -4568,6 +4663,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
               variant="outline"
               className="h-24 flex-col gap-2"
               onClick={() => void handleSendContactAttachment()}
+              disabled={!attachmentsEnabled}
             >
               <Phone className="h-5 w-5" />
               Contact
@@ -4576,6 +4672,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
               variant="outline"
               className="h-24 flex-col gap-2"
               onClick={() => void handleSendPollAttachment()}
+              disabled={!attachmentsEnabled}
             >
               <Info className="h-5 w-5" />
               Poll
@@ -4584,6 +4681,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
               variant="outline"
               className="h-24 flex-col gap-2"
               onClick={() => void handleSendStickerAttachment()}
+              disabled={!attachmentsEnabled}
             >
               <Sticker className="h-5 w-5" />
               Sticker
@@ -4613,14 +4711,14 @@ export function ChatRoom({ chatId }: { chatId: string }) {
               {(() => {
                 const selectedMedia = mediaEntries.find((entry) => entry.mediaUrl === viewerMediaUrl) ?? null;
                 if (selectedMedia?.type === "VIDEO") {
-                  return <video src={viewerMediaUrl} className="max-h-[70vh] w-full rounded-2xl bg-black" controls autoPlay />;
+                  return <video src={resolvedViewerMediaUrl ?? undefined} className="max-h-[70vh] w-full rounded-2xl bg-black" controls autoPlay />;
                 }
 
                 if (selectedMedia?.type === "AUDIO") {
-                  return <audio src={viewerMediaUrl} controls className="w-full" />;
+                  return <audio src={resolvedViewerMediaUrl ?? undefined} controls className="w-full" />;
                 }
 
-                return <img src={viewerMediaUrl} alt="Shared media" className="max-h-[70vh] w-full rounded-2xl object-contain" />;
+                return <img src={resolvedViewerMediaUrl ?? undefined} alt="Shared media" className="max-h-[70vh] w-full rounded-2xl object-contain" />;
               })()}
 
               <div className="rounded-2xl border bg-muted/40 p-4 text-sm">
@@ -4650,8 +4748,8 @@ export function ChatRoom({ chatId }: { chatId: string }) {
             <DialogTitle>Profile photo</DialogTitle>
             <DialogDescription>Expanded profile picture preview.</DialogDescription>
           </DialogHeader>
-          {profilePreviewUrl ? (
-            <img src={profilePreviewUrl} alt="Profile photo" className="max-h-[82vh] w-full rounded-2xl object-contain" />
+          {resolvedProfilePreviewUrl ? (
+            <img src={resolvedProfilePreviewUrl} alt="Profile photo" className="max-h-[82vh] w-full rounded-2xl object-contain" />
           ) : null}
         </DialogContent>
       </Dialog>
@@ -4706,9 +4804,9 @@ export function ChatRoom({ chatId }: { chatId: string }) {
                     onClick={() => setViewerMediaUrl(entry.mediaUrl)}
                   >
                     {entry.type === "VIDEO" ? (
-                      <video src={entry.mediaUrl ?? ""} className="h-24 w-full object-cover" />
+                      <video src={entry.mediaUrl ? resolveMediaAccessUrl(entry.mediaUrl) : ""} className="h-24 w-full object-cover" />
                     ) : (
-                      <img src={entry.mediaUrl ?? ""} alt={entry.content ?? "Media"} className="h-24 w-full object-cover" />
+                      <img src={entry.mediaUrl ? resolveMediaAccessUrl(entry.mediaUrl) : ""} alt={entry.content ?? "Media"} className="h-24 w-full object-cover" />
                     )}
                   </button>
                 ))}
@@ -4746,7 +4844,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
                 {documentEntries.map((entry) => (
                   <a
                     key={entry.id}
-                    href={entry.mediaUrl ?? "#"}
+                    href={entry.mediaUrl ? resolveMediaAccessUrl(entry.mediaUrl) : "#"}
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center gap-3 rounded-2xl border px-3 py-3 text-sm hover:bg-muted/40"

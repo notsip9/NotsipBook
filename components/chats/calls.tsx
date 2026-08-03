@@ -13,6 +13,7 @@ import { useAppShell } from "@/components/providers/app-shell-provider"
 import { useAuth } from "@/components/providers/auth-provider"
 import { useRealtime } from "@/components/providers/realtime-provider"
 import { openPromptDialog } from "@/components/providers/interaction-provider"
+import { usePlatformRuntime } from "@/components/providers/platform-runtime-provider"
 
 interface CallRecord {
   id: string
@@ -43,6 +44,9 @@ export function Calls() {
   const { user } = useAuth()
   const { openChat, openUserPreview } = useAppShell()
   const { startCall: beginRealtimeCall } = useRealtime()
+  const { isFeatureEnabled } = usePlatformRuntime()
+  const voiceCallsEnabled = isFeatureEnabled("calls.voice")
+  const videoCallsEnabled = isFeatureEnabled("calls.video")
   const { data, refresh } = useApiResource<{ items: CallRecord[] }>("/calls/history")
   const calls = useMemo(() => data?.items ?? [], [data?.items])
   const missedCountsByUser = useMemo(() => {
@@ -65,6 +69,11 @@ export function Calls() {
   }, [calls, user?.id])
 
   async function beginCall(receiverId: string, callType: "VOICE" | "VIDEO", chatId?: string | null) {
+    if (callType === "VOICE" ? !voiceCallsEnabled : !videoCallsEnabled) {
+      toast.error(`${callType === "VIDEO" ? "Video" : "Voice"} calls are temporarily unavailable.`)
+      return
+    }
+
     const receiver =
       calls.find((call) => (call.caller.id === user?.id ? call.receiver?.id : call.caller.id) === receiverId)?.caller.id === user?.id
         ? calls.find((call) => call.receiver?.id === receiverId)?.receiver
@@ -112,7 +121,7 @@ export function Calls() {
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="border-b p-4">
-        <Button variant="outline" className="w-full justify-start gap-3" onClick={() => void handleCreateCall()}>
+        <Button variant="outline" className="w-full justify-start gap-3" onClick={() => void handleCreateCall()} disabled={!voiceCallsEnabled}>
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
             <Plus className="h-5 w-5 text-primary" />
           </div>
@@ -172,10 +181,10 @@ export function Calls() {
             </button>
 
             <div className="flex items-center gap-2">
-              <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => void beginCall(person.id, "VOICE", call.chatId)}>
+              <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => void beginCall(person.id, "VOICE", call.chatId)} disabled={!voiceCallsEnabled}>
                 <Phone className="h-5 w-5 text-primary" />
               </Button>
-              <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => void beginCall(person.id, "VIDEO", call.chatId)}>
+              <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => void beginCall(person.id, "VIDEO", call.chatId)} disabled={!videoCallsEnabled}>
                 <Video className="h-5 w-5 text-primary" />
               </Button>
             </div>

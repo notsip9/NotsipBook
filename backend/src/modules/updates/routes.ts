@@ -13,6 +13,7 @@ import { assertOwnedMediaReference } from "../../lib/media-reference";
 import { getAcceptedFriendIds } from "../../lib/social";
 import { relativeOrAbsoluteUrlSchema } from "../../lib/url";
 import { assertCanViewContent, buildAccessibleContentWhere, buildUnblockedAuthorWhere } from "../../lib/visibility";
+import { assertPlatformFeatureEnabled } from "../../lib/platform-control";
 
 const createUpdateSchema = z.object({
   clientRequestId: z.string().min(1).max(120).optional(),
@@ -144,6 +145,11 @@ const updatesRoutes: FastifyPluginAsync = async (fastify) => {
     async (request) => {
       const body = createUpdateSchema.parse(request.body);
       const userId = request.authUser!.sub;
+      await assertPlatformFeatureEnabled(
+        fastify.prisma,
+        "social.statuses",
+        "Status publishing is temporarily unavailable.",
+      );
       const findExistingUpdate = () =>
         fastify.prisma.update.findUnique({
           where: {

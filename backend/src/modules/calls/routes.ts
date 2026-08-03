@@ -8,6 +8,7 @@ import { badRequest, forbidden, notFound } from "../../lib/errors";
 import { buildPaginationMeta, getPagination } from "../../lib/pagination";
 import { env } from "../../lib/env";
 import { areFriends, assertChatMember } from "../../lib/social";
+import { assertPlatformFeatureEnabled } from "../../lib/platform-control";
 
 const callLogSchema = z.object({
   receiverId: z.string().uuid().optional(),
@@ -81,6 +82,11 @@ const callsRoutes: FastifyPluginAsync = async (fastify) => {
     async (request) => {
       const body = callLogSchema.parse(request.body);
       const callerId = request.authUser!.sub;
+      await assertPlatformFeatureEnabled(
+        fastify.prisma,
+        body.callType === CallType.VIDEO ? "calls.video" : "calls.voice",
+        "Calling is temporarily unavailable.",
+      );
 
       if (!body.receiverId && !body.chatId) {
         throw badRequest("Calls must target a chat or a specific recipient.");

@@ -5,9 +5,9 @@ const config: CapacitorConfig = {
   appName: "NotsipBook",
   webDir: "out",
   server: {
-    hostname: "localhost",
-    androidScheme: "http",
-    cleartext: true,
+    androidScheme: "https",
+    iosScheme: "https",
+    cleartext: false,
   },
 };
 

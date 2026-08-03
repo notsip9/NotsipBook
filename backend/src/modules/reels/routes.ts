@@ -14,6 +14,7 @@ import { assertOwnedMediaReference } from "../../lib/media-reference";
 import { getAcceptedFriendIds } from "../../lib/social";
 import { relativeOrAbsoluteUrlSchema } from "../../lib/url";
 import { assertCanViewContent, buildAccessibleContentWhere, buildUnblockedAuthorWhere } from "../../lib/visibility";
+import { assertPlatformFeatureEnabled } from "../../lib/platform-control";
 
 const createReelSchema = z.object({
   videoUrl: relativeOrAbsoluteUrlSchema,
@@ -282,6 +283,11 @@ const reelsRoutes: FastifyPluginAsync = async (fastify) => {
     },
     async (request) => {
       const body = createReelSchema.parse(request.body);
+      await assertPlatformFeatureEnabled(
+        fastify.prisma,
+        "social.reels",
+        "Reel publishing is temporarily unavailable.",
+      );
       const media = await assertOwnedMediaReference(fastify.prisma, {
         ownerId: request.authUser!.sub,
         url: body.videoUrl,

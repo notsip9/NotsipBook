@@ -4,6 +4,7 @@ import Hls from "hls.js";
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import type { VideoHTMLAttributes } from "react";
 import { getMediaAccessTokenSnapshot } from "@/lib/api/media-access";
+import { useMediaAccessUrl } from "@/lib/api/use-media-access-url";
 import { warmMediaCache } from "@/lib/media/cache";
 
 const HLS_PATTERN = /\.m3u8($|[?#])/i;
@@ -11,27 +12,29 @@ const HLS_PATTERN = /\.m3u8($|[?#])/i;
 type AdaptiveVideoProps = VideoHTMLAttributes<HTMLVideoElement>;
 
 export const AdaptiveVideo = forwardRef<HTMLVideoElement, AdaptiveVideoProps>(function AdaptiveVideo(
-  { src, preload, ...props },
+  { src, poster, preload, ...props },
   forwardedRef,
 ) {
   const internalRef = useRef<HTMLVideoElement | null>(null);
+  const resolvedSrc = useMediaAccessUrl(typeof src === "string" ? src : null);
+  const resolvedPoster = useMediaAccessUrl(typeof poster === "string" ? poster : null);
 
   useImperativeHandle(forwardedRef, () => internalRef.current!, []);
 
   useEffect(() => {
     const video = internalRef.current;
-    if (!video || typeof src !== "string" || src.length === 0) {
+    if (!video || typeof resolvedSrc !== "string" || resolvedSrc.length === 0) {
       return;
     }
 
-    warmMediaCache(src);
+    warmMediaCache(resolvedSrc);
 
     const canUseNativeHls = video.canPlayType("application/vnd.apple.mpegurl") !== "";
-    const shouldUseHlsJs = HLS_PATTERN.test(src) && Hls.isSupported() && !canUseNativeHls;
+    const shouldUseHlsJs = HLS_PATTERN.test(resolvedSrc) && Hls.isSupported() && !canUseNativeHls;
 
     if (!shouldUseHlsJs) {
-      if (video.src !== src) {
-        video.src = src;
+      if (video.src !== resolvedSrc) {
+        video.src = resolvedSrc;
       }
       return;
     }
@@ -83,18 +86,26 @@ export const AdaptiveVideo = forwardRef<HTMLVideoElement, AdaptiveVideoProps>(fu
       }
 
       hls.destroy();
-      if (video.src !== src) {
-        video.src = src;
+      if (video.src !== resolvedSrc) {
+        video.src = resolvedSrc;
       }
     });
 
-    hls.loadSource(src);
+    hls.loadSource(resolvedSrc);
     hls.attachMedia(video);
 
     return () => {
       hls.destroy();
     };
-  }, [src]);
+  }, [resolvedSrc]);
 
-  return <video ref={internalRef} src={typeof src === "string" && HLS_PATTERN.test(src) ? undefined : src} preload={preload ?? "metadata"} {...props} />;
+  return (
+    <video
+      ref={internalRef}
+      src={typeof resolvedSrc === "string" && !HLS_PATTERN.test(resolvedSrc) ? resolvedSrc : undefined}
+      poster={resolvedPoster ?? undefined}
+      preload={preload ?? "metadata"}
+      {...props}
+    />
+  );
 });
