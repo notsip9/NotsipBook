@@ -31,8 +31,8 @@ export const metadata: Metadata = {
 };
 
 const androidDownloadUrl =
-  "https://github.com/Notsip-995/NotsipBook/releases/latest/download/notsipbook-android.apk";
-const repositoryUrl = "https://github.com/Notsip-995/NotsipBook";
+  "https://github.com/Notsip-995/NotsipBook-Releases/releases/latest/download/notsipbook-android.apk";
+const repositoryUrl = "https://github.com/Notsip-995/NotsipBook-Releases";
 const apiStatusUrl = "https://notsipbook-api-production.up.railway.app/health";
 
 const productFeatures = [

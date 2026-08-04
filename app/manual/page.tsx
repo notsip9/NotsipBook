@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 const androidDownloadUrl =
-  "https://github.com/Notsip-995/NotsipBook/releases/latest/download/notsipbook-android.apk";
+  "https://github.com/Notsip-995/NotsipBook-Releases/releases/latest/download/notsipbook-android.apk";
 
 const userSteps = [
   "Sign in with your NotsipBook username or account email and password.",

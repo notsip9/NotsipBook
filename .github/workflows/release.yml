@@ -374,6 +374,7 @@ jobs:
             --arg commit "$GITHUB_SHA" \
             --arg frontend "https://notsipbook.vercel.app" \
             --arg api "https://notsipbook-api-production.up.railway.app" \
+            --arg releaseRepository "https://github.com/Notsip-995/NotsipBook-Releases" \
             --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             --argjson assets "$ASSETS" \
             '{
@@ -383,6 +384,7 @@ jobs:
               commit: $commit,
               frontend: $frontend,
               api: $api,
+              releaseRepository: $releaseRepository,
               workflowRun: $run,
               assets: $assets
             }' > release-assets/notsipbook-release.json
@@ -396,6 +398,7 @@ jobs:
             fi
             echo "Frontend: https://notsipbook.vercel.app"
             echo "API: https://notsipbook-api-production.up.railway.app"
+            echo "Downloads: https://github.com/Notsip-995/NotsipBook-Releases/releases"
             echo "Target: $RELEASE_TARGET"
             echo "Commit: $GITHUB_SHA"
           } > release-notes.md
@@ -403,9 +406,12 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
+          repository: Notsip-995/NotsipBook-Releases
+          token: ${{ secrets.RELEASE_GITHUB_TOKEN }}
           tag_name: ${{ inputs.version_label != '' && format('v{0}', inputs.version_label) || format('release-{0}', github.run_number) }}
           name: NotsipBook ${{ inputs.version_label || format('1.0.{0}', github.run_number) }}
           body_path: release-notes.md
           files: release-assets/*
           fail_on_unmatched_files: false
           generate_release_notes: true
+          make_latest: true
