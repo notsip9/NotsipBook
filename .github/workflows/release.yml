@@ -68,7 +68,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: corepack pnpm install --frozen-lockfile
+        run: corepack pnpm install --frozen-lockfile --prod=false
 
       - name: Generate Prisma client
         run: corepack pnpm db:generate
@@ -103,7 +103,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: corepack pnpm install --frozen-lockfile
+        run: corepack pnpm install --frozen-lockfile --prod=false
 
       - name: Build web and API
         run: corepack pnpm build
@@ -165,7 +165,7 @@ jobs:
           cache: gradle
 
       - name: Install dependencies
-        run: corepack pnpm install --frozen-lockfile
+        run: corepack pnpm install --frozen-lockfile --prod=false
 
       - name: Configure Android signing
         env:
@@ -257,7 +257,7 @@ jobs:
 
       - name: Install dependencies
         if: ${{ steps.signing.outputs.ready == 'true' }}
-        run: corepack pnpm install --frozen-lockfile
+        run: corepack pnpm install --frozen-lockfile --prod=false
 
       - name: Configure Apple signing
         if: ${{ steps.signing.outputs.ready == 'true' }}
