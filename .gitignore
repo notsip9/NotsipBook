@@ -32,6 +32,7 @@ infra/run/
 public/storage/
 dist-backend/
 out/
+release-assets/
 .gradle-user/
 backups/
 memurai.log
