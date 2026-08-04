@@ -4,6 +4,9 @@ import { assertSafeCookieAuthRequest } from "../backend/src/lib/csrf";
 import { AppError } from "../backend/src/lib/errors";
 
 type TestRequest = Parameters<typeof assertSafeCookieAuthRequest>[0];
+const configuredOrigin =
+  process.env.APP_ORIGINS?.split(",").map((origin) => origin.trim()).find(Boolean) ??
+  "https://notsipbook.vercel.app";
 
 function request(overrides: Partial<TestRequest> = {}): TestRequest {
   return {
@@ -39,7 +42,7 @@ describe("cookie auth CSRF guard", () => {
       assertSafeCookieAuthRequest(
         request({
           headers: {
-            origin: "https://notsip",
+            origin: configuredOrigin,
           },
         }),
       ),
