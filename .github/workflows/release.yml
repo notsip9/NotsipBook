@@ -335,6 +335,7 @@ jobs:
       ${{
         always() &&
         !cancelled() &&
+        inputs.target != 'WEB' &&
         needs.validate.result == 'success' &&
         (needs.web.result == 'success' || needs.web.result == 'skipped') &&
         (needs.android.result == 'success' || needs.android.result == 'skipped') &&
@@ -346,9 +347,25 @@ jobs:
       - name: Download release packages
         uses: actions/download-artifact@v4
         with:
-          pattern: notsipbook-android,notsipbook-ios
+          pattern: notsipbook-*
           path: release-assets
           merge-multiple: true
+
+      - name: Restrict public release assets
+        env:
+          RELEASE_TARGET: ${{ inputs.target }}
+        run: |
+          mkdir -p release-assets
+          rm -f release-assets/notsipbook-web.tar.gz
+
+          if [ "$RELEASE_TARGET" = "ANDROID" ] || [ "$RELEASE_TARGET" = "ALL" ]; then
+            test -f release-assets/notsipbook-android.apk
+            test -f release-assets/notsipbook-android.aab
+          fi
+
+          if [ "$RELEASE_TARGET" = "IOS" ]; then
+            test -f release-assets/notsipbook-ios.ipa
+          fi
 
       - name: Create release metadata
         env:
