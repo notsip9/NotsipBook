@@ -1,13 +1,13 @@
 import type { FastifyPluginAsync } from "fastify";
 import { env } from "../../lib/env";
-import { isRedisConfigured } from "../../lib/redis";
+import { ensureRedisConnection, isRedisConfigured } from "../../lib/redis";
 
 const healthRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get("/health", async (_request, reply) => {
     const redisClient = fastify.redis;
     let databaseStatus: "ready" | "degraded" = "ready";
     let redisStatus: "disabled" | "ready" | "degraded" = isRedisConfigured() ? "degraded" : "disabled";
-    let redisPing: string | null = null;
+    let redisProbe: string | null = null;
 
     try {
       await fastify.prisma.$queryRaw`SELECT 1`;
@@ -16,12 +16,9 @@ const healthRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     if (redisClient) {
-      try {
-        redisPing = await redisClient.ping();
-        redisStatus = redisPing === "PONG" ? "ready" : "degraded";
-      } catch {
-        redisStatus = "degraded";
-      }
+      const redisReady = await ensureRedisConnection(redisClient);
+      redisStatus = redisReady ? "ready" : "degraded";
+      redisProbe = redisReady ? "GET" : null;
     }
 
     if (databaseStatus !== "ready") {
@@ -38,7 +35,7 @@ const healthRoutes: FastifyPluginAsync = async (fastify) => {
       redis: {
         configured: isRedisConfigured(),
         status: redisStatus,
-        ping: redisPing,
+        probe: redisProbe,
       },
       webrtc: {
         turnConfigured:

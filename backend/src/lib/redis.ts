@@ -6,6 +6,7 @@ let pubClient: Redis | null | undefined;
 let subClient: Redis | null | undefined;
 const reportedRedisErrors = new Set<string>();
 const REDIS_CONNECT_TIMEOUT_MS = 2_500;
+const REDIS_PROBE_KEY = "notsipbook:health:probe";
 
 function buildRedisOptions(): RedisOptions {
   return {
@@ -122,7 +123,9 @@ export async function ensureRedisConnection(client: Redis | null | undefined) {
       return false;
     }
 
-    await withTimeout(client.ping(), REDIS_CONNECT_TIMEOUT_MS);
+    // PING is allowed even when Upstash has exhausted its command quota.
+    // Probe a normal read so readiness reflects actual application traffic.
+    await withTimeout(client.get(REDIS_PROBE_KEY), REDIS_CONNECT_TIMEOUT_MS);
     return true;
   } catch {
     disableSharedRedisClient(client);

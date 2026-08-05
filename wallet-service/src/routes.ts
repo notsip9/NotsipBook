@@ -3,7 +3,11 @@ import { AgentLiquidityBalanceType, WalletLedgerDirection } from "@prisma/client
 import { z } from "zod";
 import { env } from "../../backend/src/lib/env";
 import { unauthorized } from "../../backend/src/lib/errors";
-import { createDedicatedRedisClient, isRedisConfigured } from "../../backend/src/lib/redis";
+import {
+  createDedicatedRedisClient,
+  ensureRedisConnection,
+  isRedisConfigured,
+} from "../../backend/src/lib/redis";
 import { constantTimeTokenEqual } from "../../backend/src/lib/security";
 import {
   getWalletStatus,
@@ -91,7 +95,7 @@ const routes: FastifyPluginAsync = async (fastify) => {
   fastify.get("/health", async (_request, reply) => {
     let databaseStatus: "ready" | "degraded" = "ready";
     let redisStatus: "disabled" | "ready" | "degraded" = "disabled";
-    let redisPing: string | null = null;
+    let redisProbe: string | null = null;
 
     try {
       await fastify.prisma.$queryRaw`SELECT 1`;
@@ -103,8 +107,9 @@ const routes: FastifyPluginAsync = async (fastify) => {
       const redis = createDedicatedRedisClient();
       if (redis) {
         try {
-          redisPing = await redis.ping();
-          redisStatus = redisPing === "PONG" ? "ready" : "degraded";
+          const redisReady = await ensureRedisConnection(redis);
+          redisStatus = redisReady ? "ready" : "degraded";
+          redisProbe = redisReady ? "GET" : null;
         } catch {
           redisStatus = "degraded";
         } finally {
@@ -126,7 +131,7 @@ const routes: FastifyPluginAsync = async (fastify) => {
       redis: {
         configured: isRedisConfigured(),
         status: redisStatus,
-        ping: redisPing,
+        probe: redisProbe,
       },
     };
   });

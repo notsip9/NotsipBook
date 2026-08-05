@@ -12,6 +12,29 @@ function getSocketKey(socketId: string) {
 class PresenceStore {
   private readonly socketsByUser = new Map<string, Set<string>>();
 
+  private async persistRedisSocket(userId: string, socketId: string) {
+    const redis = getRedisCommandClient();
+    if (!redis) {
+      return;
+    }
+
+    await redis
+      .eval(
+        `
+          redis.call("SADD", KEYS[1], ARGV[1])
+          redis.call("SET", KEYS[2], ARGV[2], "EX", ARGV[3])
+          return 1
+        `,
+        2,
+        getUserSocketsKey(userId),
+        getSocketKey(socketId),
+        socketId,
+        userId,
+        String(env.PRESENCE_TTL_SECONDS),
+      )
+      .catch(() => undefined);
+  }
+
   private async pruneRedisSockets(userId: string) {
     const redis = getRedisCommandClient();
     if (!redis) {
@@ -73,15 +96,7 @@ class PresenceStore {
     existing.add(socketId);
     this.socketsByUser.set(userId, existing);
 
-    const redis = getRedisCommandClient();
-    if (redis) {
-      await redis
-        .multi()
-        .sadd(getUserSocketsKey(userId), socketId)
-        .set(getSocketKey(socketId), userId, "EX", env.PRESENCE_TTL_SECONDS)
-        .exec()
-        .catch(() => undefined);
-    }
+    await this.persistRedisSocket(userId, socketId);
 
     return !wasOnline;
   }
@@ -91,15 +106,7 @@ class PresenceStore {
     existing.add(socketId);
     this.socketsByUser.set(userId, existing);
 
-    const redis = getRedisCommandClient();
-    if (redis) {
-      await redis
-        .multi()
-        .sadd(getUserSocketsKey(userId), socketId)
-        .set(getSocketKey(socketId), userId, "EX", env.PRESENCE_TTL_SECONDS)
-        .exec()
-        .catch(() => undefined);
-    }
+    await this.persistRedisSocket(userId, socketId);
   }
 
   async remove(userId: string, socketId: string) {

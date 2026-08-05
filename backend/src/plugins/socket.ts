@@ -6,6 +6,10 @@ import { Server } from "socket.io";
 import { env } from "../lib/env";
 import { isAllowedOrigin } from "../lib/origins";
 import { presenceStore } from "../lib/presence";
+import {
+  shouldBroadcastPresenceReinforcement,
+  shouldRefreshStoredPresence,
+} from "../lib/presence-policy";
 import { parseRealtimeRoomEvent, REALTIME_EVENTS_CHANNEL } from "../lib/realtime-events";
 import { createDedicatedRedisClient, ensureRedisConnection, getRedisPublisher, getRedisSubscriber } from "../lib/redis";
 import { verifyAccessToken } from "../lib/security";
@@ -186,6 +190,7 @@ const socketPlugin: FastifyPluginAsync = async (fastify) => {
     const activeTypingChatIds = new Set<string>();
     const typingExpiryTimers = new Map<string, NodeJS.Timeout>();
     let presenceRefreshInterval: NodeJS.Timeout | null = null;
+    let lastPresenceStorageRefreshAt = 0;
     let lastPresenceReinforcedAt = 0;
     let lastTypingPresenceReinforcedAt = 0;
     fastify.log.info({ socketId: socket.id, userId: user.id }, "socket connected");
@@ -286,9 +291,23 @@ const socketPlugin: FastifyPluginAsync = async (fastify) => {
       }
 
       clearPendingOfflineTimer();
-      await presenceStore.touch(user.id, socket.id);
-
       const now = Date.now();
+      if (
+        shouldRefreshStoredPresence({
+          reason,
+          lastRefreshedAt: lastPresenceStorageRefreshAt,
+          now,
+          ttlSeconds: env.PRESENCE_TTL_SECONDS,
+        })
+      ) {
+        await presenceStore.touch(user.id, socket.id);
+        lastPresenceStorageRefreshAt = now;
+      }
+
+      if (!shouldBroadcastPresenceReinforcement(reason)) {
+        return;
+      }
+
       const isTypingActivity = reason === "typing_start";
       const lastReinforcedAt = isTypingActivity ? lastTypingPresenceReinforcedAt : lastPresenceReinforcedAt;
       if (now - lastReinforcedAt < 5_000) {
@@ -764,6 +783,7 @@ const socketPlugin: FastifyPluginAsync = async (fastify) => {
 
       clearPendingOfflineTimer();
       const becameOnline = await presenceStore.add(user.id, socket.id);
+      lastPresenceStorageRefreshAt = Date.now();
 
       const pendingDeliveredMessages = await fastify.prisma.message.findMany({
         where: {
