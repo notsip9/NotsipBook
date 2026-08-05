@@ -18,7 +18,7 @@ const healthRoutes: FastifyPluginAsync = async (fastify) => {
     if (redisClient) {
       const redisReady = await ensureRedisConnection(redisClient);
       redisStatus = redisReady ? "ready" : "degraded";
-      redisProbe = redisReady ? "GET" : null;
+      redisProbe = redisReady ? "SET" : null;
     }
 
     if (databaseStatus !== "ready") {

@@ -109,7 +109,7 @@ const routes: FastifyPluginAsync = async (fastify) => {
         try {
           const redisReady = await ensureRedisConnection(redis);
           redisStatus = redisReady ? "ready" : "degraded";
-          redisProbe = redisReady ? "GET" : null;
+          redisProbe = redisReady ? "SET" : null;
         } catch {
           redisStatus = "degraded";
         } finally {

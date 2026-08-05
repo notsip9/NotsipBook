@@ -7,6 +7,7 @@ let subClient: Redis | null | undefined;
 const reportedRedisErrors = new Set<string>();
 const REDIS_CONNECT_TIMEOUT_MS = 2_500;
 const REDIS_PROBE_KEY = "notsipbook:health:probe";
+const REDIS_PROBE_TTL_SECONDS = 30;
 
 function buildRedisOptions(): RedisOptions {
   return {
@@ -123,9 +124,12 @@ export async function ensureRedisConnection(client: Redis | null | undefined) {
       return false;
     }
 
-    // PING is allowed even when Upstash has exhausted its command quota.
-    // Probe a normal read so readiness reflects actual application traffic.
-    await withTimeout(client.get(REDIS_PROBE_KEY), REDIS_CONNECT_TIMEOUT_MS);
+    // PING and GET can remain available after Upstash blocks write commands.
+    // Probe the write capability required by queues, presence, and rate limits.
+    await withTimeout(
+      client.set(REDIS_PROBE_KEY, "ready", "EX", REDIS_PROBE_TTL_SECONDS),
+      REDIS_CONNECT_TIMEOUT_MS,
+    );
     return true;
   } catch {
     disableSharedRedisClient(client);
