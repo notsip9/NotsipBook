@@ -2,13 +2,16 @@ import {
   CreateBucketCommand,
   DeleteObjectCommand,
   DeleteObjectsCommand,
+  GetBucketCorsCommand,
   GetObjectCommand,
   HeadBucketCommand,
   HeadObjectCommand,
   ListObjectsV2Command,
+  PutBucketCorsCommand,
   S3Client,
   S3ServiceException,
   PutObjectCommand,
+  type CORSRule,
 } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -19,6 +22,7 @@ import { mkdir, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, relative, resolve } from "node:path";
 import { PassThrough, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { getMediaUploadCorsRule } from "./cors";
 import { env } from "./env";
 import { badRequest } from "./errors";
 
@@ -76,6 +80,89 @@ export function canCreatePresignedUploads() {
   return useS3Storage && Boolean(s3Client && env.S3_PUBLIC_URL);
 }
 
+function includesEvery(values: string[] | undefined, required: string[]) {
+  const normalizedValues = new Set(values?.map((value) => value.toLowerCase()) ?? []);
+  return required.every((value) => normalizedValues.has(value.toLowerCase()));
+}
+
+async function ensureMediaBucketCors() {
+  if (!s3Client) {
+    return;
+  }
+
+  const desiredRule = getMediaUploadCorsRule();
+  let existingRules: CORSRule[] = [];
+
+  try {
+    const response = await s3Client.send(
+      new GetBucketCorsCommand({
+        Bucket: mediaBucketName,
+      }),
+    );
+    existingRules = response.CORSRules ?? [];
+  } catch (error) {
+    if (
+      !(
+        error instanceof S3ServiceException &&
+        ["NoSuchCORSConfiguration", "NotFound", "404"].includes(error.name)
+      )
+    ) {
+      throw error;
+    }
+  }
+
+  const uploadRuleIndex = existingRules.findIndex(
+    (rule) =>
+      includesEvery(rule.AllowedMethods, desiredRule.AllowedMethods) &&
+      includesEvery(rule.AllowedHeaders, desiredRule.AllowedHeaders),
+  );
+  const uploadRule = uploadRuleIndex >= 0 ? existingRules[uploadRuleIndex] : null;
+  const alreadyConfigured =
+    uploadRule &&
+    includesEvery(uploadRule.AllowedOrigins, desiredRule.AllowedOrigins) &&
+    includesEvery(uploadRule.ExposeHeaders, desiredRule.ExposeHeaders) &&
+    (uploadRule.MaxAgeSeconds ?? 0) >= desiredRule.MaxAgeSeconds;
+
+  if (alreadyConfigured) {
+    return;
+  }
+
+  const mergedUploadRule = {
+    ...uploadRule,
+    AllowedMethods: Array.from(
+      new Set([...(uploadRule?.AllowedMethods ?? []), ...desiredRule.AllowedMethods]),
+    ),
+    AllowedOrigins: Array.from(
+      new Set([...(uploadRule?.AllowedOrigins ?? []), ...desiredRule.AllowedOrigins]),
+    ),
+    AllowedHeaders: Array.from(
+      new Set([...(uploadRule?.AllowedHeaders ?? []), ...desiredRule.AllowedHeaders]),
+    ),
+    ExposeHeaders: Array.from(
+      new Set([...(uploadRule?.ExposeHeaders ?? []), ...desiredRule.ExposeHeaders]),
+    ),
+    MaxAgeSeconds: Math.max(
+      uploadRule?.MaxAgeSeconds ?? 0,
+      desiredRule.MaxAgeSeconds,
+    ),
+  };
+  const nextRules =
+    uploadRuleIndex >= 0
+      ? existingRules.map((rule, index) =>
+          index === uploadRuleIndex ? mergedUploadRule : rule,
+        )
+      : [...existingRules, mergedUploadRule];
+
+  await s3Client.send(
+    new PutBucketCorsCommand({
+      Bucket: mediaBucketName,
+      CORSConfiguration: {
+        CORSRules: nextRules,
+      },
+    }),
+  );
+}
+
 export async function ensureMediaBucket() {
   if (!useS3Storage) {
     await mkdir(localMediaRoot, { recursive: true });
@@ -112,6 +199,7 @@ export async function ensureMediaBucket() {
     );
   }
 
+  await ensureMediaBucketCors();
   return true;
 }
 

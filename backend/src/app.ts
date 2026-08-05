@@ -11,9 +11,9 @@ import { env } from "./lib/env";
 import { AppError } from "./lib/errors";
 import { assertSafeCookieAuthRequest } from "./lib/csrf";
 import { readAccessToken } from "./lib/cookies";
+import { apiCorsOptions } from "./lib/cors";
 import { ensureMediaBucket } from "./lib/media";
 import { MAX_MEDIA_UPLOAD_BYTES } from "./lib/media-policy";
-import { isAllowedOrigin } from "./lib/origins";
 import { isPlatformInMaintenance } from "./lib/platform-control";
 import { closeQueues } from "./lib/queues";
 import { closeRedisConnections, ensureRedisConnection, getRedisCommandClient, isRedisConfigured } from "./lib/redis";
@@ -52,17 +52,7 @@ export async function buildApp() {
   });
 
   await app.register(cookie);
-  await app.register(cors, {
-    credentials: true,
-    origin(origin, callback) {
-      if (isAllowedOrigin(origin)) {
-        callback(null, true);
-        return;
-      }
-
-      callback(new Error("Origin not allowed"), false);
-    },
-  });
+  await app.register(cors, apiCorsOptions);
   await app.register(multipart, {
     limits: {
       fileSize: MAX_MEDIA_UPLOAD_BYTES,
