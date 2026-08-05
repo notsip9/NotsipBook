@@ -346,7 +346,7 @@ jobs:
       - name: Download release packages
         uses: actions/download-artifact@v4
         with:
-          pattern: notsipbook-*
+          pattern: notsipbook-android,notsipbook-ios
           path: release-assets
           merge-multiple: true
 

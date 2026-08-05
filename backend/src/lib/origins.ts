@@ -1,7 +1,13 @@
 import { env } from "./env";
 
 const loopbackHosts = new Set(["localhost", "127.0.0.1", "::1"]);
-const packagedAppOrigins = new Set(["capacitor://localhost", "ionic://localhost", "http://localhost"]);
+const packagedAppOrigins = new Set([
+  "capacitor://localhost",
+  "ionic://localhost",
+  "http://localhost",
+  "https://localhost",
+  "https://127.0.0.1",
+]);
 const hostedAppOrigins = new Set(["https://notsipbook.vercel.app"]);
 
 export function isAllowedOrigin(origin: string | undefined) {

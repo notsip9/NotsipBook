@@ -44,7 +44,7 @@ function buildRuntime(origin: string): ResolvedBackendRuntime {
   const normalizedOrigin = origin.replace(/\/$/, "");
   return {
     origin: normalizedOrigin,
-    apiBaseUrl: `${normalizedOrigin}/api/v1`,
+    apiBaseUrl: `${normalizedOrigin}/v1`,
     socketUrl: normalizedOrigin,
   };
 }
