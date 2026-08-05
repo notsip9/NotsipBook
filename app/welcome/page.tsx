@@ -12,7 +12,6 @@ import {
   Cloud,
   Download,
   FileText,
-  Github,
   LockKeyhole,
   MessageCircleMore,
   PackageOpen,
@@ -32,7 +31,8 @@ export const metadata: Metadata = {
 
 const androidDownloadUrl =
   "https://github.com/Notsip-995/NotsipBook-Releases/releases/latest/download/notsipbook-android.apk";
-const repositoryUrl = "https://github.com/Notsip-995/NotsipBook-Releases";
+const latestReleaseUrl =
+  "https://github.com/Notsip-995/NotsipBook-Releases/releases/latest";
 const apiStatusUrl = "https://notsipbook-api-production.up.railway.app/health";
 
 const productFeatures = [
@@ -312,9 +312,9 @@ export default function WelcomePage() {
           <div className="flex flex-wrap gap-x-5 gap-y-3 text-sm lg:ml-auto">
             <Link href="/manual" className="hover:text-white">Manual</Link>
             <a href={apiStatusUrl} className="hover:text-white">API health</a>
-            <a href={repositoryUrl} className="inline-flex items-center gap-1.5 hover:text-white">
-              <Github className="size-4" />
-              Releases
+            <a href={latestReleaseUrl} className="inline-flex items-center gap-1.5 hover:text-white">
+              <PackageOpen className="size-4" />
+              Latest release
             </a>
             <Link href="/login?next=/admin" className="hover:text-white">Admin</Link>
           </div>
