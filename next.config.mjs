@@ -23,6 +23,7 @@ const nextConfig = {
         async rewrites() {
           return [
             {
+              // Strip /api so /api/health reaches Railway's /health endpoint.
               source: "/api/:path*",
               destination: `${apiProxyOrigin}/:path*`,
             },
