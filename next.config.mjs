@@ -5,7 +5,7 @@ import { withSentryConfig } from "@sentry/nextjs"
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const isExportBuild = process.env.NEXT_OUTPUT_MODE === "export"
-const apiProxyOrigin = "https://notsipbook-api-production.up.railway.app"
+const apiProxyOrigin = "https://notsipbook-api-production-871f.up.railway.app"
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
