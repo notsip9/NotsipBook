@@ -5,7 +5,7 @@
     "dockerfilePath": "Dockerfile.railway"
   },
   "deploy": {
-    "startCommand": "node scripts/ops/start-railway-service.mjs",
+    "startCommand": "pnpm db:deploy && node scripts/ops/start-railway-service.mjs",
     "restartPolicyType": "ON_FAILURE",
     "restartPolicyMaxRetries": 10
   }
