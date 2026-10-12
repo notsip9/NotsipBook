@@ -52,3 +52,5 @@ export default withSentryConfig(nextConfig, {
     excludeReplayIframe: true,
   },
 })
+
+// Production API proxy is pinned to the Railway service above.
