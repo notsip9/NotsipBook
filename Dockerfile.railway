@@ -20,4 +20,4 @@ COPY --chown=node:node --from=builder /app/prisma ./prisma
 COPY --chown=node:node scripts/ops/start-railway-service.mjs ./scripts/ops/start-railway-service.mjs
 
 USER node
-CMD ["node", "scripts/ops/start-railway-service.mjs"]
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node scripts/ops/start-railway-service.mjs"]
