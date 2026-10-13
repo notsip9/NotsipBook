@@ -19,5 +19,10 @@ COPY --chown=node:node --from=builder /app/dist-backend ./dist-backend
 COPY --chown=node:node --from=builder /app/prisma ./prisma
 COPY --chown=node:node scripts/ops/start-railway-service.mjs ./scripts/ops/start-railway-service.mjs
 
+# Local media storage is the default unless MEDIA_BACKEND=s3 is configured.
+# The app runs as the non-root node user, so create its storage directory with
+# the correct ownership before dropping privileges.
+RUN mkdir -p /app/public/storage && chown -R node:node /app/public
+
 USER node
 CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node scripts/ops/start-railway-service.mjs"]
