@@ -26,4 +26,4 @@ COPY --chown=node:node scripts/ops/start-railway-service.mjs ./scripts/ops/start
 RUN mkdir -p /app/public/storage && chown -R node:node /app/public
 
 USER node
-CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node scripts/ops/start-railway-service.mjs"]
+CMD ["node", "dist-backend/backend/src/index.js"]
