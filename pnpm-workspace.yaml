@@ -1,0 +1,26 @@
+packages:
+  - '.'
+overrides:
+  '@babel/core': 7.29.6
+  '@xmldom/xmldom': 0.8.13
+  'brace-expansion@<1.1.13': 1.1.13
+  'brace-expansion@>=5.0.0 <5.0.12': 5.0.12
+  engine.io: 6.6.10
+  fast-uri: 3.1.8
+  fast-xml-builder: 1.1.7
+  find-my-way: 9.7.0
+  '@fastify/static': 10.1.2
+  '@fastify/busboy': 3.2.2
+  'picomatch@<2.3.2': 2.3.2
+  'picomatch@>=4.0.0 <4.0.4': 4.0.4
+  postcss: 8.5.25
+  socket.io-parser: 4.2.7
+  uuid: 14.0.0
+  ws: 8.21.0
+  yaml: 2.8.3
+  'sharp@<0.35.5': 0.35.5
+  browserslist: 4.28.7
+  'nanoid@<3.3.18': 3.3.18
+  'deepmerge-ts@<8.0.0': 8.0.0
+  source-map-js: 1.2.2
+  baseline-browser-mapping: 2.11.0
