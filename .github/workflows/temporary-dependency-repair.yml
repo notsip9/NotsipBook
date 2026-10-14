@@ -1,19 +1,12 @@
 name: Temporary dependency audit repair
 
 on:
-  push:
-    branches:
-      - security/dependency-audit-repair-run
   pull_request:
     branches:
       - main
 
 permissions:
   contents: write
-
-concurrency:
-  group: dependency-audit-repair-run
-  cancel-in-progress: true
 
 jobs:
   repair:
