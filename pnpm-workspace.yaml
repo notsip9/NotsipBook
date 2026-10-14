@@ -26,3 +26,14 @@ overrides:
   baseline-browser-mapping: 2.11.0
   caniuse-lite: 1.0.30001815
   electron-to-chromium: 1.5.453
+onlyBuiltDependencies:
+  - '@prisma/client'
+  - '@prisma/engines'
+  - '@sentry/cli'
+  - argon2
+  - esbuild
+  - ffmpeg-static
+  - prisma
+  - unrs-resolver
+ignoredBuiltDependencies:
+  - msgpackr-extract
