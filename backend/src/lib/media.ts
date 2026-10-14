@@ -426,6 +426,24 @@ export async function headMediaObject(objectKey: string) {
   };
 }
 
+export async function readMediaObjectStream(objectKey: string, range?: { start: number; end: number }): Promise<NodeJS.ReadableStream> {
+  if (!useS3Storage) {
+    const objectPath = resolveLocalObjectPath(objectKey);
+    return createReadStream(objectPath, range ? { start: range.start, end: range.end } : undefined);
+  }
+
+  assertMediaConfigured();
+  const response = await s3Client!.send(
+    new GetObjectCommand({
+      Bucket: mediaBucketName,
+      Key: objectKey,
+      ...(range ? { Range: `bytes=${range.start}-${range.end}` } : {}),
+    }),
+  );
+  if (!response.Body) throw badRequest("Media object body was empty.");
+  return response.Body as NodeJS.ReadableStream;
+}
+
 export async function readMediaObjectBuffer(objectKey: string) {
   if (!useS3Storage) {
     const objectPath = resolveLocalObjectPath(objectKey);
