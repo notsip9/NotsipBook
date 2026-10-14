@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - security/dependency-audit-repair-run
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: write
