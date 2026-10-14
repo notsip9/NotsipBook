@@ -41,6 +41,7 @@ jobs:
         run: |
           corepack pnpm install --lockfile-only
           corepack pnpm audit --fix
+          corepack pnpm install --no-frozen-lockfile
 
       - name: Verify dependency resolution and production audit
         run: |
