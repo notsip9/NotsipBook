@@ -16,7 +16,7 @@ Owner's priority: stabilize the new production deployment, restore the canonical
 - Railway project: `NotsipBook`, project ID `c84f8ea9-7c2f-4ea4-9ce5-ef8fdac264ad`, production environment ID `a03c887c-7452-40de-b89c-62527621313a`.
 - Railway API service `NotsipBook-api` latest deployment `411ef6c5-aed2-4e18-83f2-8c58dd25af78` reported `SUCCESS` and service `online`; PostgreSQL and Redis services also reported online with successful deployments. Railway service status showed zero current issues.
 - The new Vercel production runtime log request for a 24-hour window failed because Hobby-plan retention is shorter; this is not evidence of zero errors. Retry only within the available retention window.
-- A direct web-tool request could not access the Vercel and Railway URLs, so the HTTP end-to-end smoke test remains outstanding.
+- Authenticated fetches of the new Vercel deployment root, `/api/v1/platform/runtime`, and `/manifest.webmanifest` returned HTTP 200. Full authenticated user-flow smoke tests remain outstanding.
 - User reports from recent hands-on testing: posting recovered after changes; larger video uploads remain painfully slow. Voice-message status needs a fresh real test. These are reports, not independently reverified in this audit.
 
 ## Immediate critical path
@@ -121,3 +121,31 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - Larger video upload performance still needs measurement and diagnosis.
 - Old project deletion requires a Vercel dashboard confirmation step; do not delete until canonical cutover and smoke tests pass.
 - Local PC/hospital installation is explicitly deferred by the founder and is not part of the current work.
+
+
+## Latest verified production check — 2026-10-14
+
+### Confirmed healthy
+- New Vercel deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` is still marked `READY`, on commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- Authenticated fetch of the new deployment's root returned HTTP 200 and rendered the NotsipBook sign-in page.
+- `/api/v1/platform/runtime` returned HTTP 200 and a runtime feature payload.
+- `/manifest.webmanifest` returned HTTP 200 with NotsipBook manifest metadata.
+- Railway HTTP logs show successful `/v1/auth/session`, `/v1/platform/runtime`, `/v1/chats`, and Socket.IO requests in the sampled window.
+- Railway's API service was online in the environment overview.
+
+### Confirmed issues / risk
+- Canonical alias assignment attempt to attach `notsipbook.vercel.app` to the new deployment failed with Vercel `alias_in_use`; the alias is still owned by old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`. Do not claim the domain was changed.
+- The Vercel integration provides a project-deletion link but requires the founder to confirm deletion in the Vercel dashboard. Keep the old project until the canonical cutover and critical workflow checks are complete.
+- Railway HTTP metrics over the sampled 24-hour window reported 6,909 requests and 169 server 5xx responses (2.45%); this is a reliability issue, not a clean health result. The last-hour window had only one request, so its zero-error result is not statistically meaningful.
+- The sampled 24-hour API latency metrics reached p95 21.561 seconds and p99 about 25 seconds in the worst bucket. This window may include long-lived Socket.IO polling; it is not a pure media-upload timing measurement.
+- Railway HTTP logs include repeated 500 responses for a reel-media read because the expected local file was missing (`ENOENT`). This confirms at least one reel/media object has metadata or a URL that points to a missing file. Do not delete media rows or volumes as a workaround. Investigate storage mount history, object keys, volume contents, and database references using a safe, read-only diagnostic before choosing a repair.
+- The media implementation reads local-backed media into a full buffer before returning it; this can contribute to memory/latency pressure for large media. Measure actual upload and playback stages before changing this path.
+- The Railway API service's variable-name inventory does not include `S3_*` variables. Do not assume Cloudflare R2 or another object store is actively configured for the production API; verify storage mode safely without exposing any values.
+- Vercel runtime logs for a 24-hour window were rejected due to Hobby-plan retention limits. This does not mean logs are clean. Use the allowed recent window or Railway request/deploy logs.
+
+### Immediate next actions
+1. Investigate the missing reel-media object and sample 5xx responses. Identify whether these are orphaned historical records, an incorrect path, or missing persisted data; preserve user content and production volumes.
+2. Check the current API error rate and response latency again after filtering to recent traffic and request paths.
+3. Complete disposable end-to-end smoke tests for registration/login/session refresh/logout and post/reel/media workflows on the new Vercel deployment.
+4. After the new project passes the critical workflow gate, coordinate release of the canonical alias from the old project. The current alias assignment cannot succeed while the old project owns it.
+5. Once `notsipbook.vercel.app` points to the new deployment and critical tests pass, use the old project's Vercel deletion confirmation page; final deletion must be confirmed by the founder in Vercel.
