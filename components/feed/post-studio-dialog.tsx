@@ -307,7 +307,7 @@ export function PostStudioDialog({
           feature: "post-publish",
         },
       })
-      toast.error("Couldn't publish this post. Check your connection and try again.")
+      toast.error(getUserFacingErrorMessage(error, "Couldn't publish this post. Check your connection and try again."))
     } finally {
       setPublishing(false)
       setPublishStage("")

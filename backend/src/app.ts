@@ -22,6 +22,7 @@ import socketPlugin from "./plugins/socket";
 import registerModules from "./modules";
 import { verifyAccessToken } from "./lib/security";
 import { getActiveSessionUser } from "./lib/sessions";
+import { serializeRequestForLogs } from "./lib/request-log-redaction";
 
 export async function buildApp() {
   const app = Fastify({
@@ -31,11 +32,14 @@ export async function buildApp() {
     requestTimeout: 10 * 60_000,
     logger: {
       level: env.NODE_ENV === "development" ? "debug" : "warn",
+      serializers: { req: serializeRequestForLogs },
     },
   });
 
+  console.log("[railway-startup] app: connecting Redis");
   const redisClient = getRedisCommandClient();
   const redisReady = await ensureRedisConnection(redisClient);
+  console.log("[railway-startup] app: Redis connection step complete", { redisReady, redisConfigured: isRedisConfigured() });
   if (!redisReady && isRedisConfigured()) {
     app.log.warn("Redis is configured but unavailable. Continuing with single-process rate limiting and cache fallbacks.");
   }
@@ -153,10 +157,14 @@ export async function buildApp() {
   await app.register(swaggerUi, {
     routePrefix: "/docs",
   });
+  console.log("[railway-startup] app: ensuring media bucket");
   await ensureMediaBucket();
+  console.log("[railway-startup] app: media bucket ready");
   await app.register(authPlugin);
   await app.register(socketPlugin);
+  console.log("[railway-startup] app: registering modules");
   await registerModules(app);
+  console.log("[railway-startup] app: modules registered");
 
   app.setErrorHandler((error, request, reply) => {
     if (

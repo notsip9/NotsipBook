@@ -3,7 +3,7 @@ import { badRequest, notFound, unauthorized } from "../../lib/errors";
 import { readAccessToken } from "../../lib/cookies";
 import { canAccessMediaObject } from "../../lib/media-authorization";
 import { verifyMediaAccessToken } from "../../lib/media-access";
-import { getMediaBucketName, readMediaObjectBuffer } from "../../lib/media";
+import { getMediaBucketName, headMediaObject, readMediaObjectStream } from "../../lib/media";
 import { isAccessSessionActive } from "../../lib/sessions";
 import { verifyAccessToken } from "../../lib/security";
 
@@ -62,7 +62,7 @@ function inferDeliveryContentType(objectKey: string, fallback: string) {
   }
 }
 
-function parseRangeHeader(rangeHeader: string | undefined, size: number) {
+export function parseRangeHeader(rangeHeader: string | undefined, size: number) {
   if (!rangeHeader) {
     return null;
   }
@@ -178,10 +178,21 @@ const storageRoutes: FastifyPluginAsync = async (fastify) => {
       throw unauthorized("Media access denied.");
     }
 
-    const body = await readMediaObjectBuffer(objectKey);
+    let sizeBytes: number;
+    try {
+      ({ sizeBytes } = await headMediaObject(objectKey));
+    } catch (error) {
+      const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
+      const name = typeof error === "object" && error !== null && "name" in error ? String(error.name) : "";
+      if (code === "ENOENT" || name === "NoSuchKey" || name === "NotFound") {
+        throw notFound("Media object not found.");
+      }
+      throw error;
+    }
+
     const range = parseRangeHeader(
       typeof request.headers.range === "string" ? request.headers.range : undefined,
-      body.byteLength,
+      sizeBytes,
     );
     const contentType = inferDeliveryContentType(objectKey, media.mimeType);
 
@@ -191,20 +202,21 @@ const storageRoutes: FastifyPluginAsync = async (fastify) => {
       .type(contentType);
 
     if (range === "invalid") {
-      reply.header("Content-Range", `bytes */${body.byteLength}`);
+      reply.header("Content-Range", `bytes */${sizeBytes}`);
       return reply.status(416).send();
     }
 
     if (range) {
-      const chunk = body.subarray(range.start, range.end + 1);
       reply
-        .header("Content-Length", String(chunk.byteLength))
-        .header("Content-Range", `bytes ${range.start}-${range.end}/${body.byteLength}`);
-      return reply.status(206).send(chunk);
+        .header("Content-Length", String(range.end - range.start + 1))
+        .header("Content-Range", `bytes ${range.start}-${range.end}/${sizeBytes}`);
+      const stream = await readMediaObjectStream(objectKey, range);
+      return reply.status(206).send(stream);
     }
 
-    reply.header("Content-Length", String(body.byteLength));
-    return reply.send(body);
+    reply.header("Content-Length", String(sizeBytes));
+    const stream = await readMediaObjectStream(objectKey);
+    return reply.send(stream);
   });
 };
 

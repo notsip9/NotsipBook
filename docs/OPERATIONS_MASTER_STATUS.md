@@ -1,0 +1,161 @@
+# NotsipBook Operations Master Status
+
+Last updated: 2026-10-14
+Owner's priority: stabilize the new production deployment, restore the canonical `https://notsipbook.vercel.app` hostname to the new Vercel project, verify production workflows, and only then retire the old Vercel project. Local hospital installation is explicitly out of scope for now.
+
+## Source of truth and current verified provider state
+
+- Production source repository: private GitHub repo `notsip9/NotsipBook`, branch `main`.
+- New Vercel account: `notsip9@gmail.com`.
+- New Vercel project ID: `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r`.
+- New Vercel team ID: `team_zA8MHYbMr5dN3WPBtfuIHF7r`.
+- Latest inspected new deployment: `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm`, state `READY`, source commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273` (`Show actionable post publishing errors`).
+- New project currently has verified project domain `notsipbook-ten.vercel.app`; latest deployment alias list includes `notsipbook-ten.vercel.app`, `notsipbook-notsipbook.vercel.app`, and `notsipbook-git-main-notsipbook.vercel.app`.
+- Canonical `notsipbook.vercel.app` remains associated with the old Vercel project at time of inspection. Do not assume it has been moved.
+- Old Vercel project ID: `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`, account `danpistondedieumuhanuzi@gmail.com`. Its latest deployment was reported `READY`, and its domain list includes `notsipbook.vercel.app`.
+- Railway project: `NotsipBook`, project ID `c84f8ea9-7c2f-4ea4-9ce5-ef8fdac264ad`, production environment ID `a03c887c-7452-40de-b89c-62527621313a`.
+- Railway API service `NotsipBook-api` latest deployment `411ef6c5-aed2-4e18-83f2-8c58dd25af78` reported `SUCCESS` and service `online`; PostgreSQL and Redis services also reported online with successful deployments. Railway service status showed zero current issues.
+- The new Vercel production runtime log request for a 24-hour window failed because Hobby-plan retention is shorter; this is not evidence of zero errors. Retry only within the available retention window.
+- Authenticated fetches of the new Vercel deployment root, `/api/v1/platform/runtime`, and `/manifest.webmanifest` returned HTTP 200. Full authenticated user-flow smoke tests remain outstanding.
+- User reports from recent hands-on testing: posting recovered after changes; larger video uploads remain painfully slow. Voice-message status needs a fresh real test. These are reports, not independently reverified in this audit.
+
+## Immediate critical path
+
+1. Verify the new deployment through available production-safe tests: frontend HTTP response, login/session, post creation, image/video/reel publishing, media playback, messaging/calls where possible, and API health.
+2. Inspect new Vercel project Git connection, environment-variable names/targets (never print secret values), API proxy origin, and Railway `APP_ORIGINS`; change only with evidence.
+3. Confirm the canonical alias can be assigned to the new deployment in the `notsip9@gmail.com` account. Before moving it, record the old project/deployment details and ensure a rollback path.
+4. Assign `notsipbook.vercel.app` to the new production deployment only when the preceding checks pass; verify DNS/alias mapping and repeat critical smoke tests through the canonical hostname.
+5. Get the old Vercel project's deletion confirmation link and ask the founder to confirm in Vercel. The available integration requires the founder's final deletion action; never claim the project is deleted until provider state proves it.
+6. Update this document with evidence, commits, deployments, test outcomes, blockers, and the next single action.
+
+## Deployment and application checklist
+
+### Frontend (Vercel / Next.js)
+- [ ] Production deployment READY and source commit matches intended `main` commit.
+- [ ] New project connected to `notsip9/NotsipBook` and production branch `main`.
+- [ ] Build configuration, root directory, Node version, and environment targets are correct.
+- [ ] API proxy points to the intended Railway API; verify without exposing secret values.
+- [ ] Login page loads, static assets/manifest/service worker load, no redirect loop.
+- [ ] Registration, login, session bootstrap, refresh/rotation, logout, and post-logout anonymity pass using disposable test accounts; clean up test data.
+- [ ] No new production errors in available Vercel request/runtime logs.
+- [ ] Canonical alias maps to the new project; repeat smoke tests through `notsipbook.vercel.app`.
+
+### Backend / Railway / database
+- [ ] API health endpoint reports healthy database and expected integrations.
+- [ ] API service has one or more healthy replicas, latest deployment succeeds, and no repeated crashes.
+- [ ] PostgreSQL is online; migrations are applied; backup/restore plan is known and tested before high-risk changes.
+- [ ] Redis is online; connection and required cache/queue probes pass.
+- [ ] Environment variables, allowed origins, cookie settings, proxy trust, CORS, rate limits, and service roles match the production architecture.
+- [ ] Inspect API logs for auth, publishing, media, messaging, WebRTC, wallet, and database failures without disclosing secrets or user/clinical data.
+- [ ] Document whether wallet and worker roles are required as separate services; do not assume their absence proves features are broken.
+- [ ] Check storage volumes/capacity, retention, and durability; never delete volumes or production data as a troubleshooting shortcut.
+
+### Posts, reels, voice, and media performance
+- [ ] Publish text-only post and verify it appears in feed.
+- [ ] Upload image and verify stored media remains readable.
+- [ ] Upload small video and a representative larger video; record file size, transfer duration, publish response time, processing duration, and playback result.
+- [ ] Check browser network timings and server logs to distinguish client transfer, API proxying, object storage, transcoding, thumbnail generation, and feed indexing.
+- [ ] Verify retry/idempotency behavior and ensure failed uploads do not create duplicate posts or orphaned media.
+- [ ] Test voice-message recording, upload, persistence, playback, retry, and relevant permissions.
+- [ ] Prefer direct-to-object-storage/presigned uploads only after verifying storage credentials, access controls, CORS, lifecycle, and end-to-end behavior. Do not switch storage providers blindly.
+- [ ] Verify media access controls and ensure private clinical/user content is not exposed publicly.
+
+### Messaging, calls, notifications, and verification
+- [ ] Test real-time messaging, reconnect/retry, delivery state, and unread counters.
+- [ ] Test call setup, permissions, STUN/TURN relay, reconnect, and call termination on at least two devices/networks where possible.
+- [ ] Confirm TURN configuration and usage/quota without sharing credentials.
+- [ ] Verify notification delivery and background jobs that the current deployment actually uses.
+- [ ] Test clinician/student verification review with non-sensitive test records; never put license IDs or identity-document contents in logs.
+- [ ] Confirm privacy boundaries, permissions, and access controls before scaling the medical community.
+
+### Security, privacy, and reliability
+- [ ] Run repository CI, unit tests, validation, production dependency audit, build, database migration check, and production smoke tests before risky releases.
+- [ ] Review dependency and secret-scanning alerts; never commit credentials or print environment values.
+- [ ] Verify authentication cookies remain Secure, HttpOnly, host-only, and appropriately SameSite.
+- [ ] Confirm CORS/origin allowlists, rate limiting, authorization checks, and upload size/type limits.
+- [ ] Verify privacy-safe error logging and Sentry delivery if configured; account for current plan/log-retention limitations.
+- [ ] Confirm backups and recovery procedures, and test restoration in a safe environment.
+- [ ] Use the smallest reversible fix, run the relevant test, and verify the live workflow. Roll back if a production change worsens the service.
+
+### Customer complaints and support
+- [ ] Identify and connect an authorized support inbox/ticket source; no support channel is currently verified as connected by this status file.
+- [ ] Triage each complaint by severity: outage/security/privacy first, account/access second, publishing/media and messaging next, then UX requests.
+- [ ] Record reproducible steps, affected release, sanitized errors, impact, owner, status, and follow-up.
+- [ ] Draft clear customer responses and avoid exposing another user's data.
+- [ ] Do not claim to have replied to customers unless an authorized support connector is available and the send is confirmed.
+- [ ] Escalate suspected clinical-data exposure, account takeover, payment errors, or data loss immediately.
+
+### Monetization, wallet, banking, and payments
+- [ ] Maintain an explicit record of current payment rails, account ownership, provider fees, limits, settlement, refunds, reconciliation, and failure handling.
+- [ ] Test ledger invariants, idempotency, authorization, audit trail, reconciliation, and recovery before real-money activity.
+- [ ] Pilot wallet deposits/withdrawals remain founder-managed unless approved, compliant rails and authorized operators are established.
+- [ ] Never initiate transfers, approve payouts, change banking details, handle card/bank credentials, or automate real-money rails without explicit authorization, appropriate access, and reviewed safeguards.
+- [ ] Review monetization only after reliability: institutional subscriptions, verified organization plans, ethical marketplace fees, or other evidence-based models; no deceptive billing or sale of sensitive health data.
+- [ ] Track hosting/storage/egress/relay costs and free-tier limits; set alerts where providers support them.
+
+### Human agents and operational governance
+- [ ] Define real support/verification job descriptions, authorization scopes, training, escalation, quality metrics, confidentiality, and audit trails before recruiting.
+- [ ] Use least-privilege accounts; no shared passwords or unlogged privileged actions.
+- [ ] Do not hire people, make employment commitments, pay wages, or delegate access without founder approval and a defined budget/contract.
+- [ ] Establish human coverage hours and escalation contacts; AI/scheduled tasks are not a staffed 24/7 operations center.
+
+### Growth and product quality (after stabilization)
+- [ ] Monitor onboarding completion, activation, retention, publishing success, time-to-first-response, call success, and support resolution time.
+- [ ] Prioritize improvements by user impact, reliability, accessibility, mobile performance, and cost.
+- [ ] Run small experiments and review evidence before broad product changes.
+- [ ] Do not introduce major architectural/model/memory changes or irreversible migrations without explicit approval and a rollback plan.
+
+## Scheduled operating cadence
+
+Three enabled ChatGPT task automations were created on 2026-10-14:
+- **NotsipBook Daily Health** — daily: production state, deployment/domain, Railway services, recent available errors, known media/call issues, safe diagnostics, and a factual status report.
+- **NotsipBook Weekly Review** — every Monday: engineering, reliability, security, UX, support, costs, and prioritized fixes.
+- **NotsipBook Monthly Risk Review** — first of each month: cost, backups, security/privacy, payments/wallet, support, monetization, and founder decisions.
+
+These scheduled reviews are periodic checks, not continuous 24/7 monitoring. They cannot guarantee immediate incident response and cannot perform actions requiring missing provider access or human approval. The automations must report limitations honestly and must not imply customer support, hiring, banking, or payment actions occurred without verified execution.
+
+## Current known blockers / next action
+- Canonical alias `notsipbook.vercel.app` is still attached to the old Vercel project.
+- New deployment is READY, but a full HTTP and end-to-end smoke test has not been verified in this audit.
+- Vercel runtime log query failed for a 24-hour window because of Hobby retention limits; use an allowed recent window.
+- Larger video upload performance still needs measurement and diagnosis.
+- Old project deletion requires a Vercel dashboard confirmation step; do not delete until canonical cutover and smoke tests pass.
+- Local PC/hospital installation is explicitly deferred by the founder and is not part of the current work.
+
+
+## Latest verified production check — 2026-10-14
+
+### Confirmed healthy
+- New Vercel deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` is still marked `READY`, on commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- Authenticated fetch of the new deployment's root returned HTTP 200 and rendered the NotsipBook sign-in page.
+- `/api/v1/platform/runtime` returned HTTP 200 and a runtime feature payload.
+- `/manifest.webmanifest` returned HTTP 200 with NotsipBook manifest metadata.
+- Railway HTTP logs show successful `/v1/auth/session`, `/v1/platform/runtime`, `/v1/chats`, and Socket.IO requests in the sampled window.
+- Railway's API service was online in the environment overview.
+
+### Confirmed issues / risk
+- Canonical alias assignment attempt to attach `notsipbook.vercel.app` to the new deployment failed with Vercel `alias_in_use`; the alias is still owned by old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`. Do not claim the domain was changed.
+- The Vercel integration provides a project-deletion link but requires the founder to confirm deletion in the Vercel dashboard. Keep the old project until the canonical cutover and critical workflow checks are complete.
+- Railway HTTP metrics over the sampled 24-hour window reported 6,909 requests and 169 server 5xx responses (2.45%); this is a reliability issue, not a clean health result. The last-hour window had only one request, so its zero-error result is not statistically meaningful.
+- The sampled 24-hour API latency metrics reached p95 21.561 seconds and p99 about 25 seconds in the worst bucket. This window may include long-lived Socket.IO polling; it is not a pure media-upload timing measurement.
+- Railway HTTP logs include repeated 500 responses for a reel-media read because the expected local file was missing (`ENOENT`). This confirms at least one reel/media object has metadata or a URL that points to a missing file. Do not delete media rows or volumes as a workaround. Investigate storage mount history, object keys, volume contents, and database references using a safe, read-only diagnostic before choosing a repair.
+- The media implementation reads local-backed media into a full buffer before returning it; this can contribute to memory/latency pressure for large media. Measure actual upload and playback stages before changing this path.
+- The Railway API service's variable-name inventory does not include `S3_*` variables. Do not assume Cloudflare R2 or another object store is actively configured for the production API; verify storage mode safely without exposing any values.
+- Vercel runtime logs for a 24-hour window were rejected due to Hobby-plan retention limits. This does not mean logs are clean. Use the allowed recent window or Railway request/deploy logs.
+
+### Immediate next actions
+1. Investigate the missing reel-media object and sample 5xx responses. Identify whether these are orphaned historical records, an incorrect path, or missing persisted data; preserve user content and production volumes.
+2. Check the current API error rate and response latency again after filtering to recent traffic and request paths.
+3. Complete disposable end-to-end smoke tests for registration/login/session refresh/logout and post/reel/media workflows on the new Vercel deployment.
+4. After the new project passes the critical workflow gate, coordinate release of the canonical alias from the old project. The current alias assignment cannot succeed while the old project owns it.
+5. Once `notsipbook.vercel.app` points to the new deployment and critical tests pass, use the old project's Vercel deletion confirmation page; final deletion must be confirmed by the founder in Vercel.
+
+
+## Code change in progress — 2026-10-14
+
+- Open PR: [#1 Fix missing local media responses](https://github.com/notsip9/NotsipBook/pull/1), branch `fix/missing-local-media-404`, commit `ac4e1991dcd5ae951a8d065b3394905f116d6530`.
+- Change: map local filesystem `ENOENT` for media delivery to a controlled `404 Media object not found` instead of an unhandled `500`; add unit tests for the error classifier.
+- Verified in CI: dependency installation, Prisma client generation, migrations in the CI test database, unit tests, and source validation all passed.
+- CI production dependency audit failed and stopped the build gate. Audit reported 36 vulnerabilities (1 low, 10 moderate, 22 high, 3 critical). The critical findings include Next.js versions `>=16.0.0 <16.3.3` and `>=16.2.0 <16.3.6`, while the production package currently specifies Next.js `16.2.11`; another Next.js advisory requires `>=16.3.8`. High findings also include Fastify (<5.12.5), sharp (<0.35.5), and multiple transitive packages.
+- Do not merge/deploy PR #1 while the required audit gate is red. The code change is not yet in production. The missing media bytes remain unrecovered even after the proposed 404 mitigation.
+- Next security task: prepare a separate dependency remediation with lockfile regenerated by the package manager, run unit tests/validation/audit/build, and only then merge/deploy the media mitigation. Do not bypass the audit or hand-edit lockfile integrity data.

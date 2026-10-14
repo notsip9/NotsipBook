@@ -17,7 +17,7 @@ import { Upload } from "@aws-sdk/lib-storage";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { MediaPurpose } from "@prisma/client";
 import { randomUUID } from "node:crypto";
-import { createWriteStream } from "node:fs";
+import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, relative, resolve } from "node:path";
 import { PassThrough, Transform } from "node:stream";
@@ -424,6 +424,24 @@ export async function headMediaObject(objectKey: string) {
   return {
     sizeBytes: Number(response.ContentLength ?? 0),
   };
+}
+
+export async function readMediaObjectStream(objectKey: string, range?: { start: number; end: number }): Promise<NodeJS.ReadableStream> {
+  if (!useS3Storage) {
+    const objectPath = resolveLocalObjectPath(objectKey);
+    return createReadStream(objectPath, range ? { start: range.start, end: range.end } : undefined);
+  }
+
+  assertMediaConfigured();
+  const response = await s3Client!.send(
+    new GetObjectCommand({
+      Bucket: mediaBucketName,
+      Key: objectKey,
+      ...(range ? { Range: `bytes=${range.start}-${range.end}` } : {}),
+    }),
+  );
+  if (!response.Body) throw badRequest("Media object body was empty.");
+  return response.Body as NodeJS.ReadableStream;
 }
 
 export async function readMediaObjectBuffer(objectKey: string) {

@@ -73,7 +73,8 @@
     "ios:cap:sync": "node node_modules/@capacitor/cli/bin/capacitor sync ios",
     "ios:cap:open": "node node_modules/@capacitor/cli/bin/capacitor open ios",
     "ios:build:prepare": "node scripts/ios/build-ios.mjs prepare",
-    "ios:build:archive": "node scripts/ios/build-ios.mjs archive"
+    "ios:build:archive": "node scripts/ios/build-ios.mjs archive",
+    "ops:provision-founder-admin": "tsx scripts/ops/provision-founder-admin.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1040.0",
