@@ -24,7 +24,8 @@ import { PassThrough, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { getMediaUploadCorsRule } from "./cors";
 import { env } from "./env";
-import { badRequest } from "./errors";
+import { badRequest, notFound } from "./errors";
+import { isMissingLocalMediaFileError } from "./media-file-errors";
 
 const useS3Storage = env.MEDIA_BACKEND === "s3";
 const hasS3Config = !!(env.S3_ENDPOINT && env.S3_ACCESS_KEY && env.S3_SECRET_KEY && env.S3_BUCKET);
@@ -429,7 +430,14 @@ export async function headMediaObject(objectKey: string) {
 export async function readMediaObjectBuffer(objectKey: string) {
   if (!useS3Storage) {
     const objectPath = resolveLocalObjectPath(objectKey);
-    return await import("node:fs/promises").then((fs) => fs.readFile(objectPath));
+    try {
+      return await import("node:fs/promises").then((fs) => fs.readFile(objectPath));
+    } catch (error) {
+      if (isMissingLocalMediaFileError(error)) {
+        throw notFound("Media object not found.");
+      }
+      throw error;
+    }
   }
 
   assertMediaConfigured();
