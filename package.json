@@ -2,7 +2,7 @@
   "name": "notsipbook",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@9.14.4",
+  "packageManager": "pnpm@11.9.0",
   "scripts": {
     "dev": "prisma generate && concurrently \"next dev --hostname 0.0.0.0 --port 3000\" \"tsx watch backend/src/index.ts\" \"tsx watch wallet-service/src/index.ts\" \"tsx watch workers/src/index.ts\"",
     "dev:app": "next dev --hostname 0.0.0.0 --port 3000",
