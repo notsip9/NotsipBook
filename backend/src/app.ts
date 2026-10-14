@@ -22,6 +22,7 @@ import socketPlugin from "./plugins/socket";
 import registerModules from "./modules";
 import { verifyAccessToken } from "./lib/security";
 import { getActiveSessionUser } from "./lib/sessions";
+import { serializeRequestForLogs } from "./lib/request-log-redaction";
 
 export async function buildApp() {
   const app = Fastify({
@@ -31,6 +32,7 @@ export async function buildApp() {
     requestTimeout: 10 * 60_000,
     logger: {
       level: env.NODE_ENV === "development" ? "debug" : "warn",
+      serializers: { req: serializeRequestForLogs },
     },
   });
 
