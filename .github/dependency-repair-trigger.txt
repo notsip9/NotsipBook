@@ -1,1 +1,3 @@
 Temporary trigger for the branch-scoped dependency audit repair workflow. This file will be removed after the repair run.
+
+Trigger retry after updating lockfile repair workflow.
