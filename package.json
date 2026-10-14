@@ -178,7 +178,7 @@
       "brace-expansion@<1.1.13": "1.1.13",
       "brace-expansion@>=5.0.0 <5.0.9": "5.0.9",
       "engine.io": "6.6.7",
-      "fast-uri": "3.1.5",
+      "fast-uri": "3.1.8",
       "fast-xml-builder": "1.1.7",
       "find-my-way": "9.7.0",
       "@fastify/static": "10.1.2",
