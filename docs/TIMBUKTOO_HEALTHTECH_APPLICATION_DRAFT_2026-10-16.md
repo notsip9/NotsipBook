@@ -17,14 +17,14 @@
 
 Complete these before treating the package as submission-ready:
 
-- Legal/startup name to use: [confirm NotsipBook legal or trading name]
+- Product/trading name: NotsipBook; legal entity name and registration status/country/date: [founder confirmation required].
 - Incorporation status, country, and date (if any): [confirm; do not imply registration]
 - Founder(s), roles, time commitment and team composition: [confirm names/roles/commitment]
 - Technical co-founder/team evidence: [confirm; do not imply team structure]
-- Public website and product demo URL: [confirm a safe public/demo URL; do not expose admin surfaces]
+- Public product page shared by the founder: https://notsipbook-ten.vercel.app/welcome; product manual: https://notsipbook-ten.vercel.app/manual. Confirm these are suitable for programme evaluators; do not include the admin route or any private login details.
 - Product stage and what is genuinely usable today: [confirm by walkthrough]
 - Number of users, pilot sites, revenue, retention, waitlist, or partnerships: [insert only if documented; otherwise state not yet measured/not yet established]
-- Target user and first geographic segment: [confirm]
+- Intended market: Rwanda with a broader African healthcare-community focus. Confirm the narrow first user segment and first use case.
 - Business model/pricing hypothesis: [confirm; label assumptions]
 - Existing financing, grants or cloud credits: [confirm]
 - Availability for programme's core curriculum and possible hybrid/in-person activities: [confirm]
@@ -133,4 +133,4 @@ These do not automatically disqualify the application, but they must not be conc
 
 ## Submission decision
 
-**Current recommendation: prepare, review and clarify eligibility; do not submit automatically.** The programme is rolling and Cohort 2 is listed for December 2026, so there is time to validate facts and make a credible application. Submission requires founder approval after all bracketed facts and evidence are completed.
+The founder explicitly instructed that the application be submitted. Submission is not yet possible without inventing material facts: the legal entity/incorporation status, founder/team details, contact email, evidence/traction answers, business-model assumptions, programme availability/language, and travel/participation constraints remain unconfirmed. The current Airtable form also exposes only an embedded frame to the available read-only web viewer; no authorized interactive browser session is available in this task. Once the missing facts are supplied, complete the form through an authorized browser and submit under the founder's existing instruction. Do not invent answers or claim submission until the form confirms success.
