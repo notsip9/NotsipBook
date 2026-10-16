@@ -1,0 +1,3 @@
+# Cloud-credit eligibility review — 16 October 2026
+
+Research only; no applications submitted. Verify legal entity, company age, business-domain email, prior credits, eligible services, expiry, payment method and overage billing before applying. Cloudflare is already in use; do not reconnect or migrate production. Keep the current Vercel frontend and Railway API/database/cache while reliability gates remain open. Do not move media until storage mode, signed uploads, access controls, backups and media integrity are verified.
