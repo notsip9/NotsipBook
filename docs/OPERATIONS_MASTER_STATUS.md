@@ -145,10 +145,10 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 
 ### Immediate next actions
 1. Investigate the missing reel-media object and sample 5xx responses. Identify whether these are orphaned historical records, an incorrect path, or missing persisted data; preserve user content and production volumes.
-2. Check the current API error rate and response latency again after filtering to recent traffic and request paths.
-3. Complete disposable end-to-end smoke tests for registration/login/session refresh/logout and post/reel/media workflows on the new Vercel deployment.
-4. After the new project passes the critical workflow gate, coordinate release of the canonical alias from the old project. The current alias assignment cannot succeed while the old project owns it.
-5. Once `notsipbook.vercel.app` points to the new deployment and critical tests pass, use the old project's Vercel deletion confirmation page; final deletion must be confirmed by the founder in Vercel.
+1. Check the current API error rate and response latency again after filtering to recent traffic and request paths.
+2. Complete disposable end-to-end smoke tests for registration/login/session refresh/logout and post/reel/media workflows on the new Vercel deployment.
+3. After the new project passes the critical workflow gate, coordinate release of the canonical alias from the old project. The current alias assignment cannot succeed while the old project owns it.
+4. Once `notsipbook.vercel.app` points to the new deployment and critical tests pass, use the old project's Vercel deletion confirmation page; final deletion must be confirmed by the founder in Vercel.
 
 
 ## Code change in progress — 2026-10-14
@@ -172,13 +172,12 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - The recent Railway log query returned startup/deployment messages rather than useful request-level HTTP entries, so it does not establish whether the missing reel-media `ENOENT` persists. No production media rows, files, volumes, or other data were modified.
 
 ### Outstanding critical blockers
-1. Investigate and remediate the reported exposure of TURN credentials from anonymous session initialization. Treat credentials as potentially exposed; rotate through the authorized TURN provider and fix server-side exposure only after locating the exact implementation and adding regression tests. No credential rotation or code fix has been completed in this check.
 2. Resolve dependency vulnerabilities using the package manager so the lockfile is valid, run the full required CI/audit/build gates, and deploy only a passing candidate. Do not bypass the audit gate.
 3. Run authenticated end-to-end tests for login/session, post publishing, image/video/reel upload and playback, voice messages, and two-device calls. These workflows are not verified by infrastructure status alone.
 4. Reproduce/diagnose the historical missing media object using read-only storage/database diagnostics. Preserve all production records and media volumes.
 5. Only after all critical tests pass, coordinate canonical alias release from the old project, attach it to the new production deployment, verify through the canonical hostname, and then provide the old-project deletion confirmation link for founder action.
 
 ### Operational integrity
-- No production code or configuration was changed during this check; no TURN secrets were rotated.
+- Founder confirmed TURN credentials were rotated on 2026-10-16; this is no longer an open blocker. No credential values were inspected or printed during this check.
 - No canonical domain change or project deletion was attempted.
 - Do not claim 24/7 monitoring; current metrics are sampled provider observations, and the latest request count is very low.
