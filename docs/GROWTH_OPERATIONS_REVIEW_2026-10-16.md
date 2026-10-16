@@ -52,7 +52,7 @@ Pilot routes to explore: NHIC innovation review, HealthTech Hub Africa ecosystem
 2. Verify company incorporation, founding date, domain/email and funding history before any credit application.
 3. Prepare but do not send NHIC and HealthTech Hub Africa inquiries.
 4. Resolve the Vercel Hobby/commercial-use question before commercial promotion.
-5. Keep public launch activity gated on security and release readiness. The founder confirmed TURN credential rotation on 2026-10-16; it is no longer treated as an open blocker. Remaining production gates are dependency-audit validation, end-to-end workflow verification, canonical-domain cutover, and media integrity/performance investigation. Growth work does not supersede those production gates.
+5. Keep public launch activity gated on security and release readiness. Remaining production gates are end-to-end workflow verification, canonical-domain cutover, and media integrity/performance investigation. The production dependency audit and build passed on the exact PR #23 candidate. Growth work does not supersede those production gates.
 6. Recheck current official eligibility and deadline details immediately before any application; programme terms can change.
 
 ## Source verification notes
