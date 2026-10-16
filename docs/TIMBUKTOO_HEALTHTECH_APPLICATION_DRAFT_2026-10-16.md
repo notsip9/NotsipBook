@@ -71,7 +71,7 @@ Set numeric targets only after a baseline and pilot scope are agreed. No patient
 
 ### Business model hypothesis
 
-Potential future revenue models to test may include institutional subscriptions, verified organisation accounts, or paid workflow/support features. These are hypotheses only; no pricing, willingness to pay or revenue should be claimed without evidence. The application should explain which buyer would pay, for what outcome, and how the assumption will be tested.
+Recommended first model to validate: keep individual healthcare-professional/student accounts free to reduce network-adoption friction; charge hospitals, universities, NGOs and other health organisations for verified organisation workspaces, onboarding, administration and workflow/support features; use grants or accelerator support to fund carefully scoped public-interest pilots. This is a hypothesis, not current revenue or validated willingness to pay. Do not sell patient data. Before claiming commercial validation, identify a buyer, price, and documented pilot or willingness-to-pay evidence.
 
 ### Growth and scalability
 
