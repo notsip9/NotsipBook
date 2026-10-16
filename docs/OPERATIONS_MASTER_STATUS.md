@@ -182,6 +182,5 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - Canonical `notsipbook.vercel.app`: root, `/welcome`, `/api/v1/auth/session`, and `/api/v1/platform/runtime` returned HTTP 200 under the old project's Vercel account. The canonical alias remains attached to the old project, not the new project.
 
 ## Operational integrity
-- Founder confirmed TURN credentials were rotated on 2026-10-16; this is no longer an open blocker. No credential values were inspected or printed during this check.
 - No canonical domain change or project deletion was attempted.
 - Do not claim 24/7 monitoring; current metrics are sampled provider observations, and the latest request count is very low.
