@@ -124,7 +124,6 @@ These are requested forms of support, not assumptions that the programme guarant
 ## Release/security gate (must remain independent of growth)
 
 The operations master status as last recorded contains critical unresolved items:
-- reported TURN credential exposure risk; rotation and server-side fix are not verified;
 - production dependency audit failures; do not bypass the audit gate;
 - incomplete authenticated end-to-end tests for login/session, post/reel/media, voice and calls;
 - canonical hostname still associated with the old Vercel project;
