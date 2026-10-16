@@ -24,7 +24,7 @@ overrides:
   'deepmerge-ts@<8.0.0': 8.0.0
   source-map-js: 1.2.2
   baseline-browser-mapping: 2.11.0
-  caniuse-lite: 1.30001815
+  caniuse-lite: 1.0.30001815
   electron-to-chromium: 1.5.453
 allowBuilds:
   '@prisma/client': true
