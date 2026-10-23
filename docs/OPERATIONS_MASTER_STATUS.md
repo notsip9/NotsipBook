@@ -9,14 +9,14 @@ Owner's priority: stabilize the new production deployment, restore the canonical
 - New Vercel account: `notsip9@gmail.com`.
 - New Vercel project ID: `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r`.
 - New Vercel team ID: `team_zA8MHYbMr5dN3WPBtfuIHF7r`.
-- Latest inspected new deployment: `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm`, state `READY`, source commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273` (`Show actionable post publishing errors`).
-- New project currently has verified project domain `notsipbook-ten.vercel.app`; latest deployment alias list includes `notsipbook-ten.vercel.app`, `notsipbook-notsipbook.vercel.app`, and `notsipbook-git-main-notsipbook.vercel.app`.
+- Latest successful preview deployment (2026-10-23 09:04 UTC): `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym`, state `READY`, source commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`; target is `null`, so it is not the production deployment. Project metadata points to a later duplicate deployment `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` in `CANCELED` state. Production-target deployment remains `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- New project's verified project-domain list contains `notsipbook-ten.vercel.app`. The current successful preview has only alias `notsipbook-git-main-notsipbook.vercel.app`; `notsipbook-ten.vercel.app` is still attached to the older production-target deployment. Canonical `notsipbook.vercel.app` is absent from the new project's domain list.
 - Canonical `notsipbook.vercel.app` remains associated with the old Vercel project at time of inspection. Do not assume it has been moved.
 - Old Vercel project ID: `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`, account `danpistondedieumuhanuzi@gmail.com`. Its latest deployment was reported `READY`, and its domain list includes `notsipbook.vercel.app`.
 - Railway project: `NotsipBook`, project ID `c84f8ea9-7c2f-4ea4-9ce5-ef8fdac264ad`, production environment ID `a03c887c-7452-40de-b89c-62527621313a`.
-- Railway API service `NotsipBook-api` latest deployment `411ef6c5-aed2-4e18-83f2-8c58dd25af78` reported `SUCCESS` and service `online`; PostgreSQL and Redis services also reported online with successful deployments. Railway service status showed zero current issues.
+- Last successful Railway inventory (21 October) reported API deployment `411ef6c5-aed2-4e18-83f2-8c58dd25af78` `SUCCESS`/online, with PostgreSQL and Redis online and no active issues. The 23 October Railway connector calls for status, environment inventory, deployments, logs and metrics all requested interactive input and could not be refreshed; treat the 21 October state as historical, not current.
 - The new Vercel production runtime log request for a 24-hour window failed because Hobby-plan retention is shorter; this is not evidence of zero errors. Retry only within the available retention window.
-- Authenticated fetches of the new Vercel deployment root, `/api/v1/platform/runtime`, and `/manifest.webmanifest` returned HTTP 200. Full authenticated user-flow smoke tests remain outstanding.
+- On 23 October, the latest successful preview `/welcome` and `/api/v1/platform/runtime` returned HTTP 200. An unauthenticated preview GET `/api/v1/auth/session` also returned HTTP 200 with `authenticated: false`, but its six `runtime.webrtcIceServers` entries included authentication fields on five entries; one also included `credentialType`. Values were deliberately not retained. This proves the serving API path still exposes TURN authentication material despite the merged source fix; the exact backend deployment/origin must be inspected before release.
 - User reports from recent hands-on testing: posting recovered after changes; larger video uploads remain painfully slow. Voice-message status needs a fresh real test. These are reports, not independently reverified in this audit.
 
 ## Immediate critical path
@@ -224,11 +224,29 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 ### Urgent security finding
 - On 2026-10-23 at approximately 08:34 UTC, unauthenticated GETs to `/api/v1/auth/session` on both `notsipbook-ten.vercel.app` and the latest preview returned HTTP 200 with `authenticated: false`. Each response had six ICE-server entries; five contained `username` and `credential`, and one also contained `credentialType`. Credential values were not retained in this report.
 - Keep issue #26 open: https://github.com/notsip9/NotsipBook/issues/26. A follow-up comment records the finding without credential values.
-- PR #27 remains a draft. CI run `39925025683` failed at install because pnpm 11 blocked unapproved dependency scripts. The first allowlist attempt used an obsolete key and also failed. Candidate commit `1ddec221b0f384070879ac66ef708b57d0882af6` replaces it with pnpm 11's explicit `allowBuilds` map for only the nine packages named in the install error.
-- CI run `39926363699` was in progress at last check: frozen install, Prisma generation, migrations, unit tests, source validation, and production dependency audit had passed; production build was still running. Do not claim the full run passed until GitHub reports completion.
-- Do not merge/deploy the candidate, move the canonical domain, or retire the old project until exact-head CI and authenticated call smoke tests pass.
+- PR #27 is now merged. Merge commit: `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`; candidate head: `1ddec221b0f384070879ac66ef708b57d0882af6`. Workflow run `39926363699` has completed successfully on the candidate: frozen install, Prisma generation, migrations, unit tests, source validation, production dependency audit, and production build all passed. This is source/CI evidence, not proof that the serving backend has the fix.
+- The exact-head CI run `39926363699` is complete and successful, including the production dependency audit and production build. Keep issue #26 open because the live anonymous session response still contains TURN authentication fields.
+- Do not promote the preview to production, move the canonical domain, or retire the old project until the serving API's anonymous session response contains ICE URLs only, authenticated TURN/calling still works, and critical smoke tests pass.
 
 ### Railway / media
 - Railway connector calls for environment inventory, health, deployments, HTTP metrics and logs required interactive input and were unavailable in this automated run. No fresh Railway state is claimed.
 - The 13 October baseline (169/6,909 5xx) and missing reel-media ENOENT incident remain open historical blockers. No new media-integrity evidence was obtained; do not infer recovery from absent recent traffic.
 - No production data, media rows, files, volumes, credentials, deployments, or domain assignments were changed.
+
+
+## Daily health audit — 2026-10-23 09:04 UTC (automation recheck)
+
+### Verified this run
+- Vercel project metadata: `live: false`; successful preview `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` is READY from merge commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`, but has `target: null`. The project’s `latestDeployment` pointer references a duplicate deployment in `CANCELED` state. Production target is still the older `bf01c86` deployment.
+- Direct authenticated fetch through Vercel’s deployment access returned HTTP 200 for preview `/welcome` and `/api/v1/platform/runtime`. The preview’s anonymous `/api/v1/auth/session` returned HTTP 200 with `authenticated: false`; its six ICE-server objects still contained authentication fields on five entries. Credential values were not retained or copied.
+- Source `backend/src/lib/webrtc.ts` on `main` now strips credentials from anonymous ICE-server objects, and PR #27 is merged. Its exact-head CI run `39926363699` completed successfully through the production dependency audit and build. The live response therefore indicates the serving API path has not yet adopted the sanitized behavior (likely a stale backend deployment or proxy-origin mismatch; inspect rather than assume).
+- Vercel’s grouped runtime-error query returned no clusters for 24 hours; the 30-minute error/warning/fatal log query returned no logs. These are limited observations and do not override the live security finding.
+- Railway calls for current service status, environment inventory, deployment list, logs and metrics were blocked because the connector required interactive input in this scheduled run. No fresh Railway health or media-volume integrity claim is made.
+
+### Release decision and next actions
+- **HOLD production promotion and canonical-domain move.** Keep issue #26 open.
+- Re-establish non-interactive/authorized Railway access, inspect API source/commit, proxy origin, and current deployment. Deploy the merged main backend fix only after verifying the intended service/source and rollback path.
+- Re-test anonymous `/api/v1/auth/session` and assert no `username`, `credential`, or `credentialType` fields; then verify authenticated calling configuration and real two-device calls.
+- Re-run read-only storage inventory and historical ENOENT investigation. The 13 October `169/6,909` 5xx baseline and missing reel object remain open; no media bytes or records were changed.
+- Canonical `notsipbook.vercel.app` remains absent from the new project’s domain list. The old-project domain lookup was denied by scope authorization in this run, so its ownership is based on the last successful prior inspection; do not change either project until access and smoke tests are complete.
+- No production data, media rows, files, volumes, runtime variables, deployments or domain assignments were modified in this run.
