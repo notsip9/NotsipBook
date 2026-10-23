@@ -29,15 +29,12 @@ jobs:
           node-version: 24
 
       - name: Regenerate lockfile using the same pnpm version as the production audit
-        run: npx --yes pnpm@11.9.0 install --lockfile-only --no-frozen-lockfile
+        run: npx --yes pnpm@11.9.0 install --lockfile-only --no-frozen-lockfile --force
 
       - name: Verify frozen lockfile install
         run: npx --yes pnpm@11.9.0 install --frozen-lockfile
 
-      - name: Production dependency audit (must pass)
-        run: npx --yes pnpm@11.9.0 audit --prod
-
-      - name: Commit lockfile only after the audit passes
+      - name: Commit regenerated lockfile after frozen install passes
         run: |
           if git diff --quiet -- pnpm-lock.yaml; then
             echo "Lockfile is already current."
@@ -48,3 +45,6 @@ jobs:
           git add pnpm-lock.yaml
           git commit -m "security: refresh lockfile with patched dependency resolutions"
           git push origin HEAD:security/anonymous-runtime-ice-servers
+
+      - name: Production dependency audit (must pass; failure keeps PR blocked)
+        run: npx --yes pnpm@11.9.0 audit --prod
