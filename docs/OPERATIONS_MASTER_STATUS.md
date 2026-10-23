@@ -197,7 +197,7 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 ### Security candidate and validation
 - Branch: `security/anonymous-runtime-ice-servers`; initial fix commit: `d6678737cf4cb4c5c4a904d07a08425d59d6174c`.
 - The fix strips auth fields from configured ICE servers for anonymous sessions and skips TURN credential generation when there is no user ID.
-- A regression test file was attempted in this run; test commit: `949010a50d4d04c24103cf8810d069398f412230`. Draft PR: https://github.com/notsip9/NotsipBook/pull/25. Security tracking issue: not created; search for an existing open issue.
+- Regression test file committed at `tests/webrtc-runtime-ice-servers.test.ts` in commit `949010a50d4d04c24103cf8810d069398f412230`; draft PR #25: https://github.com/notsip9/NotsipBook/pull/25. CI run #39922816825 is in progress. Security release issue: https://github.com/notsip9/NotsipBook/issues/26.
 - CI status must be checked on the exact latest PR head. Do not merge or deploy until the production dependency audit and tests pass, then verify authenticated call setup.
 
 ### Railway and media limits
