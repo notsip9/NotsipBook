@@ -70,3 +70,16 @@ overrides:
   "ws@>=8.0.0 <8.21.0": ">=8.21.0"
   "@fastify/static@<=10.1.1": ">=10.1.2"
   "@fastify/static@<=10.1.0": ">=10.1.1"
+
+# Allow install-time scripts required by the tested production build.
+# Keep this list explicit; do not use broad approval of all dependency scripts.
+onlyBuiltDependencies:
+  - "@prisma/client"
+  - "@prisma/engines"
+  - "@sentry/cli"
+  - argon2
+  - esbuild
+  - ffmpeg-static
+  - msgpackr-extract
+  - prisma
+  - unrs-resolver
