@@ -1,6 +1,6 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-10-14
+Last updated: 2026-10-23
 Owner's priority: stabilize the new production deployment, restore the canonical `https://notsipbook.vercel.app` hostname to the new Vercel project, verify production workflows, and only then retire the old Vercel project. Local hospital installation is explicitly out of scope for now.
 
 ## Source of truth and current verified provider state
@@ -182,3 +182,30 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - No production code or configuration was changed during this check; no TURN secrets were rotated.
 - No canonical domain change or project deletion was attempted.
 - Do not claim 24/7 monitoring; current metrics are sampled provider observations, and the latest request count is very low.
+
+
+## 2026-10-23 production inspection — urgent security finding
+
+### Verified Vercel observations
+- New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` latest deployment `dpl_GVYnSotibEmCBiTzX2Uw3SPMFzDh` is READY on `main` commit `153be4e8681b603e1f7c0bbc41c870a7946aca0e`, but its target is null (preview), not production.
+- The production-target deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` remains READY on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- HTTP fetches of the temporary hostname's root, `/api/v1/platform/runtime`, and `/api/v1/auth/session` returned 200. A direct fetch of the latest preview's anonymous session endpoint also returned 200.
+- **Critical: both anonymous session responses had `authenticated: false` and included `username`, `credential`, and `credentialType` fields on TURN entries in `runtime.webrtcIceServers`. Credential values are intentionally not recorded. Treat the live response as exposed until the server fix is deployed and verified.**
+- Vercel grouped runtime errors reported none for the last 24 hours. The 24-hour runtime-log query failed at the API layer; it is not evidence of zero errors.
+- Canonical `notsipbook.vercel.app` is verified on old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`. Do not move it or delete that project until the security fix, dependency audit, and critical workflows pass.
+
+### Security candidate and validation
+- Branch: `security/anonymous-runtime-ice-servers`; initial fix commit: `d6678737cf4cb4c5c4a904d07a08425d59d6174c`.
+- The fix strips auth fields from configured ICE servers for anonymous sessions and skips TURN credential generation when there is no user ID.
+- A regression test file was attempted in this run; test commit: `949010a50d4d04c24103cf8810d069398f412230`. Draft PR: https://github.com/notsip9/NotsipBook/pull/25. Security tracking issue: not created; search for an existing open issue.
+- CI status must be checked on the exact latest PR head. Do not merge or deploy until the production dependency audit and tests pass, then verify authenticated call setup.
+
+### Railway and media limits
+- Railway's connector required interactive input and could not be refreshed in this non-interactive run. The latest previously verified snapshot is 2026-10-21; current API/Postgres/Redis health, request counts, latency, and error logs remain unverified for 2026-10-23.
+- The historical 2026-10-13 baseline of 169/6,909 5xx and the missing reel-media ENOENT incident remain unresolved at the storage-integrity level. No volume contents were inspected and no media rows, files, volumes, or production data were changed.
+
+### Next action
+1. Get passing CI for the exact security PR head, including dependency audit.
+2. Deploy the reviewed fix to the new Vercel production target and verify the anonymous session response has no auth fields, then verify authenticated calling.
+3. Refresh Railway health/HTTP metrics and inspect media storage read-only when the connection is authorized.
+4. Only after critical smoke tests pass, restore the canonical domain and request founder confirmation before retiring the old project.
