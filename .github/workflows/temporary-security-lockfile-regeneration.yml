@@ -1,0 +1,50 @@
+name: Temporary security lockfile regeneration
+
+on:
+  push:
+    branches:
+      - security/anonymous-runtime-ice-servers
+
+permissions:
+  contents: write
+
+concurrency:
+  group: security-lockfile-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout security branch
+        uses: actions/checkout@v4
+        with:
+          ref: security/anonymous-runtime-ice-servers
+          persist-credentials: true
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Regenerate lockfile using the same pnpm version as the production audit
+        run: npx --yes pnpm@11.9.0 install --lockfile-only --no-frozen-lockfile
+
+      - name: Verify frozen lockfile install
+        run: npx --yes pnpm@11.9.0 install --frozen-lockfile
+
+      - name: Production dependency audit (must pass)
+        run: npx --yes pnpm@11.9.0 audit --prod
+
+      - name: Commit lockfile only after the audit passes
+        run: |
+          if git diff --quiet -- pnpm-lock.yaml; then
+            echo "Lockfile is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pnpm-lock.yaml
+          git commit -m "security: refresh lockfile with patched dependency resolutions"
+          git push origin HEAD:security/anonymous-runtime-ice-servers
