@@ -9,14 +9,27 @@ type RuntimeIceServer = {
   credentialType?: "password";
 };
 
-function buildTurnIceServer(userId?: string): RuntimeIceServer[] {
+export function buildRuntimeIceServers(
+  userId: string | undefined,
+  configuredIceServers: RuntimeIceServer[],
+  buildTurnServers: (userId: string) => RuntimeIceServer[],
+): RuntimeIceServer[] {
+  if (!userId) {
+    // Anonymous session bootstrap may expose public STUN/TURN URLs, never credentials.
+    return configuredIceServers.map(({ urls }) => ({ urls }));
+  }
+
+  return [...configuredIceServers, ...buildTurnServers(userId)];
+}
+
+function buildTurnIceServer(userId: string): RuntimeIceServer[] {
   if (env.WEBRTC_TURN_URLS.length === 0) {
     return [];
   }
 
   if (env.WEBRTC_TURN_SECRET) {
     const expiresAt = Math.floor(Date.now() / 1000) + env.WEBRTC_TURN_TTL_SECONDS;
-    const username = `${expiresAt}:${userId ?? "guest"}`;
+    const username = `${expiresAt}:${userId}`;
     const credential = createHmac("sha1", env.WEBRTC_TURN_SECRET).update(username).digest("base64");
 
     return [
@@ -47,7 +60,7 @@ export function buildRuntimeConfig(userId?: string, sessionId?: string) {
   const mediaAccess = userId && sessionId ? createMediaAccessToken({ sub: userId, sessionId }) : null;
 
   return {
-    webrtcIceServers: [...env.WEBRTC_ICE_SERVERS, ...buildTurnIceServer(userId)] satisfies RuntimeIceServer[],
+    webrtcIceServers: buildRuntimeIceServers(userId, env.WEBRTC_ICE_SERVERS, buildTurnIceServer),
     mediaAccess,
   };
 }
