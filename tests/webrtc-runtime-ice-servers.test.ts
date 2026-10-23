@@ -24,6 +24,7 @@ before(async () => {
   ({ buildRuntimeIceServers } = await import("../backend/src/lib/webrtc"));
 });
 
+// These are deliberately fake test-only values; never place provider credentials in fixtures.
 describe("runtime ICE server credentials", () => {
   it("strips configured authentication fields and never generates TURN credentials for anonymous sessions", () => {
     const configuredIceServers: IceServer[] = [
