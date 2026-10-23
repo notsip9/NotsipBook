@@ -209,3 +209,25 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 2. Deploy the reviewed fix to the new Vercel production target and verify the anonymous session response has no auth fields, then verify authenticated calling.
 3. Refresh Railway health/HTTP metrics and inspect media storage read-only when the connection is authorized.
 4. Only after critical smoke tests pass, restore the canonical domain and request founder confirmation before retiring the old project.
+
+
+## Daily health audit — 2026-10-23 (fresh provider checks)
+
+### Vercel / frontend
+- New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` still reports `live: false`.
+- Latest deployment `dpl_GVYnSotibEmCBiTzX2Uw3SPMFzDh` is READY but has no production target and was built from commit `153be4e8681b603e1f7c0bbc41c870a7946aca0e`. Current GitHub `main` is newer: `f0d5f531e0a06c26d60f30a8cb41361512378f0e` (documentation-only commit).
+- The production-target deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` remains on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- `https://notsipbook-ten.vercel.app/welcome`, `/login`, and `/manifest.webmanifest` returned HTTP 200 in authenticated Vercel fetches. `/api/v1/health` and `/api/v1/platform/health` returned 404; these are not valid health-path evidence.
+- The canonical `https://notsipbook.vercel.app/login` returned HTTP 200 when fetched through the old Vercel account. Provider metadata still assigns the canonical domain to old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`; it is not on the new project's domain list.
+- Vercel runtime error aggregation reported no errors in the last 24 hours; the 30-minute runtime-log query returned no records. Treat this as limited telemetry, not proof of no faults.
+
+### Urgent security finding
+- On 2026-10-23 at approximately 08:34 UTC, unauthenticated GETs to `/api/v1/auth/session` on both `notsipbook-ten.vercel.app` and the latest preview deployment returned HTTP 200 with `authenticated: false`. Each response had six ICE-server entries; five contained `username` and `credential`, and one also contained `credentialType`. Credential values were not retained in this report.
+- Keep GitHub issue #26 open: https://github.com/notsip9/NotsipBook/issues/26.
+- PR #27 remains a draft. Its first full CI run failed at dependency installation because pnpm 11 blocked lifecycle scripts for nine packages. An explicit allowlist limited to the packages named in that failure was added on the candidate branch in commit `5aa9599f2fa6521551ff27af2b5a8f96aa7a1461`. CI run `39926153916` was in progress at the last check; no audit/build/test pass is claimed.
+- Do not merge/deploy the candidate, move the canonical domain, or retire the old project until exact-head CI and authenticated call smoke tests pass.
+
+### Railway / media
+- Railway connector calls for environment inventory, health, deployments, HTTP metrics and logs required interactive input and were unavailable in this automated run. No fresh Railway state is claimed.
+- The 13 October baseline (169/6,909 5xx) and missing reel-media ENOENT incident remain open historical blockers. No new media-integrity evidence was obtained; do not infer recovery from absent recent traffic.
+- No production data, media rows, files, volumes, credentials, deployments, or domain assignments were changed.
