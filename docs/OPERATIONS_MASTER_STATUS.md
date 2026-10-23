@@ -215,16 +215,17 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 
 ### Vercel / frontend
 - New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` still reports `live: false`.
-- Latest deployment `dpl_GVYnSotibEmCBiTzX2Uw3SPMFzDh` is READY but has no production target and was built from commit `153be4e8681b603e1f7c0bbc41c870a7946aca0e`. Current GitHub `main` is newer: `f0d5f531e0a06c26d60f30a8cb41361512378f0e` (documentation-only commit).
-- The production-target deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` remains on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
-- `https://notsipbook-ten.vercel.app/welcome`, `/login`, and `/manifest.webmanifest` returned HTTP 200 in authenticated Vercel fetches. `/api/v1/health` and `/api/v1/platform/health` returned 404; these are not valid health-path evidence.
-- The canonical `https://notsipbook.vercel.app/login` returned HTTP 200 when fetched through the old Vercel account. Provider metadata still assigns the canonical domain to old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`; it is not on the new project's domain list.
-- Vercel runtime error aggregation reported no errors in the last 24 hours; the 30-minute runtime-log query returned no records. Treat this as limited telemetry, not proof of no faults.
+- Latest deployment `dpl_GVYnSotibEmCBiTzX2Uw3SPMFzDh` is READY but has no production target; it was built from `153be4e8681b603e1f7c0bbc41c870a7946aca0e`. Current main is newer: `257e7b4056ccc83ce3b2209159b7eab5acf5776e` (documentation-only descendant of `f0d5f531e0a06c26d60f30a8cb41361512378f0e)).
+- Production-target deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` remains on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`. Alias inspection shows `notsipbook-ten.vercel.app` assigned to that older production deployment; the latest preview has only the git-main alias.
+- `https://notsipbook-ten.vercel.app/welcome`, `/login`, and `/manifest.webmanifest` returned HTTP 200. `/api/v1/platform/runtime` returned HTTP 200 with the expected runtime response keys, showing the API proxy can reach the backend. `/api/v1/health` and `/api/v1/platform/health` returned 404; these are not valid health-path evidence.
+- Canonical `https://notsipbook.vercel.app/login` returned HTTP 200 via the old account. Provider metadata still assigns the canonical domain to old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`; it is not on the new project's domain list.
+- Vercel runtime-error aggregation reported no grouped errors in the last 24 hours; the 30-minute runtime-log query returned no records. Treat this as limited telemetry, not proof of no faults.
 
 ### Urgent security finding
-- On 2026-10-23 at approximately 08:34 UTC, unauthenticated GETs to `/api/v1/auth/session` on both `notsipbook-ten.vercel.app` and the latest preview deployment returned HTTP 200 with `authenticated: false`. Each response had six ICE-server entries; five contained `username` and `credential`, and one also contained `credentialType`. Credential values were not retained in this report.
-- Keep GitHub issue #26 open: https://github.com/notsip9/NotsipBook/issues/26.
-- PR #27 remains a draft. Its first full CI run failed at dependency installation because pnpm 11 blocked lifecycle scripts for nine packages. An explicit allowlist limited to the packages named in that failure was added on the candidate branch in commit `5aa9599f2fa6521551ff27af2b5a8f96aa7a1461`. CI run `39926153916` was in progress at the last check; no audit/build/test pass is claimed.
+- On 2026-10-23 at approximately 08:34 UTC, unauthenticated GETs to `/api/v1/auth/session` on both `notsipbook-ten.vercel.app` and the latest preview returned HTTP 200 with `authenticated: false`. Each response had six ICE-server entries; five contained `username` and `credential`, and one also contained `credentialType`. Credential values were not retained in this report.
+- Keep issue #26 open: https://github.com/notsip9/NotsipBook/issues/26. A follow-up comment records the finding without credential values.
+- PR #27 remains a draft. CI run `39925025683` failed at install because pnpm 11 blocked unapproved dependency scripts. The first allowlist attempt used an obsolete key and also failed. Candidate commit `1ddec221b0f384070879ac66ef708b57d0882af6` replaces it with pnpm 11's explicit `allowBuilds` map for only the nine packages named in the install error.
+- CI run `39926363699` was in progress at last check: frozen install, Prisma generation, migrations, unit tests, source validation, and production dependency audit had passed; production build was still running. Do not claim the full run passed until GitHub reports completion.
 - Do not merge/deploy the candidate, move the canonical domain, or retire the old project until exact-head CI and authenticated call smoke tests pass.
 
 ### Railway / media
