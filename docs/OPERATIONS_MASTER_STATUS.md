@@ -271,3 +271,8 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - **Media incident remains open:** historical 2026-10-13 baseline `169/6,909` 5xx and missing reel-media `ENOENT` are not proven recovered. No recent matching error data is not proof of media integrity; no media rows, files, volumes, or production data were deleted or rewritten.
 - **Release decision: HOLD.** Keep issue #26 open. Do not promote Vercel preview, move canonical domain, or retire the old project until Railway source/deployment is verified, anonymous session responses contain no ICE authentication fields, authenticated calling and critical posts/reels/media/voice workflows pass, and media storage is assessed read-only. Dependency audit CI passed on the candidate, but live production clearance remains unproven.
 - No production deployment, runtime variable, credential, data, media, volume, or domain assignment was changed in this run. This is a point-in-time check, not continuous monitoring.
+
+
+## Product accessibility follow-up — 2026-10-24
+
+- Public `/welcome` and `/login` returned HTTP 200, but both HTML documents declare `maximum-scale=1, user-scalable=no`. This prevents mobile browser zoom and is an accessibility concern. Tracked in [issue #31](https://github.com/notsip9/NotsipBook/issues/31); prioritize after the active security incident and critical workflow verification. No UI code was changed in this run.
