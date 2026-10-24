@@ -265,3 +265,37 @@ Do not invent or infer:
 ## Execution record
 
 No applications submitted; no investor/institution/candidate contacted; no messages sent; no posts published; no agents hired; no offers or binding terms made; no payments, ads or production changes. This report is a review draft, not proof of application eligibility or a partner relationship.
+
+
+---
+
+## Daily refresh — 24 October 2026
+
+### Official funding and deadline changes
+- **timbuktoo HealthTech LaunchPad remains the best immediate route:** official UNDP page checked today says rolling applications, with the next cohort planned for December 2026 and exact dates still unannounced. Eligibility is MVP/prototype, committed founding team, defined healthcare challenge and scalability. Benefits are up to 12 months of hybrid incubation, mentors, ecosystem and investment-readiness support—not a guaranteed cash grant or investment. The current call does not state an application fee; travel is not automatically covered. Official call: https://www.undp.org/rwanda/blog/call-applications-pan-african-timbukkoo-launchpad-healthtech-startups. Application form linked by the official page: https://airtable.com/appYbpSCCV1VosC1M/pagMQfKHj9mIYPFyN/form
+- **Villgro MORE HEALTH for Africa Cohort 3 is listed in Villgro's Open Calls index**, but the official cohort page requires approximately US$300k annual revenue, reach of 100,000 people, a dedicated team and a plan to raise US$1M+ in the next year; it advertises grants up to €80k and displays no closing date. Low fit unless every threshold can be substantiated. Official page: https://villgroafrica.org/funding_calls/more-health-for-africa-program-mhfa-cohort-3/
+- **coElevate closes 31 October 2026 (West Africa Time)**, but its West African geographic scope and WASH/pharmaceutical R&D focus do not fit NotsipBook. Do not prioritize.
+- WHO AFRO/TDR Impact Grants (15 September 2026), WHO/IBP SPARK (9 October 2026), Rwanda iAccelerator Phase 7 (30 April 2026), and Wellcome's Infectious Disease Clinical Trial Development Award (July 2026) are closed. I did not verify another open, no-fee direct grant with a clear fit for this product.
+- Current official references: Cloudflare startup credits https://www.cloudflare.com/startups/; AWS Activate https://aws.amazon.com/it/startups/credits/; Google Cloud Start https://cloud.google.com/startup/pre-funded; Microsoft for Startups https://learn.microsoft.com/en-us/startups/benefits; Railway pricing https://docs.railway.com/pricing/plans; Cloudflare R2 pricing https://developers.cloudflare.com/r2/pricing/.
+
+### Cloud-credit caveats
+- Cloudflare's current page advertises US$10k Tier 3 credits, but its general eligibility list and Tier 3 funding description appear inconsistent about recent funding. Confirm directly; the page also requires a company within 10 years, active product, public website/social presence, first-time application and matching business-domain email.
+- AWS Founders offers up to US$5k (starting at US$1k), subject to company age, pre-Series B, paid-tier AWS account and credit-history conditions.
+- Google Cloud Start offers US$2k for 12 months but requires a company founded within 24 months, working MVP, clear business model, plans for qualifying venture funding and no prior credits beyond free trial.
+- Microsoft for Startups provides US$200 initial credits and up to US$150k over time based on progress and usage.
+- Railway's current public docs show Free $0/month with $1 resource allowance, Hobby $5/month with $5 included, and Pro $20/month with $20 included; actual account plan and bill were not accessible. R2's Standard free tier is 10 GB-month and 1M/10M Class A/B operations monthly, with free egress. None of these findings authorizes migration or spending.
+
+### Current connected-account and repository checks
+- vidIQ reports authenticated account danpistondedieumuhanuzi@gmail.com and zero connected YouTube channels. Instagram connected-account list is empty. No Facebook publishing connector is available. No content was published or scheduled.
+- GitHub confirms PR #29 contains only the growth research report and operations master status. Separate PR #30 records the latest operational audit: https://github.com/notsip9/NotsipBook/pull/30. The repo is notsip9/NotsipBook.
+- Vercel new project still reports live=false. Latest deployment dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft is CANCELED; latest READY deployment dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym is preview-only on commit ebd09b9d16e5325cbc043e7bb4221c18a33baa30. Production-target deployment remains the older bf01c86cc91a7132b5232d2c63c824d7be6bb273. New-project domain inventory contains only notsipbook-ten.vercel.app; canonical domain is absent. Reading the old project was blocked by a 403 scope/reauthorization requirement, so its current assignment was not freshly confirmed.
+- PR #30's current audit reports that anonymous session responses still exposed TURN authentication fields on 24 October. Do not copy or log values. Keep production promotion and canonical-domain cutover blocked until the actual serving origin is verified clean and authenticated two-device calling passes. A fix in source or passing CI does not prove the live endpoint is fixed.
+- Railway provider tools required interactive input and could not refresh health in this scheduled run; current Railway health remains unconfirmed.
+
+### Next actions
+1. Resolve and verify anonymous TURN-field exposure at the actual serving origin; coordinate with the owner of PR #25/#30 and do not promote the preview.
+2. Restore non-interactive Railway read access, then check health, deployment, logs and media integrity.
+3. Prepare the timbuktoo application facts from verified founder/team/company information; no submission claim until the portal confirms success.
+4. Keep outreach, ambassador recruitment and social content as drafts until founder approval and authorized accounts are available.
+
+No application was submitted, no investor/partner/candidate was contacted, no message was sent, no post was published, and no infrastructure, domain, budget or production data was changed.
