@@ -299,3 +299,37 @@ No applications submitted; no investor/institution/candidate contacted; no messa
 4. Keep outreach, ambassador recruitment and social content as drafts until founder approval and authorized accounts are available.
 
 No application was submitted, no investor/partner/candidate was contacted, no message was sent, no post was published, and no infrastructure, domain, budget or production data was changed.
+
+
+---
+
+## Daily refresh — 25 October 2026
+
+### Official opportunity changes / confirmation
+- **Best immediate route remains UNDP timbuktoo HealthTech LaunchPad:** rolling applications; Cohort 2 planned for December 2026, exact dates unannounced. Eligibility: Africa-based/targeting HealthTech startup, MVP/prototype, committed founding team, defined healthcare challenge and scalability. It offers incubation, mentorship, ecosystem access and investment-readiness support; it is not a guaranteed cash grant. No application fee is stated on the current call; verify participation/travel costs. Official call: https://www.undp.org/rwanda/blog/call-applications-pan-african-timbukkoo-launchpad-healthtech-startups ; application form: https://airtable.com/appYbpSCCV1VosC1M/pagMQfKHj9mIYPFyN/form
+- **Villgro MORE HEALTH for Africa Cohort 3** remains in the official Open Calls index, with no closing date shown on the cohort page. Advertised grant ceiling is €80,000, but stated requirements include approximately US$300k annual revenue, demonstrated reach of 100,000 people, a dedicated team and a plan to raise US$1M+ next year. Poor fit without substantiation. https://villgroafrica.org/funding_calls/more-health-for-africa-program-mhfa-cohort-3/
+- **coElevate / SFH Access Catalytic Fund** deadline 31 October 2026 (West Africa Time), but geographic and sector scope do not fit NotsipBook. **WHO AFRO/TDR Impact Grants** closed 15 September 2026; **Google for Startups Accelerator: Africa** closed 18 March 2026. Do not spend effort on closed or ineligible routes.
+- **Investors:** Seedstars Africa Ventures' published criteria favour post-revenue companies with demonstrated growth and initial checks of US$250k–2M; Launch Africa Ventures favours commercial pilots and recurring revenue. Defer until evidence supports stage fit. https://www.seedstars.com/funds/africa-ventures/ ; https://www.launchafrica.vc/faqs/
+
+### Cloud and low-cost hosting update
+- Cloudflare for Startups currently advertises US$10k Tier 3 credits. Its page contains inconsistent-looking general versus Tier 3 funding criteria; clarify eligibility. Requires public website/social presence, business-domain email, first-time application and company-age criteria; credits last one year and overages may be billed. https://www.cloudflare.com/startups/
+- AWS Activate Founders starts at US$1k and selected applicants may receive up to US$5k; Portfolio tier advertises up to US$200k with an Activate Provider Org ID. https://aws.amazon.com/it/startups/credits/
+- Google Cloud Start offers US$2k for 12 months to eligible pre-funded startups founded within 24 months, with working MVP, clear model, planned venture funding and no prior credits beyond free trial. https://cloud.google.com/startup/pre-funded
+- Microsoft for Startups offers up to US$200 initially, with up to US$150k over time tied to verified progress and sustained usage; do not create unnecessary spend to qualify. https://learn.microsoft.com/en-us/startups/microsoft-for-startups/getting-started-mfs
+- Vercel for Startups advertises up to US$30k for one year but requires approved partner affiliation/proof, Series A or earlier, matching company email/site, payment method and a funding-window condition. https://vercel.com/startups/credits
+- Railway public docs list Free ($0 with $1 resource allowance), Hobby ($5/month with $5 included) and Pro ($20/month with $20 included); actual account plan/invoice is not accessible here. https://docs.railway.com/pricing
+- No credits applied for, no migration, plan change or spend authorized.
+
+### Current production/publishing facts
+- New Vercel project `notsipbook` reports `live=false`; latest deployment is CANCELED; latest READY deployment is preview-only on commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`; production target remains older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- New project domain inventory contains `notsipbook-ten.vercel.app` only. A fresh read-only check of the old Vercel account confirms `notsipbook.vercel.app` is still attached to old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`.
+- Issue #26 remains open. Its latest documented live reproduction on 23 October showed anonymous session output including TURN authentication fields. This run did not repeat the raw request; do not claim the issue is fixed or newly reproduced. Production promotion and canonical-domain cutover remain blocked until a fresh safe check proves anonymous responses omit TURN username/credential/credentialType and authenticated two-device calling passes. https://github.com/notsip9/NotsipBook/issues/26
+- Railway tools remain non-interactive-blocked, so current Railway health/logs/metrics are unconfirmed.
+- vidIQ account `danpistondedieumuhanuzi@gmail.com`: zero connected YouTube channels. Instagram connected-account list empty; no Facebook publishing connector available. No content was published or scheduled.
+- Existing investor/partner outreach drafts, ambassador brief/questions and social captions/scripts remain draft-only. No contact, application, hiring, offer, payment or ad spend occurred.
+
+### Next actions
+1. Resolve and verify issue #26 at the serving origin.
+2. Restore Railway read access and check health/media integrity.
+3. Complete timbuktoo application facts using verified founder/company information; do not submit until required facts are known and founder approval is in place.
+4. Hold public campaign until production gates and publishing account authorization are verified.
