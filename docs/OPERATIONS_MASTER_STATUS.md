@@ -276,3 +276,25 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 ## Product accessibility follow-up — 2026-10-24
 
 - Public `/welcome` and `/login` returned HTTP 200, but both HTML documents declare `maximum-scale=1, user-scalable=no`. This prevents mobile browser zoom and is an accessibility concern. Tracked in [issue #31](https://github.com/notsip9/NotsipBook/issues/31); prioritize after the active security incident and critical workflow verification. No UI code was changed in this run.
+
+
+## Daily health audit — 2026-10-25 08:12 UTC
+
+### Fresh Vercel and HTTP evidence
+- New Vercel project prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r still reports live: false. Its latest metadata deployment dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft is CANCELED on commit ebd09b9d16e5325cbc043e7bb4221c18a33baa30; the latest successful preview dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym is READY on the same commit with target: null.
+- notsipbook-ten.vercel.app is still assigned to dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm, the older production-target deployment on bf01c86cc91a7132b5232d2c63c824d7be6bb273. The new project's domain list contains only notsipbook-ten.vercel.app; the canonical notsipbook.vercel.app is absent.
+- Fresh authenticated Vercel fetches returned HTTP 200 for preview /welcome, /login, /manifest.webmanifest, /api/v1/platform/runtime, and /api/health; the temporary hostname /api/health also returned HTTP 200. The canonical hostname /welcome and /api/health returned HTTP 200 through the old project's account scope. Health payload reports API notsipbook-api status ok, database ready, Redis ready (probe SET), and TURN configured. This is proxy-level reachability, not proof of the active Railway revision or end-to-end functionality.
+- CRITICAL: anonymous GET /api/v1/auth/session returned HTTP 200 with authenticated: false on the preview, temporary hostname, and canonical hostname. Each response had six ICE-server entries; five included authentication field names (username and credential), with credentialType also present. No values were retained. Main's backend/src/lib/webrtc.ts contains the intended anonymous sanitization (if no userId, return URLs only), so the serving API path has not adopted the fix or the proxy is reaching a different backend; the precise cause is unconfirmed.
+- Vercel grouped runtime errors returned no clusters in the last 24 hours. A 30-minute error/warning/fatal log query returned no records; a one-hour query failed because the Hobby retention window was not available. This is not evidence that all routes are error-free.
+
+### Railway, reliability, and storage limitations
+- Current Railway inventory, deployment history, runtime/HTTP logs, request counts, 5xx rate, latency percentiles, and media-volume inspection could not be fetched: Railway tools returned User input required in this non-interactive run. The two Desktop Commander devices are offline (last seen 34 hours and 713 hours ago). No fresh Railway service state or active API commit is claimed.
+- The historical 2026-10-13 baseline 169/6,909 5xx and missing reel-media ENOENT remain unresolved at the data-integrity level. No read-only volume inventory or recovery evidence was obtained; do not infer recovery from absent recent logs/traffic.
+- Posts, reels, upload/playback, voice-message persistence/playback, and real two-device calls were not tested end to end in this run. No customer-support inbox was connected. No production data, media rows, files, volumes, runtime variables, deployments, credentials, or domain assignments were changed.
+
+### Release decision and next action
+- HOLD. Keep issue #26 open. Do not promote the preview, reassign notsipbook.vercel.app, or retire the old project while anonymous session responses expose TURN authentication fields and Railway/source/volume state cannot be inspected.
+- Restore non-interactive authorized Railway access; inspect the API service source/commit and proxy origin, then deploy the already-audited main fix only with a verified rollback path. Re-test anonymous session sanitization and authenticated calling before proceeding to the critical workflow suite.
+- Production dependency-audit evidence exists for candidate CI run 39926363699, but the new Vercel production target still points to the older frontend deployment. The release gate is not cleared.
+- Mobile /welcome and /login still emit maximum-scale=1, user-scalable=no; keep accessibility issue #31 queued behind the urgent security and critical workflow blockers.
+- This is a point-in-time check; no continuous or ten-minute monitoring was verified.
