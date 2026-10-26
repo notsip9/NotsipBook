@@ -421,3 +421,27 @@ No applications were submitted; no investor, institution or candidate was contac
 - timbuktoo HealthTech LaunchPad applications remain rolling for Cohort 2 planned for December 2026. Its current call does not guarantee a cash grant or investment. Other opportunities and drafts are in `docs/GROWTH_DESK_RESEARCH_2026-10-23.md`.
 - Next actions, in order: (1) restore authorized non-interactive Railway read access; (2) identify the serving API origin/revision and remove anonymous ICE authentication fields without exposing or repeating credentials; (3) repeat the sanitized anonymous response check and verify authenticated two-device calls; (4) run disposable-account login/session and critical media/messaging workflows; (5) verify backups/restore and actual cost/volume use; (6) only then promote a tested production deployment and consider canonical-domain reassignment; (7) address mobile zoom/accessibility; (8) review the 6 November MIT Solve deadline only if the required evidence and founder facts are ready.
 - No production code, runtime variables, credentials, data, media, volumes, deployment targets, domains, billing plans, or account connections were changed. No applications or messages were submitted/sent, no content was published, and no agent was hired. This is a point-in-time review, not continuous monitoring.
+
+
+## Follow-up live checks — 2026-10-26 08:26 UTC
+
+### Fresh Vercel and HTTP evidence
+- Inspected new project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` under the `notsip9@gmail.com` team. Project metadata still says `live: false`.
+- Latest deployment `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` is CANCELED (source `ebd09b9`, no target). Latest successful deployment `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` is READY on `ebd09b9`, but target is `null`. The existing production-target deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` remains READY on older commit `bf01c86`.
+- Fresh authenticated Vercel fetches returned HTTP 200 for preview `/welcome`, preview `/api/health`, temporary hostname `/api/health`, and the anonymous `/api/v1/auth/session` on both preview and temporary hostname. Health fields report API `ok`, database `ready`, Redis `ready`, and TURN configured.
+- Both anonymous session responses report `authenticated: false`, six ICE-server entries, and authentication field names on five entries. The field names include `username`, `credential`, and `credentialType`; **no values are copied into this document**. Treat the currently exposed TURN values as compromised. After the live response is sanitized, revoke/rotate those exposed values and verify the new configuration; this is new evidence of active exposure, not a claim that the previous rotation never occurred.
+- Main source inspection confirms `backend/src/lib/webrtc.ts` strips authentication fields when `userId` is absent, and the anonymous `/auth/session` route calls `buildRuntimeConfig()` without a user. The serving API is therefore stale or the Vercel proxy reaches a different backend/source revision; exact cause remains unverified.
+- Canonical `notsipbook.vercel.app` is verified on the old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`; the new project's domain inventory does not include it. The canonical `/welcome` returned HTTP 200 using the old account. The canonical session route could not be verified through the Vercel connector in this run.
+- Vercel grouped runtime-error query returned no clusters for 24 hours. The 30-minute grouped log query returned an empty result. These are limited observations, not proof of zero application errors.
+
+### Railway, reliability, and storage
+- Railway project/environment status, deployment inventory, logs, HTTP metrics, latency percentiles, and volume inventory all returned “User input required” in this non-interactive run. Desktop Commander devices are offline. No fresh direct Railway/API service state or storage integrity claim is made.
+- Current 5xx rate and latency are unavailable. The historical 13 October baseline `169/6,909` remains unresolved as a recovery claim.
+- The missing reel-media ENOENT incident remains open; the media volume and referenced object were not inspected. No media rows, files, volumes, or production data were changed.
+- Authenticated login/session, posts/reels, upload/playback, voice-message workflows, and real two-device calls remain unverified end to end. No support inbox was connected; no external replies were sent.
+
+### Release decision
+- **HOLD.** Keep issue #26 open; do not promote a deployment, move the canonical domain, or delete the old Vercel project.
+- Restore authorized non-interactive Railway access; inspect the active API source/commit, service origin, logs and media volume read-only. Deploy the already-audited main fix only after confirming the intended service and rollback path; then repeat the anonymous response test and authenticated calling checks.
+- Exact candidate CI run `39926363699` has a successful `Validate, Test, Build` job. Passing source CI does not clear the live exposure while the serving response remains vulnerable.
+- No production deployments, runtime variables, credentials, data, media, volumes, domain assignments, or billing settings were changed in this run. This is a point-in-time check, not continuous monitoring.
