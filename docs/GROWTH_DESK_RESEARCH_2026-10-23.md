@@ -367,3 +367,66 @@ No application was submitted, no investor/partner/candidate was contacted, no me
 2. Confirm the intended founder/team/legal-entity facts and validation evidence before any grant application.
 3. Prioritize MIT Solve only if a defensible use case and evidence pack can be completed before 6 November; check Hult Prize eligibility before investing application effort.
 4. Keep current architecture and accounts; no cloud migration or paid upgrade for credits.
+
+
+---
+
+## Provider and opportunity verification — 26 October 2026, 11:24 Kigali
+
+### Time-sensitive application: MIT Solve 2027 Global Health Challenge
+- **Status/deadline:** accepting solutions; deadline **6 November 2026, 12:00 EST / 19:00 Kigali**.
+- **Fit:** the official challenge allows prototype-stage solutions, including a working initial version that may still be gathering user feedback. It prioritizes equitable care, continuity of care and support for frontline health workers. NotsipBook may be relevant only if the application clearly defines a specific health-workforce collaboration/learning problem and a credible plan to test it; do not claim clinical outcomes, hospital adoption or user traction without evidence.
+- **Funding:** all selected Solver teams receive a US$10,000 grant; the page also states selected Global Health teams are guaranteed at least US$25,000 through the Collegium prize. Do not treat this as a guaranteed award for applicants; confirm award mechanics if selected.
+- **Fee/deadline caveat:** no application fee is displayed on the challenge page. Apply only if the founder facts and evidence can be assembled truthfully before the deadline.
+- **Official application:** https://solve.mit.edu/index.php/challenges/2027-global-health-challenge
+- **Go/no-go evidence pack:** founder/team roles and time commitment; legal entity and country status; clear target users and problem statement; feature demo on a safe non-production account; what is implemented versus tested; any user interviews/usability results (or explicitly none); business model hypothesis; data/privacy safeguards that can be evidenced; pilot plan using synthetic data; and realistic time/budget. No application was submitted.
+
+### Additional official partner/investor routes
+- **Africa Health Ventures:** current official site describes a pan-African seed-stage healthcare fund focused on scalable health businesses, not pilots. The application is an expression-of-interest form asking for founder contact, startup name, website, pitch-deck link and domicile. No deadline or standard ticket size was found on the public page. Fit is a watchlist item until the company/team, scalable use case and demand evidence are ready. Official page: https://africahealthventures.com/ ; application form: https://form.jotform.com/232411567805556
+- **HealthTech Hub Africa (HTHA):** its current accelerator page describes African-registered, African-founder growth startups, priority themes (virtual health, virtual care, data-driven decision-making, climate and health), and measurable health benefits with impact monitoring. It advertises peer learning, public-sector introductions, mentorship and some pro-bono tech/advisory support; no current cohort deadline or guaranteed direct grant was verified. Consider a future-cohort/fit inquiry, not a claimed pilot. Official page: https://thehealthtech.org/the-accelerator/ ; partner interest form: https://thehealthtech.org/partners/apply/
+- **NHIC:** the official Ministry of Health site has a health-innovation intake form; no award amount or deadline is published on the intake page. Treat it as an innovation submission/review route, not a grant or pilot guarantee. https://nhic.moh.gov.rw/datasets
+- **EF Hult Prize 2026/27:** current registration page says teams must have 2–4 members, all enrolled in a degree-seeking university/college programme, and all at least 18 by 28 February 2027. Official help pages still show some older 2026-cycle dates, so the final 2026/27 submission deadline was not treated as confirmed here. Secondary route only if a fully eligible student team is available. https://www.hultprize.org/register
+
+### Draft-only outreach additions — NOT SENT
+
+**Africa Health Ventures — stage-fit inquiry**
+
+Subject: Stage-fit question — NotsipBook, Rwanda
+
+Hello Africa Health Ventures team,
+
+I am assessing fit for NotsipBook, a working but not-yet-publicly-launched verification-gated professional community platform for clinicians, healthcare organisations, NGOs and medical students. We are separating implemented functionality from adoption, revenue, clinical outcomes and institutional relationships that have not been verified. Could you advise what evidence of demand, team commitment and business-model validation you expect before an early-stage healthcare venture submits a funding expression of interest?
+
+This is an exploratory, nonbinding inquiry and does not presume investment or partnership.
+
+Kind regards,  
+NotsipBook founder
+
+**HealthTech Hub Africa — future-cohort/partner fit inquiry**
+
+Subject: NotsipBook — fit for future HealthTech Hub Africa opportunities
+
+Hello HealthTech Hub Africa team,
+
+I am reviewing whether NotsipBook may fit your future startup-network or accelerator opportunities. It is a working but not-yet-publicly-launched professional community platform; we are not claiming public-sector integration, measured health outcomes or an existing partnership. Our possible focus is professional collaboration and learning workflows, and we would need to validate the use case and impact measures before proposing a pilot.
+
+Could you point us to the appropriate eligibility criteria for a future cohort or a preliminary fit discussion? Any demonstration would use synthetic data only and would not require patient records or clinical-system access.
+
+Thank you,  
+NotsipBook founder
+
+These drafts have not been sent. No investor or institution was contacted.
+
+### Current provider/publishing verification
+- **Vercel new account/project:** latest deployment dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft is CANCELED; latest READY deployment dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym is preview-only on commit ebd09b9d16e5325cbc043e7bb4221c18a33baa30; production target remains older commit bf01c86cc91a7132b5232d2c63c824d7be6bb273. New project domain list contains only notsipbook-ten.vercel.app.
+- **Canonical domain:** notsipbook.vercel.app is still verified on the old project prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq under the old account. No cutover or deletion was attempted.
+- **Security gate:** issue #26 remains open. Last documented live reproduction was 23 October; this run did not repeat the raw request. Do not infer remediation from source changes or CI alone. Keep production promotion blocked until a fresh safe response check and authenticated two-device calling pass.
+- **Railway:** project discovery returned an interactive-input requirement; current service health, deployment, logs, metrics and media integrity are unconfirmed.
+- **YouTube/Instagram/Facebook:** vidIQ is authenticated as danpistondedieu@gmail.com with zero authorized YouTube channels; Instagram account list is empty; no Facebook publishing connector is available. Nothing was published or scheduled.
+- No credit application, infrastructure migration, paid plan change, spending, external contact, hiring, offer or ad purchase occurred.
+
+### Next actions
+1. Decide within 48 hours whether the MIT Solve application can be supported by a truthful evidence pack before 6 November; otherwise defer rather than submit unsupported claims.
+2. Complete the timbuktoo founder/team/business fact pack.
+3. Keep HTHA, NHIC and investor outreach draft-only until founder approval.
+4. Maintain the production release hold and reconnect authorized Railway read access before claiming current backend health.
