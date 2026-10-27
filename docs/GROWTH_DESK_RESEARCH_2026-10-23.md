@@ -430,3 +430,57 @@ These drafts have not been sent. No investor or institution was contacted.
 2. Complete the timbuktoo founder/team/business fact pack.
 3. Keep HTHA, NHIC and investor outreach draft-only until founder approval.
 4. Maintain the production release hold and reconnect authorized Railway read access before claiming current backend health.
+
+
+---
+
+## Official research refresh — 27 October 2026
+
+### Time-sensitive priority: MIT Solve 2027 Global Health Challenge
+- **Deadline:** 6 November 2026, 12:00 EST (**19:00 Kigali time**).
+- **Status:** Accepting solutions on the official page.
+- **Stage:** The challenge page explicitly includes prototype-stage solutions. NotsipBook's fit is conditional: the application must focus on a concrete frontline-workforce, continuity-of-care or administrative-barrier problem, not generic networking alone.
+- **Funding:** All selected Solver teams receive a US$10,000 Solve grant; selected Global Health teams are guaranteed at least US$25,000 through the Collegium Prize. Do not assume the figures are additive without confirmation. The programme also offers nine months of support and access to a pool of prize funding; selected teams should budget for participation and potential in-person events.
+- **Fee:** No application fee is stated on the official page; verify application terms before submission.
+- **Official application:** https://solve.mit.edu/index.php/challenges/2027-global-health-challenge
+- **Truthful NotsipBook framing to test, not a claim of impact:** a verification-gated professional community intended to support collaboration and learning among clinicians, healthcare organisations, NGOs and medical students. Proposed validation questions could include whether intended users can find appropriate verified peers, coordinate professional workflows and access relevant learning with less friction. These are hypotheses, not measured outcomes. A credible application needs actual founder/team facts, a defined target group, evidence of user discovery, a feasible pilot/evaluation plan and clear privacy boundaries.
+
+### timbuktoo HealthTech LaunchPad
+- UNDP's official call remains open on a rolling basis for Cohort 2 planned for December 2026; exact dates are unannounced.
+- Eligible teams need an Africa-based or Africa-targeting health-tech product, a prototype/MVP, committed founding team, defined healthcare problem and scalability.
+- Support is incubation, mentorship, ecosystem access and investment readiness; **no grant or investment is guaranteed**. In-person travel is not automatically covered.
+- Official call: https://www.undp.org/rwanda/blog/call-applications-pan-african-timbukkoo-launchpad-healthtech-startups
+- Application form: https://airtable.com/appYbpSCCV1VosC1M/pagMQfKHj9mIYPFyN/form
+
+### Cloud credits and low-cost hosting
+| Route | Officially advertised offer | Conditions / decision |
+|---|---|---|
+| Cloudflare for Startups | US$10,000 Tier 3 credits | Current page says bootstrapped/self-funded and under US$1M raised, with no minimum funding requirement. Check full application terms. https://www.cloudflare.com/startups/ |
+| AWS Activate Founders | Starts at US$1,000; selected eligible applicants up to US$5,000 | Pre-Series B, founded within 10 years, paid-tier AWS account and credit-history conditions. Portfolio tier up to US$200,000 requires an Activate Provider Org ID. https://aws.amazon.com/it/startups/credits/ |
+| Google Cloud Start | US$2,000 for 12 months | Working MVP, clear model, plans to seek venture funding soon, founded within 24 months and no previous credits beyond free trial. https://cloud.google.com/startup/pre-funded |
+| Microsoft for Startups | US$200 initial credits; up to US$150,000 over time | Eligibility/business verification and sustained usage apply; payment information is required and subscription may become pay-as-you-go after credits expire or are used. Set spend controls before use. https://learn.microsoft.com/en-us/startups/microsoft-for-startups/application |
+| Vercel for Startups | Up to US$30,000 flexible commitment for one year | Requires approved partner affiliation, company website/email, Series A or earlier and application timing relative to latest funding. Clarify eligibility if bootstrapped/unfunded. https://vercel.com/startups/credits |
+| Railway | Published Hobby minimum US$5/month; Pro minimum US$20/month | Usage over included amounts can be billed. Current account bill and service health were not confirmed in this automation; retain current stack pending measurements. https://railway.com/pricing |
+
+No credit application, migration, paid upgrade or spending occurred.
+
+### Investor and institutional routes
+- **Africa Health Ventures:** seed-stage African healthcare ventures, scale-oriented, no public deadline or standard cheque size confirmed. Official page/application: https://africahealthventures.com/
+- **Seedstars Africa Ventures:** initial investments published at US$250,000–US$2 million; prefers post-revenue businesses with demonstrated growth. https://www.seedstars.com/funds/africa-ventures/
+- **Launch Africa Ventures:** early-stage African tech, with a strong preference for B2B/B2B2C, commercial pilots and meaningful recurring revenue; rarely invests pre-revenue. https://www.launchafrica.vc/faqs/
+- **Rwanda discovery:** NHIC has an official innovation submission route; RHIA and RMA are relevant professional discovery routes; UGHE, King Faisal Hospital Rwanda and Partners In Health/Inshuti Mu Buzima are possible exploratory conversations only. No NotsipBook pilot, endorsement or partnership is confirmed. Begin with a short discovery/usability session using synthetic data only and written institutional permission.
+
+### Ambassador and organic campaign status
+- Existing drafts remain unchanged: nonbinding investor/partner outreach, ambassador expression-of-interest brief and questions, three organic social captions and short-video scripts.
+- YouTube: vidIQ account authenticated as `danpistondedieu@gmail.com`, but no channels connected.
+- Instagram: no connected accounts returned.
+- Facebook: no publishing connector available.
+- **Nothing published or scheduled.** Connect the intended accounts, verify permissions and destination URL, then obtain founder approval for the exact content/account.
+
+### Production hold — fresh evidence
+A fresh anonymous request to the canonical session endpoint on 27 October returned HTTP 200 with `authenticated:false`, six ICE-server entries, authentication fields on five, and `credentialType` on one. Values were not copied into this report. The preview and temporary hostname also showed authentication fields. The new Vercel project remains `live:false`; latest deployment CANCELED, latest READY deployment preview-only on `ebd09b9`, production target still on `bf01c86`, and canonical domain absent from the new project's domain list. Railway health and media integrity could not be refreshed because its tools required interactive input.
+
+**Decision: release and public-marketing HOLD.** Identify and sanitize the actual serving API/proxy, then revoke/rotate the active TURN material exposed by the anonymous response and test authenticated two-device calls plus critical login/post/media/voice workflows. This is a fresh server-side exposure finding, not a claim that prior credential rotation was never performed.
+
+### Execution record
+No applications submitted, external messages sent, investors/institutions/candidates contacted, agents hired, offers made, payments initiated, ads purchased, content published, domains changed, credentials changed, or production infrastructure/data modified.
