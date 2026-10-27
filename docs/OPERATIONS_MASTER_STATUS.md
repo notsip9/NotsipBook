@@ -1,6 +1,6 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-10-23
+Last updated: 2026-10-26
 Owner's priority: stabilize the new production deployment, restore the canonical `https://notsipbook.vercel.app` hostname to the new Vercel project, verify production workflows, and only then retire the old Vercel project. Local hospital installation is explicitly out of scope for now.
 
 ## Source of truth and current verified provider state
@@ -259,3 +259,218 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - The new Vercel project remains `live: false`; the successful code preview is READY with no production target. The current production-target deployment remains on older commit `bf01c86`. Canonical `notsipbook.vercel.app` is still verified on old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`; its `/welcome` returned HTTP 200. No aliases were moved.
 - Railway's authenticated connector still requires interactive input for deployment inventory, logs, metrics and volume inspection. API health is accessible through the Vercel rewrite, but the active Railway commit, fresh 5xx/latency rates and media-volume integrity remain unverified. Keep the historical 13 October `169/6,909` 5xx baseline and missing reel-media ENOENT incident open.
 - Decision remains **HOLD**: do not promote the preview, change canonical-domain ownership or retire the old project until the live anonymous response is sanitized, authenticated calling and critical workflows pass, and storage integrity is assessed read-only.
+
+
+## Growth desk review — 2026-10-23
+
+### Funding and partner research (official pages checked 2026-10-23)
+
+- **Highest-priority programme:** UNDP timbuktoo HealthTech LaunchPad is accepting rolling applications for quarterly cohorts; the official call says applications received now are considered for Cohort 2 (December 2026), with exact dates to be announced. Published requirements include a working prototype/MVP, committed founding team, defined healthcare challenge and scalability potential. Support is incubation/mentorship/ecosystem access; no grant or investment is guaranteed. Official call: https://www.undp.org/rwanda/blog/call-applications-pan-african-timbuktoo-launchpad-healthtech-startups
+- **Conditional/low-fit:** Villgro Africa's funding-call index lists MORE HEALTH for Africa Cohort 3 as open, but the linked page displays no closing date. It advertises grants up to €80,000 and requires roughly US$300,000 annual revenue, 100,000 people reached, a dedicated team and a plan to raise US$1M+ next year. Do not represent NotsipBook as eligible without evidence. Official page: https://villgroafrica.org/funding_calls/more-health-for-africa-program-mhfa-cohort-3/
+- **Not a fit despite imminent deadline:** coElevate Fund 2 Cycle 2 closes 31 October 2026 (West Africa Time), offers US$5,000–10,000 milestone-linked capital for 10–20% equity, and targets registered West African ventures in WASH/Pharma R&D (also considering PharmaTech/NCDs). Rwanda-based general professional-community software is outside the stated geographic/focus scope. Official page: https://coelevate.sfhaccess.com/
+- **Cloud credits to screen, not assume:** Cloudflare Tier 3 advertises US$10,000; AWS Activate Founders up to US$5,000; Google Cloud Start US$2,000 for 12 months; Microsoft for Startups advertises up to US$150,000 over time for eligible startups and up to US$200,000 for eligible Investor Network-backed startups; Vercel for Startups advertises up to US$30,000 but requires an approved partner, proof of affiliation and a payment method. Eligibility, credit history and post-credit billing must be checked before applying.
+- **Low-cost hosting:** Railway publishes Hobby at US$5/month minimum (includes US$5 usage) and Pro at US$20/month minimum (includes US$20 usage); overages apply. Vercel Hobby is restricted to personal/non-commercial use, so confirm the account plan before commercial public launch. Cloudflare R2 includes 10 GB-month standard storage, 1M Class A and 10M Class B operations monthly, with no internet egress fee; do not migrate production media until storage/access/backup design and missing-media integrity are verified.
+- **Potential discovery routes, not partners:** Rwanda NHIC innovation submission, Rwanda Medical Association, Rwanda Health Informatics Alliance, UGHE Innovation Center, King Faisal Hospital Rwanda and Partners In Health/Inshuti Mu Buzima. Proposed first step is a short, nonbinding workflow-discovery session with synthetic data only. No institution was contacted.
+- **Investor fit:** Seedstars Africa Ventures publicly states US$250k–2M initial investments and preference for post-revenue companies with demonstrated growth. Launch Africa prefers B2B/B2B2C and commercial pilots, with stated preference for US$25k net MRR and 10%+ month-over-month growth. Treat both as watchlist prospects until actual demand/traction evidence exists.
+
+### Release and publishing decision
+
+- **HOLD public promotion.** Current Vercel provider inspection at 11:56 Kigali time on 2026-10-23: new project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` reports `live: false`; its latest deployment is CANCELED, while the latest READY deployment is preview-only (`target: null`). Production-target deployment remains older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`. The canonical `notsipbook.vercel.app` domain remains attached to old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`; no alias or project was changed.
+- The latest master-status live check (2026-10-23 09:11 UTC) recorded anonymous `/api/v1/auth/session` responses on the preview and temporary production alias still exposing TURN authentication fields in five ICE-server entries. Values were not retained. This is a **critical release blocker** until a fresh anonymous response proves credential fields are absent and authenticated two-device calling passes.
+- Railway status/inventory/deployment/log/metric connector calls on this run all required interactive input and could not be refreshed. Treat the previous Railway health report as historical; do not claim current service health.
+- Connected publishing checks: vidIQ reports no authorized YouTube channels under the connected account; Instagram connected-account list is empty; no Facebook publishing connector is available. Nothing was published or scheduled.
+- No application, investor/institution outreach, candidate contact, hiring, offer, payment, ad spend, production configuration, domain change, or project deletion occurred.
+
+### Next actions
+
+1. Resolve and freshly verify the anonymous ICE/TURN credential exposure on the actual serving API/origin; preserve the old domain/project and do not promote the preview.
+2. Re-establish non-interactive Railway access and recheck service/deployment/log/media state.
+3. Prepare the timbuktoo fact pack from verified founder/team/business evidence; do not claim submission until the form confirms success.
+4. Use the detailed growth-desk report in this PR as a review draft. Connect intended publishing accounts and approve exact content before publication.
+
+## Daily health audit — 2026-10-24 07:50 UTC
+
+- **Fresh frontend HTTP checks:** authenticated Vercel fetches returned HTTP 200 for `https://notsipbook-ten.vercel.app/welcome`, `/api/health`, and `/api/v1/platform/runtime`. The health payload reports API `ok`, database `ready`, Redis probe `SET` ready, and TURN configured. This confirms reachability through the Vercel rewrite only; it does not identify the serving Railway code revision.
+- **Security remains urgent and reproducible:** anonymous GET `/api/v1/auth/session` returned HTTP 200 with `authenticated: false` on both `notsipbook-ten.vercel.app` and the latest READY preview URL. Each response contained six ICE-server entries; five contained authentication fields (`username` and/or `credential`, with `credentialType` also present). Values were not captured. Main's merged helper at `ebd09b9d16e5325cbc043e7bb4221c18a33baa30` strips these fields for anonymous users and exact-candidate CI run `39926363699` passed, so the live behavior indicates a stale backend or proxy-origin mismatch; do not assume which until Railway deployment/source is inspected.
+- **Vercel deployment/alias state:** project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` still reports `live: false`. Latest deployment `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` was CANCELED on commit `ebd09b9`; READY preview `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` uses the same commit but has no production target. `notsipbook-ten.vercel.app` remains aliased to production deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` on older commit `bf01c86`. The canonical `notsipbook.vercel.app` remains verified on old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`; its `/welcome` returned HTTP 200. No alias was moved.
+- **Vercel logs:** grouped runtime errors returned no clusters for the last 24 hours; the 30-minute error/warning/fatal log query returned no records. These are limited telemetry and do not clear the live security finding.
+- **Railway access limitation:** current environment inventory, service status, deployment history, HTTP logs, 5xx/latency metrics, and volume inspection all returned “User input required” in this non-interactive run. Therefore current Railway service state, active API commit, recent 5xx/latency, and media-volume integrity remain unverified. API health through the Vercel proxy is not a substitute for those checks.
+- **Media incident remains open:** historical 2026-10-13 baseline `169/6,909` 5xx and missing reel-media `ENOENT` are not proven recovered. No recent matching error data is not proof of media integrity; no media rows, files, volumes, or production data were deleted or rewritten.
+- **Release decision: HOLD.** Keep issue #26 open. Do not promote Vercel preview, move canonical domain, or retire the old project until Railway source/deployment is verified, anonymous session responses contain no ICE authentication fields, authenticated calling and critical posts/reels/media/voice workflows pass, and media storage is assessed read-only. Dependency audit CI passed on the candidate, but live production clearance remains unproven.
+- No production deployment, runtime variable, credential, data, media, volume, or domain assignment was changed in this run. This is a point-in-time check, not continuous monitoring.
+
+
+## Growth Desk refresh — 2026-10-24
+
+### Current official-opportunity triage
+- **UNDP timbuktoo HealthTech LaunchPad:** official call checked 2026-10-24; applications remain rolling for quarterly cohorts, with Cohort 2 planned for December 2026 and exact dates unannounced. Requires an Africa-based/targeting HealthTech startup, working prototype/MVP, committed founding team, clear healthcare challenge, and scale potential. Offers up to 12 months of hybrid incubation, mentors, network and investment-readiness support; it does not guarantee a grant or investment. Current call does not state an application fee, and in-person travel is not automatically covered. Official source: https://www.undp.org/rwanda/blog/call-applications-pan-african-timbuktoo-launchpad-healthtech-startups
+- **Villgro Africa MORE HEALTH for Africa Cohort 3:** official funding index still lists the call as open; current cohort page advertises grants up to €80,000 but sets demanding thresholds including roughly US$300,000 annual revenue, reach of 100,000 people, a dedicated team and a plan to raise US$1M+ in the next year. No closing date is displayed. Not a priority without evidence that NotsipBook meets these requirements. https://villgroafrica.org/funding_calls/more-health-for-africa-program-mhfa-cohort-3/
+- **coElevate / SFH Access Catalytic Fund:** deadline 2026-10-31 (West Africa Time), but published geography/sector focus is West Africa and WASH/pharmaceutical R&D, with some PharmaTech/NCD consideration. Not a fit for this Rwanda-based general professional-community platform. Do not spend application effort.
+- **Closed calls to avoid:** WHO AFRO/TDR Impact Grants deadline was 2026-09-15; WHO/IBP SPARK deadline was 2026-10-09; Rwanda iAccelerator Phase 7 closed 2026-04-30; Wellcome Infectious Disease Clinical Trial Development Award deadline was July 2026. These are not current open routes.
+- **Conclusion:** no open, no-fee direct cash grant with a clearly verified fit was found this run. Prioritize timbuktoo and low-cost, nonbinding institutional discovery.
+
+### Credits / hosting triage
+- **Cloudflare for Startups:** current Tier 3 page advertises US$10,000 credits, but the page's general eligibility list includes a “funded within the last 12 months” condition while Tier 3 is described as bootstrapped/self-funded and under US$1M raised. Treat this as a clarification item, not assumed eligibility. It also requires an incorporated company within 10 years, an active product, publicly accessible website, public LinkedIn/X/GitHub presence, first-time applicant and a business email matching the domain. https://www.cloudflare.com/startups/
+- **AWS Activate Founders:** up to US$5,000 (starting at US$1,000); pre-Series B, founded within 10 years, paid-tier AWS account and new to credits/requesting more than previously received. Credits are not cash. https://aws.amazon.com/it/startups/credits/
+- **Google Cloud Start:** US$2,000 for 12 months; requires a working MVP, clear business model, plans to seek qualifying venture funding, company founded within 24 months and no prior Google Cloud credits beyond free trial. https://cloud.google.com/startup/pre-funded
+- **Microsoft for Startups:** US$200 initial Azure credits and up to US$150,000 over time based on verified progress, service adoption and sustained usage; not cash. https://learn.microsoft.com/en-us/startups/benefits
+- **Railway:** current docs list Free at US$0 with US$1 monthly resource allowance, Hobby at US$5/month with US$5 usage included, and Pro at US$20/month with US$20 included; excess usage can be billed. Actual NotsipBook account plan/bill was not accessible in this non-interactive run. https://docs.railway.com/pricing/plans
+- **Cloudflare R2:** standard storage free tier is 10 GB-month, 1M Class A and 10M Class B operations monthly, with no internet-egress charge. This is a possible future media-storage option only after media inventory, access controls, backup/restore and end-to-end tests; no migration approved or performed. https://developers.cloudflare.com/r2/pricing/
+- **Decision:** retain current Vercel/Railway architecture. No credit application, paid upgrade, provider migration or spending occurred.
+
+### Provider / release status — 2026-10-24
+- **Vercel new project:** project ID prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r under notsip9@gmail.com reports live=false. Latest project deployment dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft is CANCELED (preview target null); most recent READY deployment dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym is also preview-only, on commit ebd09b9d16e5325cbc043e7bb4221c18a33baa30. Production-target deployment remains older commit bf01c86cc91a7132b5232d2c63c824d7be6bb273.
+- New-project domain inventory contains notsipbook-ten.vercel.app only; canonical notsipbook.vercel.app is absent. A fresh read of the old project was blocked by a Vercel 403 scope/reauthorization requirement, so the old-project mapping could not be independently rechecked this run; last verified master-status evidence says the canonical alias remained on the old project.
+- The latest operational audit is recorded in PR #30: https://github.com/notsip9/NotsipBook/pull/30. It reports anonymous session responses still exposed TURN authentication fields on 2026-10-24. No credential values were retained. Keep public promotion, production promotion and canonical-domain cutover on HOLD until the actual serving origin returns no TURN username/credential fields to anonymous sessions and authenticated two-device calling passes. The latest source commit message claims a mitigation, but its Vercel deployment was canceled and the READY build is preview-only; source code/CI is not proof of live remediation.
+- Railway inventory and health tools requested interactive input and were unavailable in this scheduled non-interactive run. Railway health is unconfirmed, not assumed healthy.
+- Connected publishing check: vidIQ account danpistondedieumuhanuzi@gmail.com has no authorized YouTube channels; Instagram connected-account list is empty; no Facebook publishing connector is available. Nothing was published or scheduled.
+
+### Growth Desk actions and guardrails
+- Use the existing draft PR #29 for research/outreach/campaign materials and keep it unmerged pending review: https://github.com/notsip9/NotsipBook/pull/29
+- Prepare the timbuktoo fact pack only from verified founder/team/company information; do not claim submission until the form confirms success.
+- Partner/investor/ambassador materials remain drafts. No outreach, application submission, candidate contact, hiring, offer, payment, ad spend, domain change, production change or public publication occurred.
+
+## Product accessibility follow-up — 2026-10-24
+
+- Public `/welcome` and `/login` returned HTTP 200, but both HTML documents declare `maximum-scale=1, user-scalable=no`. This prevents mobile browser zoom and is an accessibility concern. Tracked in [issue #31](https://github.com/notsip9/NotsipBook/issues/31); prioritize after the active security incident and critical workflow verification. No UI code was changed in this run.
+
+
+## Daily health audit — 2026-10-25 08:12 UTC
+
+### Fresh Vercel and HTTP evidence
+- New Vercel project prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r still reports live: false. Its latest metadata deployment dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft is CANCELED on commit ebd09b9d16e5325cbc043e7bb4221c18a33baa30; the latest successful preview dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym is READY on the same commit with target: null.
+- notsipbook-ten.vercel.app is still assigned to dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm, the older production-target deployment on bf01c86cc91a7132b5232d2c63c824d7be6bb273. The new project's domain list contains only notsipbook-ten.vercel.app; the canonical notsipbook.vercel.app is absent.
+- Fresh authenticated Vercel fetches returned HTTP 200 for preview /welcome, /login, /manifest.webmanifest, /api/v1/platform/runtime, and /api/health; the temporary hostname /api/health also returned HTTP 200. The canonical hostname /welcome and /api/health returned HTTP 200 through the old project's account scope. Health payload reports API notsipbook-api status ok, database ready, Redis ready (probe SET), and TURN configured. This is proxy-level reachability, not proof of the active Railway revision or end-to-end functionality.
+- CRITICAL: anonymous GET /api/v1/auth/session returned HTTP 200 with authenticated: false on the preview, temporary hostname, and canonical hostname. Each response had six ICE-server entries; five included authentication field names (username and credential), with credentialType also present. No values were retained. Main's backend/src/lib/webrtc.ts contains the intended anonymous sanitization (if no userId, return URLs only), so the serving API path has not adopted the fix or the proxy is reaching a different backend; the precise cause is unconfirmed.
+- Vercel grouped runtime errors returned no clusters in the last 24 hours. A 30-minute error/warning/fatal log query returned no records; a one-hour query failed because the Hobby retention window was not available. This is not evidence that all routes are error-free.
+
+### Railway, reliability, and storage limitations
+- Current Railway inventory, deployment history, runtime/HTTP logs, request counts, 5xx rate, latency percentiles, and media-volume inspection could not be fetched: Railway tools returned User input required in this non-interactive run. The two Desktop Commander devices are offline (last seen 34 hours and 713 hours ago). No fresh Railway service state or active API commit is claimed.
+- The historical 2026-10-13 baseline 169/6,909 5xx and missing reel-media ENOENT remain unresolved at the data-integrity level. No read-only volume inventory or recovery evidence was obtained; do not infer recovery from absent recent logs/traffic.
+- Posts, reels, upload/playback, voice-message persistence/playback, and real two-device calls were not tested end to end in this run. No customer-support inbox was connected. No production data, media rows, files, volumes, runtime variables, deployments, credentials, or domain assignments were changed.
+
+### Release decision and next action
+- HOLD. Keep issue #26 open. Do not promote the preview, reassign notsipbook.vercel.app, or retire the old project while anonymous session responses expose TURN authentication fields and Railway/source/volume state cannot be inspected.
+- Restore non-interactive authorized Railway access; inspect the API service source/commit and proxy origin, then deploy the already-audited main fix only with a verified rollback path. Re-test anonymous session sanitization and authenticated calling before proceeding to the critical workflow suite.
+- Production dependency-audit evidence exists for candidate CI run 39926363699, but the new Vercel production target still points to the older frontend deployment. The release gate is not cleared.
+- Mobile /welcome and /login still emit maximum-scale=1, user-scalable=no; keep accessibility issue #31 queued behind the urgent security and critical workflow blockers.
+- This is a point-in-time check; no continuous or ten-minute monitoring was verified.
+
+## Growth Desk refresh — 2026-10-25
+
+### Current opportunity checks (official sources rechecked 25 October)
+- **UNDP timbuktoo HealthTech LaunchPad remains the highest-priority application route.** Applications are rolling; Cohort 2 is planned for December 2026 and exact dates remain unannounced. Eligibility includes an Africa-based/targeting HealthTech startup, working prototype/MVP, committed founding team, defined healthcare challenge and scalability. Programme support is incubation, mentorship, network and investment-readiness—not a guaranteed cash grant or investment. The call does not state an application fee; confirm any travel/participation costs. Official call: https://www.undp.org/rwanda/blog/call-applications-pan-african-timbuktoo-launchpad-healthtech-startups
+- **Villgro MORE HEALTH for Africa Cohort 3 remains listed as an open call** in its official index, but its cohort page shows no closing date and advertises demanding thresholds: roughly US$300k annual revenue, reach of 100,000 people, dedicated team and a US$1M+ fundraising plan. Treat as low fit unless every threshold is evidenced. https://villgroafrica.org/funding_calls/more-health-for-africa-program-mhfa-cohort-3/
+- **coElevate / SFH Access Catalytic Fund** lists a 31 October 2026 deadline (West Africa Time), but the published geography and sector scope is West Africa and WASH/pharmaceutical R&D, with limited adjacent areas. Not a fit for this Rwanda-based professional medical-community platform. Do not prioritize.
+- **Closed routes:** WHO AFRO/TDR 2026–27 Impact Grants closed 15 September 2026; Google for Startups Accelerator: Africa closed 18 March 2026. Do not present these as open.
+- **Investor fit:** Seedstars Africa Ventures explicitly looks for post-revenue companies with demonstrated growth; Launch Africa Ventures prefers commercial pilots and substantial recurring revenue. Keep both on a later-stage watchlist until evidence exists. https://www.seedstars.com/funds/africa-ventures/ and https://www.launchafrica.vc/faqs/
+
+### Updated official cloud-credit / hosting terms
+- **Cloudflare for Startups:** current page advertises US$10k Tier 3 credits for bootstrapped/self-funded startups under US$1M raised. The same page's general qualification list includes a “funded within the last 12 months” condition, so eligibility is ambiguous and should be clarified before applying. It also requires incorporation within 10 years, an active product, a public website/social presence, first-time application and a matching business-domain email. Credits expire after one year; a valid payment method is required and overages may be billed. https://www.cloudflare.com/startups/
+- **AWS Activate:** Founders tier starts at US$1k and selected applicants may receive up to US$5k; Portfolio tier advertises up to US$200k with an Activate Provider Org ID. Eligibility includes pre-Series B, founded within 10 years, paid-tier AWS account and credit-history conditions. Credits are not cash. https://aws.amazon.com/it/startups/credits/
+- **Google Cloud Start:** US$2k for 12 months; requires a digital-native startup with working MVP, clear business model, plans to seek qualifying venture funding soon, founded within 24 months and no prior Google Cloud credits beyond free trial. Approval is discretionary. https://cloud.google.com/startup/pre-funded
+- **Microsoft for Startups:** up to US$200 initially, with higher credits up to US$150k unlocked over time through business verification, active workloads and sustained usage. Do not add unnecessary Azure spend to chase credits. https://learn.microsoft.com/en-us/startups/microsoft-for-startups/getting-started-mfs
+- **Vercel for Startups:** up to US$30k flexible commitment for one year, but requires approved startup-partner affiliation and proof, Series A or earlier, a company website and matching email, a valid payment method, and eligibility within 12 months of the latest funding round. Overage/expiry billing risk remains. https://vercel.com/startups/credits
+- **Railway pricing:** current public docs list Free at US$0/month with US$1 of resource allowance, Hobby US$5/month with US$5 usage included, and Pro US$20/month with US$20 included; usage beyond included amounts is billed. The current NotsipBook account plan and invoice remain unverified. https://docs.railway.com/pricing
+- **Decision:** retain the existing Vercel/Railway architecture. No credits applied for, no provider migration, plan change or spending occurred.
+
+### Provider state verified on 2026-10-25
+- **New Vercel project** `notsipbook`, ID `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r`, under `notsip9@gmail.com`, reports `live=false`. Latest deployment `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` is CANCELED with no production target. Latest READY deployment `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` is preview-only (`target=null`) on commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`. Production-target deployment remains on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- New project domain inventory contains only `notsipbook-ten.vercel.app`; canonical `notsipbook.vercel.app` is absent. Read-only inspection of the old Vercel account now confirms the canonical domain is still attached to old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`. Do not move it until the security and workflow gates pass.
+- GitHub issue #26 remains open as of 2026-10-25. Its latest documented live reproduction (23 October) found anonymous `/api/v1/auth/session` returning TURN authentication fields in ICE-server entries; values were not retained. This run did not repeat the raw endpoint request, and therefore does not claim the exposure is fixed or freshly reproduced. Keep production promotion and canonical-domain cutover on HOLD until the actual serving origin is verified clean and authenticated two-device calling passes. Passing source CI is not proof of live remediation. Issue: https://github.com/notsip9/NotsipBook/issues/26
+- **Railway** project/service/health/log/metrics calls still require interactive input in this scheduled environment. Current Railway health is unconfirmed; last successful inventory is historical only.
+- **Publishing accounts:** vidIQ is authenticated as `danpistondedieumuhanuzi@gmail.com` but returns zero connected YouTube channels. Instagram connected-account list is empty. An Instagram publishing tool exists but cannot be used without an authorized account and exact founder approval; no Facebook publishing connector is available. Nothing was published or scheduled.
+- PR #29 remains an open draft for review and now carries this dated status/research refresh. PR #30 remains the separate operational audit. No production code or configuration was changed.
+
+### Next actions
+1. Resolve and verify issue #26 against the actual serving origin; do not promote the preview.
+2. Restore non-interactive Railway read access and inspect current health, logs and media integrity.
+3. Prepare the timbuktoo fact pack from verified founder/team/company details; no submission claim until the form confirms success.
+4. Keep outreach, ambassador recruitment and public social content as drafts until founder approval and connected accounts are available.
+
+No applications were submitted; no investor, institution or candidate was contacted; no message was sent; no post was published; no agents were hired; no offers, payments, ad spend, domain changes or production infrastructure changes occurred.
+
+
+## Weekly operations review — 2026-10-26 07:46 UTC
+
+### Critical release/security gate — HOLD
+- Fresh unauthenticated GETs to `/api/v1/auth/session` on the current Vercel preview hostname, the new project's production-target hostname, and canonical `notsipbook.vercel.app` each returned HTTP 200 with `authenticated: false`. Each response contained six ICE-server entries; five included the field names `username` and `credential`, and one included `credentialType`. Credential values were not copied or logged.
+- The current `main` source in `backend/src/lib/webrtc.ts` contains anonymous-session sanitization that should return ICE URLs only, but the live response still includes authentication fields. The exact serving API deployment/proxy origin is not yet confirmed. Treat this as an active response-exposure incident; the root cause remains unconfirmed.
+- This is distinct from rotating TURN credentials. Do not repeat credential rotation as the sole remediation. Identify the actual serving API origin/revision, ensure anonymous responses contain only URLs, and then verify authenticated call setup before release.
+- GitHub issue #26 remains open. Do not promote the preview, reassign `notsipbook.vercel.app`, or retire the old project until the live response is sanitized and the critical authenticated workflows pass.
+
+### Vercel, health probes, and build state
+- Vercel team `notsipbook` remains on Hobby; the new project reports `live=false`.
+- Latest deployment metadata `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` is CANCELED on commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`. Latest successful preview `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` is READY on that commit with no production target. The latest production-target deployment remains `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- New project domains still contain only `notsipbook-ten.vercel.app`. The successful preview alias is `notsipbook-git-main-notsipbook.vercel.app`; `notsipbook-ten.vercel.app` remains assigned to the older production-target deployment. A fresh old-account read confirms canonical `notsipbook.vercel.app` is still attached to old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`.
+- Fresh GET probes to `/api/health` on the preview, production-target hostname, and canonical hostname returned HTTP 200 with API status `ok`, database `ready`, Redis `ready`, and TURN configured. These probes establish reachability only, not source revision or critical workflow health.
+- Vercel's grouped runtime-error view returned no clusters in the selected last-24-hour window. This is not proof of zero errors across all routes or workflows.
+- `package.json` pins pnpm 11.9.0 while `vercel.json` still pins pnpm 9.14.4. PR #28 proposes only the pin alignment; CI run #151 passed on its head `5fef518177d57bb26c9e20d7cb55cb6244f61dde`, but the PR remains a draft/unmerged. Keep the production target unchanged while the security release gate is open.
+- GitHub's combined-status endpoint returned no status records for current main commit `0b2c938cf1c99376a44886471776353c7e569a49`; that empty response is not a failing CI result. Production dependency-audit, migration, unit-test, source-validation and build evidence remains tied to candidate CI run `39926363699`, not to a live production deployment.
+
+### Railway, media, backup, cost, and support limits
+- Railway project/environment status, deployments, logs, metrics, and volume inventory again returned `User input required` in this non-interactive run. No current Railway revision or current metrics are claimed. The public API health probe is positive, but it does not identify which Railway commit is serving requests.
+- Historical media baseline remains 3 failures among 14 upload requests in the prior 7-day sample, p95 1.804 seconds, and an unresolved missing reel-media object from 13 October. No fresh upload timing or end-to-end media recovery test was possible. User-reported slow larger-video uploads remain open.
+- Authentication/login, post/reel publishing, media upload/playback, voice-message persistence/playback, messaging reconnects, and real two-device calls were not tested end to end in this run.
+- Repository backup scripts exist, but no provider evidence of scheduled backups or a successful restore test was obtained. Vercel billing lookup returned `costs_not_found`; Railway billing/volume utilization could not be inspected. Actual spend and storage usage remain unknown.
+- Live `/welcome` and `/login` HTML still declares `maximum-scale=1, user-scalable=no`, preventing user zoom. Track under issue #31 after the active security and workflow gates.
+- No support inbox/CRM/email connector was available to inspect customer complaints. vidIQ is authenticated as `danpistondedieu@gmail.com`, with zero connected YouTube channels and zero connected Instagram accounts; no Facebook publishing connector is available.
+
+### Funding/content refresh and next actions
+- MIT Solve 2027 Global Health Challenge is accepting submissions until 6 November 2026 at 12:00 EST (19:00 Kigali). Review the fit only if a defensible healthcare-workforce use case, implementation plan, and evidence can be supplied. Hult Prize registration is available for teams of 2–4 currently enrolled degree-seeking students, with all members meeting the age requirement by 28 February 2027; verify the final submission deadline in the portal.
+- timbuktoo HealthTech LaunchPad applications remain rolling for Cohort 2 planned for December 2026. Its current call does not guarantee a cash grant or investment. Other opportunities and drafts are in `docs/GROWTH_DESK_RESEARCH_2026-10-23.md`.
+- Next actions, in order: (1) restore authorized non-interactive Railway read access; (2) identify the serving API origin/revision and remove anonymous ICE authentication fields without exposing or repeating credentials; (3) repeat the sanitized anonymous response check and verify authenticated two-device calls; (4) run disposable-account login/session and critical media/messaging workflows; (5) verify backups/restore and actual cost/volume use; (6) only then promote a tested production deployment and consider canonical-domain reassignment; (7) address mobile zoom/accessibility; (8) review the 6 November MIT Solve deadline only if the required evidence and founder facts are ready.
+- No production code, runtime variables, credentials, data, media, volumes, deployment targets, domains, billing plans, or account connections were changed. No applications or messages were submitted/sent, no content was published, and no agent was hired. This is a point-in-time review, not continuous monitoring.
+
+
+## Follow-up live checks — 2026-10-26 08:26 UTC
+
+### Fresh Vercel and HTTP evidence
+- Inspected new project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` under the `notsip9@gmail.com` team. Project metadata still says `live: false`.
+- Latest deployment `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` is CANCELED (source `ebd09b9`, no target). Latest successful deployment `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` is READY on `ebd09b9`, but target is `null`. The existing production-target deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` remains READY on older commit `bf01c86`.
+- Fresh authenticated Vercel fetches returned HTTP 200 for preview `/welcome`, preview `/api/health`, temporary hostname `/api/health`, and the anonymous `/api/v1/auth/session` on both preview and temporary hostname. Health fields report API `ok`, database `ready`, Redis `ready`, and TURN configured.
+- Both anonymous session responses report `authenticated: false`, six ICE-server entries, and authentication field names on five entries. The field names include `username`, `credential`, and `credentialType`; **no values are copied into this document**. Treat the currently exposed TURN values as compromised. After the live response is sanitized, revoke/rotate those exposed values and verify the new configuration; this is new evidence of active exposure, not a claim that the previous rotation never occurred.
+- Main source inspection confirms `backend/src/lib/webrtc.ts` strips authentication fields when `userId` is absent, and the anonymous `/auth/session` route calls `buildRuntimeConfig()` without a user. The serving API is therefore stale or the Vercel proxy reaches a different backend/source revision; exact cause remains unverified.
+- Canonical `notsipbook.vercel.app` is verified on the old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`; the new project's domain inventory does not include it. Follow-up fetches using the old account returned HTTP 200 for canonical `/welcome` and `/api/health` (API `ok`, database `ready`, Redis `ready`, TURN configured). Canonical anonymous `/api/v1/auth/session` also returned HTTP 200 with `authenticated: false`, six ICE-server entries, and auth field names on five entries (`username`, `credential`, `credentialType`). No credential values were recorded.
+- Vercel grouped runtime-error query returned no clusters for 24 hours. The 30-minute grouped log query returned an empty result. These are limited observations, not proof of zero application errors.
+
+### Railway, reliability, and storage
+- Railway project/environment status, deployment inventory, logs, HTTP metrics, latency percentiles, and volume inventory all returned “User input required” in this non-interactive run. Desktop Commander devices are offline. No fresh direct Railway/API service state or storage integrity claim is made.
+- Current 5xx rate and latency are unavailable. The historical 13 October baseline `169/6,909` remains unresolved as a recovery claim.
+- The missing reel-media ENOENT incident remains open; the media volume and referenced object were not inspected. No media rows, files, volumes, or production data were changed.
+- Authenticated login/session, posts/reels, upload/playback, voice-message workflows, and real two-device calls remain unverified end to end. No support inbox was connected; no external replies were sent.
+
+### Release decision
+- **HOLD.** Keep issue #26 open; do not promote a deployment, move the canonical domain, or delete the old Vercel project.
+- Restore authorized non-interactive Railway access; inspect the active API source/commit, service origin, logs and media volume read-only. Deploy the already-audited main fix only after confirming the intended service and rollback path; then repeat the anonymous response test and authenticated calling checks.
+- Exact candidate CI run `39926363699` has a successful `Validate, Test, Build` job. Passing source CI does not clear the live exposure while the serving response remains vulnerable.
+- No production deployments, runtime variables, credentials, data, media, volumes, domain assignments, or billing settings were changed in this run. This is a point-in-time check, not continuous monitoring.
+
+
+## Daily production health — 2026-10-27 07:50 UTC
+
+### Fresh Vercel evidence
+- New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` reports `live: false`. Latest project deployment `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` is `CANCELED`; latest successful preview `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` is `READY`, source commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`, target `null`.
+- Preview `/welcome` and health routes through the temporary/canonical hosts returned HTTP 200. Health payload reports API `ok`, database `ready`, Redis `ready`, and TURN configured. These are reachability checks, not end-to-end workflow proof.
+- New project's verified domain list contains `notsipbook-ten.vercel.app`; the successful preview alias is `notsipbook-git-main-notsipbook.vercel.app`. The temporary hostname is still an alias of production-target deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- The canonical `notsipbook.vercel.app` is verified on old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`; it is not attached to the new project. Old project's welcome and health routes returned HTTP 200.
+- Fresh anonymous `/api/v1/auth/session` tests against the successful preview, temporary hostname, and canonical hostname returned HTTP 200 with `authenticated: false`, six ICE-server entries, and authentication field names on five entries. Values were deliberately not recorded here. Treat the currently configured TURN authentication material as exposed. The source helper on `main` sanitizes anonymous ICE config, so the serving API is stale or the proxy reaches another backend; cause not confirmed.
+- Vercel aggregated runtime errors: none in the last 24 hours. Runtime logs: no error/warning/fatal records in the last 30 minutes. This does not clear the reproducible response exposure.
+
+### Railway and media
+- Direct Railway calls for environment status, environment/service inventory, deployments, request counts, error rate, latency, logs and resource metrics all returned `User input required` in this non-interactive run. No fresh Railway state is claimed. The last successful inventory on 21 October reported API/Postgres/Redis online; treat it as historical only.
+- Current API 5xx rate and latency are unavailable. Historical 13 October baseline `169/6,909` remains unresolved as a recovery claim. No fresh request traffic is enough to establish sustained recovery.
+- The missing reel-media ENOENT incident remains unresolved at byte-integrity level. No read-only volume inventory was possible; no media rows, files, volumes, or production data were changed.
+- Authenticated post/reel publishing, upload/playback, voice-message persistence/playback, and real two-device calls were not tested end to end.
+
+### Release gate and next actions
+- CI run `39926363699` passed for candidate `ebd09b9`, including production dependency audit and build, but the preview is not a production target and the live API still exposes ICE authentication fields. Keep issue #26 open; do not promote Vercel or move the canonical alias yet.
+- Obtain authorized non-interactive Railway access; confirm API source/commit and proxy origin. Deploy the already-audited backend fix with a rollback path, verify anonymous responses contain URLs only, then rotate/revoke exposed TURN credentials and test authenticated/two-device calls.
+- Inspect media volume read-only and establish whether the missing reel can be recovered. Complete critical smoke tests, then promote the new Vercel deployment and move the canonical domain only after gates pass. Retire the old project only after canonical-host tests pass.
+- The current welcome HTML still disables mobile browser zoom (`maximum-scale=1, user-scalable=no`); issue #31 remains lower priority than security and workflow verification.
+- No production deployment, environment variable, credential, media, volume, domain, or billing setting was changed in this run. This is point-in-time inspection, not continuous monitoring.
+
+
+### Source-path cross-check — 2026-10-27
+- Read `backend/src/modules/auth/routes.ts` on `main` (blob `0142f9f328f0195926e2bf2f4e1b6f7208f716d3`): the unauthenticated `GET /auth/session` branch calls `buildRuntimeConfig()` with no user ID.
+- Read `backend/src/lib/webrtc.ts` on `main` (blob `77fb5f6546a327cea82dc22ac109f5fa6480c93d`): `buildRuntimeIceServers(undefined, ...)` maps configured ICE entries to `{ urls }` only. The observed live response contradicts both current source paths. Prioritize verifying the actual Railway deployment source/commit and proxy origin; do not assume a Vercel-only issue.
