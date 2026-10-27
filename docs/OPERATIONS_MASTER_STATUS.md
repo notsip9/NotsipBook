@@ -469,3 +469,8 @@ No applications were submitted; no investor, institution or candidate was contac
 - Inspect media volume read-only and establish whether the missing reel can be recovered. Complete critical smoke tests, then promote the new Vercel deployment and move the canonical domain only after gates pass. Retire the old project only after canonical-host tests pass.
 - The current welcome HTML still disables mobile browser zoom (`maximum-scale=1, user-scalable=no`); issue #31 remains lower priority than security and workflow verification.
 - No production deployment, environment variable, credential, media, volume, domain, or billing setting was changed in this run. This is point-in-time inspection, not continuous monitoring.
+
+
+### Source-path cross-check — 2026-10-27
+- Read `backend/src/modules/auth/routes.ts` on `main` (blob `0142f9f328f0195926e2bf2f4e1b6f7208f716d3`): the unauthenticated `GET /auth/session` branch calls `buildRuntimeConfig()` with no user ID.
+- Read `backend/src/lib/webrtc.ts` on `main` (blob `77fb5f6546a327cea82dc22ac109f5fa6480c93d`): `buildRuntimeIceServers(undefined, ...)` maps configured ICE entries to `{ urls }` only. The observed live response contradicts both current source paths. Prioritize verifying the actual Railway deployment source/commit and proxy origin; do not assume a Vercel-only issue.
