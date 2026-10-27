@@ -445,3 +445,27 @@ No applications were submitted; no investor, institution or candidate was contac
 - Restore authorized non-interactive Railway access; inspect the active API source/commit, service origin, logs and media volume read-only. Deploy the already-audited main fix only after confirming the intended service and rollback path; then repeat the anonymous response test and authenticated calling checks.
 - Exact candidate CI run `39926363699` has a successful `Validate, Test, Build` job. Passing source CI does not clear the live exposure while the serving response remains vulnerable.
 - No production deployments, runtime variables, credentials, data, media, volumes, domain assignments, or billing settings were changed in this run. This is a point-in-time check, not continuous monitoring.
+
+
+## Daily production health — 2026-10-27 07:50 UTC
+
+### Fresh Vercel evidence
+- New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` reports `live: false`. Latest project deployment `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` is `CANCELED`; latest successful preview `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` is `READY`, source commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`, target `null`.
+- Preview `/welcome` and health routes through the temporary/canonical hosts returned HTTP 200. Health payload reports API `ok`, database `ready`, Redis `ready`, and TURN configured. These are reachability checks, not end-to-end workflow proof.
+- New project's verified domain list contains `notsipbook-ten.vercel.app`; the successful preview alias is `notsipbook-git-main-notsipbook.vercel.app`. The temporary hostname is still an alias of production-target deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- The canonical `notsipbook.vercel.app` is verified on old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`; it is not attached to the new project. Old project's welcome and health routes returned HTTP 200.
+- Fresh anonymous `/api/v1/auth/session` tests against the successful preview, temporary hostname, and canonical hostname returned HTTP 200 with `authenticated: false`, six ICE-server entries, and authentication field names on five entries. Values were deliberately not recorded here. Treat the currently configured TURN authentication material as exposed. The source helper on `main` sanitizes anonymous ICE config, so the serving API is stale or the proxy reaches another backend; cause not confirmed.
+- Vercel aggregated runtime errors: none in the last 24 hours. Runtime logs: no error/warning/fatal records in the last 30 minutes. This does not clear the reproducible response exposure.
+
+### Railway and media
+- Direct Railway calls for environment status, environment/service inventory, deployments, request counts, error rate, latency, logs and resource metrics all returned `User input required` in this non-interactive run. No fresh Railway state is claimed. The last successful inventory on 21 October reported API/Postgres/Redis online; treat it as historical only.
+- Current API 5xx rate and latency are unavailable. Historical 13 October baseline `169/6,909` remains unresolved as a recovery claim. No fresh request traffic is enough to establish sustained recovery.
+- The missing reel-media ENOENT incident remains unresolved at byte-integrity level. No read-only volume inventory was possible; no media rows, files, volumes, or production data were changed.
+- Authenticated post/reel publishing, upload/playback, voice-message persistence/playback, and real two-device calls were not tested end to end.
+
+### Release gate and next actions
+- CI run `39926363699` passed for candidate `ebd09b9`, including production dependency audit and build, but the preview is not a production target and the live API still exposes ICE authentication fields. Keep issue #26 open; do not promote Vercel or move the canonical alias yet.
+- Obtain authorized non-interactive Railway access; confirm API source/commit and proxy origin. Deploy the already-audited backend fix with a rollback path, verify anonymous responses contain URLs only, then rotate/revoke exposed TURN credentials and test authenticated/two-device calls.
+- Inspect media volume read-only and establish whether the missing reel can be recovered. Complete critical smoke tests, then promote the new Vercel deployment and move the canonical domain only after gates pass. Retire the old project only after canonical-host tests pass.
+- The current welcome HTML still disables mobile browser zoom (`maximum-scale=1, user-scalable=no`); issue #31 remains lower priority than security and workflow verification.
+- No production deployment, environment variable, credential, media, volume, domain, or billing setting was changed in this run. This is point-in-time inspection, not continuous monitoring.
