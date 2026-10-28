@@ -259,3 +259,27 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - The new Vercel project remains `live: false`; the successful code preview is READY with no production target. The current production-target deployment remains on older commit `bf01c86`. Canonical `notsipbook.vercel.app` is still verified on old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`; its `/welcome` returned HTTP 200. No aliases were moved.
 - Railway's authenticated connector still requires interactive input for deployment inventory, logs, metrics and volume inspection. API health is accessible through the Vercel rewrite, but the active Railway commit, fresh 5xx/latency rates and media-volume integrity remain unverified. Keep the historical 13 October `169/6,909` 5xx baseline and missing reel-media ENOENT incident open.
 - Decision remains **HOLD**: do not promote the preview, change canonical-domain ownership or retire the old project until the live anonymous response is sanitized, authenticated calling and critical workflows pass, and storage integrity is assessed read-only.
+
+## Daily health audit — 2026-10-28 07:42 UTC (fresh Vercel/GitHub checks; Railway administrative reads blocked)
+
+### Verified frontend, deployment, and domain state
+- New Vercel project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` still reports `live: false`. Project metadata's latest-deployment pointer is canceled deployment `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft`; the latest successful preview is `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym`, READY on `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`, `target: null`. The current production-target deployment remains `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- Recent GitHub commits after the security merge are documentation-only; latest inspected main commit is `0b2c938cf1c99376a44886471776353c7e569a49`. The merged source helper `backend/src/lib/webrtc.ts` strips ICE auth fields for anonymous sessions. Workflow run `39926363699` has a successful `Validate, Test, Build` job, including the production dependency audit per the existing release-gate evidence.
+- New project domain list includes `notsipbook-ten.vercel.app`; alias inspection confirms that temporary hostname is still on the older production-target deployment, while the successful preview has only `notsipbook-git-main-notsipbook.vercel.app`. Canonical `notsipbook.vercel.app` is still verified on old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`. No alias or project was changed.
+
+### Fresh HTTP/security verification — 2026-10-28 07:42 UTC
+- `/api/health` returned HTTP 200 on the preview, temporary hostname, and canonical hostname. Sanitized health fields: API `ok`, database `ready`, Redis `ready`, TURN configured. Canonical hostname was fetched with the old account connection.
+- Unauthenticated GET `/api/v1/auth/session` returned HTTP 200 with `authenticated: false` on all three hostnames. Each response contained six ICE-server entries; five included authentication fields (`username` and `credential`), and one also included `credentialType`. No credential values were retained in this report. **The live exposure persists despite the merged source fix and successful CI. Treat the currently configured TURN material as exposed.**
+- Vercel grouped runtime-error query returned no clusters for 24 hours. A 30-minute error/fatal runtime-log query returned no logs; a one-hour query failed due to Hobby-plan retention. These are limited observations, not proof of no errors.
+
+### Railway and media limits
+- Current Railway environment inventory, service status, deployment list, and service list all returned `User input required` in this non-interactive run. No fresh direct status for API/PostgreSQL/Redis, current 5xx/latency metrics, Railway logs, or media-volume contents is claimed. The API health response above is only via Vercel proxy.
+- The historical 2026-10-13 baseline of `169/6,909` 5xx and missing reel-media `ENOENT` remain unresolved as recovery/integrity claims. No read-only volume inventory was obtained; missing media bytes are not verified or recovered. Do not delete or rewrite media rows, files, volumes, or production data.
+
+### Release decision and next actions
+- **HOLD:** do not promote the preview, change canonical alias ownership, or retire the old project. Issue [#26](https://github.com/notsip9/NotsipBook/issues/26) remains open. A passing source audit is not production release clearance.
+- Restore authorized non-interactive Railway access; inspect the active API source/deployment and Vercel proxy origin. Deploy the sanitized backend only after confirming the intended service and rollback path, then rotate/revoke exposed TURN material and verify anonymous responses contain ICE URLs only plus authenticated calling/two-device setup.
+- Inspect media storage read-only and establish whether the missing reel is recoverable. Run authenticated login, publishing, media upload/playback, voice, and two-device call smoke tests on the intended release.
+- Only after those gates pass, promote the verified Vercel candidate, move `notsipbook.vercel.app`, repeat canonical-host smoke tests, and then provide the old-project deletion confirmation link for founder action.
+- No production deployment, credentials, data, media, volumes, or domain assignments were changed in this run. No continuous monitoring is claimed.
+
