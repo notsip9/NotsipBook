@@ -484,3 +484,48 @@ A fresh anonymous request to the canonical session endpoint on 27 October return
 
 ### Execution record
 No applications submitted, external messages sent, investors/institutions/candidates contacted, agents hired, offers made, payments initiated, ads purchased, content published, domains changed, credentials changed, or production infrastructure/data modified.
+
+
+---
+
+## Growth Desk refresh — 28 October 2026
+
+### Best current route: MIT Solve 2027 Global Health Challenge
+**Deadline: 6 November 2026, 12:00 EST / 19:00 Kigali time (UTC+2).** The official page remains open. The challenge is relevant only if NotsipBook can substantiate a specific healthcare-workforce or care-continuity problem and a feasible plan; general professional social networking alone may be a weak fit. The challenge accepts Prototype, Pilot, Growth and Scale stages, but not Concept stage for the Global Challenge. A functioning but not publicly launched product may fit Prototype if that accurately describes actual availability. Do not imply user traction or clinical impact without evidence.
+
+Funding wording matters: selected Global Challenge Solver teams receive a US$10,000 grant, and the 2027 Global Health page says each selected Health team is guaranteed at least US$25,000 through additional Collegium prize funding. State this as a minimum for selected Health teams, not as a promised award or a sum available to every applicant. The page lists a >US$1M prize pool, a nine-month programme and an approximate 25-hour commitment; selected teams are also expected to attend Solver Orientation in Cambridge and Challenge Finals in New York. No application fee is stated on the official page; confirm any participation and travel costs.
+
+Official page/application: https://solve.mit.edu/index.php/challenges/2027-global-health-challenge
+
+### Other opportunities and exclusions
+- **UNDP timbuktoo HealthTech LaunchPad:** rolling; submissions now considered for December 2026 Cohort 2 onward. Requires Africa-based/targeting startup, working MVP/prototype, committed team, clear healthcare problem and scale potential. Incubation/mentorship/investor readiness, not a guaranteed cash grant. https://www.undp.org/rwanda/blog/call-applications-pan-african-timbukkoo-launchpad-healthtech-startups
+- **Villgro MORE HEALTH for Africa Cohort 3:** official open-call index lists the call, but the cohort page has no visible closing date and high revenue/reach/team/fundraising thresholds; low priority unless every requirement is evidenced. https://villgroafrica.org/news-events/funding-calls/
+- **coElevate Fund 2 Cycle 2:** closes 31 October 2026, but the active WASH/Pharma R&D cycle targets registered West African ventures; not a suitable fit for Rwanda-based NotsipBook. https://coelevate.sfhaccess.com/
+- **Closed:** WHO AFRO/TDR Impact Grants deadline was 15 September 2026; Google for Startups Accelerator: Africa 2026 deadline was 18 March 2026.
+
+### Cloud credits: updated official terms
+- **Cloudflare for Startups:** up to US$350,000 across tiers; Tier 3 is US$10,000 with no minimum funding. However, the general eligibility checklist also requires a publicly accessible website, public social presence, a for-profit business email matching the domain, and funding within the last 12 months. Because NotsipBook is pre-public-launch and the production security gate is unresolved, do not assume eligibility or make the site public just to qualify. Clarify the interaction between the Tier 3 bootstrapped/self-funded rule and the general funding criterion. https://www.cloudflare.com/startups/
+- **AWS Activate:** Founders begins at US$1,000; selected self-funded applicants may receive up to US$5,000. Portfolio tier offers up to US$200,000 with an Activate Provider Org ID. Paid-tier AWS account required. https://aws.amazon.com/it/startups/credits/
+- **Google Cloud Start:** US$2,000 valid for 12 months; working MVP, clear business model, startup founded within 24 months and no previous Google Cloud credits beyond trial required. https://cloud.google.com/startup/pre-funded
+- **Microsoft for Startups:** US$200 starter credits; up to US$150,000 may be available via the investor-network path. Eligibility, payment details and pay-as-you-go conversion must be checked; set spend controls. https://learn.microsoft.com/en-us/startups/microsoft-for-startups/application
+- **Vercel for Startups:** up to US$30,000 flexible commitment, subject to approved-partner proof, first-time credit status, funding/timing rules and a payment method. https://vercel.com/startups/credits
+- **Railway:** Free plan includes US$1 resource allowance for experimentation; Hobby US$5/month includes US$5 of usage; Pro US$20/month includes US$20 of usage, with overages. Retain current stack pending measured cost and reliability data. https://docs.railway.com/pricing
+
+### Investor fit and partner discovery
+- **Africa Health Ventures:** seed-stage African healthcare fund; explicitly says “scale, not pilots.” Watchlist; prepare a concise scale thesis and evidence before applying. https://africahealthventures.com/
+- **Seedstars Africa Ventures:** initial US$250k–US$2m; prefers post-revenue companies with demonstrated growth. Defer until revenue/growth evidence exists. https://www.seedstars.com/funds/africa-ventures/
+- **Launch Africa Ventures:** official FAQ prefers US$25k net MRR and 10%+ monthly growth; usually avoids pre-revenue companies absent transformational IP. Defer. https://www.launchafrica.vc/faqs/
+- **Rwanda discovery routes:** NHIC offers a visit and dataset-access request route; RHIA and RMA can be considered for professional discovery. These are not confirmed pilot/funding programmes. UGHE, King Faisal Hospital Rwanda and Partners In Health/Inshuti Mu Buzima remain exploratory, uncontacted possibilities only. Use synthetic data and obtain written institutional permission for any demonstration. https://nhic.moh.gov.rw/ ; https://rhia.rw/ ; https://rma.rw/contact
+
+### Draft outreach, ambassador recruitment and organic campaign
+The existing tailored investor/partner outreach drafts, ambassador expression-of-interest brief and application questions, plus YouTube/Instagram/Facebook captions and short-video scripts remain available in this report. Keep them unpublished. No claims of traction, partnerships, regulatory status, compliance or clinical outcomes are authorized without evidence.
+
+### Account and production check
+- vidIQ account authenticated as `danpistondedieu@gmail.com`; zero YouTube channels connected. Instagram connected-account list empty. No Facebook publishing connector available. No content published or scheduled.
+- Fresh Vercel metadata: new project remains `live:false`; latest deployment is CANCELED; latest READY deployment is preview-only on `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`; production target remains on older `bf01c86cc91a7132b5232d2c63c824d7be6bb273`. New project lists `notsipbook-ten.vercel.app`; old project metadata lists canonical `notsipbook.vercel.app`.
+- Last direct anonymous session-endpoint check recorded in the master status is 28 October 07:42 UTC and still showed ICE-server authentication fields in an unauthenticated response. This run did not repeat that raw request. Treat as unresolved; issue #26 remains open. Vercel grouped runtime-error query found no clusters in 24h, which does not clear the security issue. Combined-status queries for the inspected main and PR-head commits returned no status records.
+- Railway inventory/status tools returned “User input required” in the non-interactive run; current Railway health, recent HTTP metrics/logs and media integrity remain unconfirmed.
+- **Release hold remains:** sanitize the actual serving backend/proxy, verify anonymous responses expose ICE URLs only, then revoke/rotate affected TURN material and test authenticated two-device calls plus login/post/media/voice workflows. Inspect media storage read-only. Do not promote, cut over the canonical domain, delete the old project or launch public marketing before these gates pass.
+
+### Execution record
+No application submitted, external message sent, investor/institution/candidate contacted, agent hired, offer made, payment initiated, advertisement purchased, content published, domain/credential changed, production deployment performed, or production data mutated.
