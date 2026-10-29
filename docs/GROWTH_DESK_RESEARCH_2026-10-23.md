@@ -529,3 +529,81 @@ The existing tailored investor/partner outreach drafts, ambassador expression-of
 
 ### Execution record
 No application submitted, external message sent, investor/institution/candidate contacted, agent hired, offer made, payment initiated, advertisement purchased, content published, domain/credential changed, production deployment performed, or production data mutated.
+
+
+## Official-source refresh and action pack — 2026-10-29
+
+### Decision-ranked funding routes
+1. **MIT Solve — 2027 Global Health Challenge**: open until **6 November 2026, 12:00 EST / 19:00 Kigali**. Prototype-stage solutions can apply. The challenge prioritizes continuity of care, frontline health-worker support and equitable primary care; a general professional network alone is not enough. Solver teams receive US$10,000; selected Global Health teams receive additional Collegium funding guaranteeing at least US$25,000. Selection is not guaranteed. The published Solver commitment includes about 25 hours across nine months and four-day in-person events in Cambridge and New York; budget travel/participation costs before accepting a place. No application fee was identified on the official page.
+   - Official call/application: https://solve.mit.edu/index.php/challenges/2027-global-health-challenge
+   - Required truthful evidence pack: working product walkthrough using synthetic accounts/data; clearly stated current stage (prototype unless consistent availability can be proven); specific workforce/care-coordination problem; intended beneficiaries and Rwanda/Africa context; feasible privacy-first pilot plan; measurable process outcomes rather than claimed clinical outcomes; verified founder/team facts. Do not claim adoption, revenue, regulatory status, compliance, institutional partnerships or clinical effectiveness without evidence.
+   - Proposed discovery test only (not a current pilot): a time-limited usability session with invited clinicians/medical students using synthetic workflows, no patient records and no clinical-system access; agree permission, scope, consent, success criteria and exit plan before running it.
+
+2. **UNDP timbuktoo HealthTech LaunchPad**: rolling application for Cohort 2 (planned December 2026; dates TBA) and later cohorts. Eligible African health-tech startup with MVP, committed founding team, clearly defined healthcare challenge and scalability. Offers up to 12 months of hybrid incubation, mentoring and ecosystem access; no direct grant/investment is guaranteed. No application fee is stated; clarify travel/participation costs. Official call: https://www.undp.org/rwanda/blog/call-applications-pan-african-timbukkoo-launchpad-healthtech-startups. Application: https://airtable.com/appYbpSCCV1VosC1M/pagMQfKHj9mIYPFyN/form.
+
+3. **Villgro Africa / MORE HEALTH for Africa Cohort 3**: listed as open in the official call index, but no closing date is displayed. Up to €80,000 grant is advertised. Published thresholds (approximately US$300,000 annual revenue, 100,000 people reached, dedicated team, plan to raise US$1M+ in the next year) make this a poor current fit unless evidence meets them. Official page: https://villgroafrica.org/funding_calls/more-health-for-africa-program-mhfa-cohort-3/.
+
+4. **Not suitable now**: coElevate's 31 October cycle targets registered West African WASH/pharmaceutical R&D ventures, not a Rwanda-based general medical-community platform. Official call: https://coelevate.sfhaccess.com/.
+
+### Credits and low-cost stack
+- Cloudflare for Startups: up to US$350,000 across tiers; Tier 3 lists US$10,000 for bootstrapped/self-funded startups under US$1M raised. The page also requires a live public website, public social presence, a matching business-domain email and funding within the past 12 months, making eligibility unclear before launch. Credits are usage-based, not cash; post-credit charges can apply. https://www.cloudflare.com/startups/
+- AWS Activate Founders: starts at US$1,000; selected self-funded applicants up to US$5,000. Paid-tier AWS account, founded within 10 years and other programme conditions apply. https://aws.amazon.com/it/startups/credits/
+- Google Cloud Start: US$2,000/12 months for eligible MVP-stage startups founded within 24 months with a clear model and no previous credits beyond trial. https://cloud.google.com/startup/pre-funded
+- Microsoft for Startups: up to US$150,000 Azure credits over time for eligible startups, tied to verified progress and usage. https://learn.microsoft.com/en-us/startups/benefits
+- Vercel for Startups: up to US$30,000; requires approved partner affiliation/proof and a payment method; overage and expiry exposure must be understood. https://vercel.com/startups/credits
+- Railway: Free $1 resource allowance/month; Hobby $5/month including $5 usage; Pro $20/month including $20 usage; overages are billed. https://docs.railway.com/pricing/plans
+- Vercel Hobby is non-commercial personal use only; commercial use requires Pro or Enterprise. Check the actual NotsipBook team plan and terms before commercial launch. https://vercel.com/docs/limits/fair-use-guidelines#commercial-usage
+- Recommendation: no migration, plan change or spending. Compare actual bills and architecture before choosing any credit route.
+
+### Institutional discovery and investors
+Potential discovery routes only; no open NotsipBook-specific pilot call, endorsement, partnership or grant was verified:
+- National Health Intelligence Center: https://nhic.moh.gov.rw/ — official health-intelligence portal and dataset/visit request routes, not a confirmed startup pilot fund.
+- Rwanda Health Informatics Alliance: https://rhia.rw/about-us/ — digital-health, interoperability and data-governance feedback.
+- Rwanda Medical Association: https://rma.rw/contact — clinician-workflow feedback.
+- University of Global Health Equity Innovation Center: https://ughe.org/innovation-center/ — academic feedback.
+- King Faisal Hospital Rwanda: https://kfh.rw/contact/ — ask which team handles digital/workforce innovation discovery.
+- Partners In Health / Inshuti Mu Buzima: https://www.pih.org/country/rwanda — possible workforce/learning discovery, not a confirmed pilot.
+- Africa Health Ventures: https://africahealthventures.com/ — healthcare-focused early-stage investor; assess stage fit before applying.
+- Seedstars Africa Ventures: https://www.seedstars.com/funds/africa-ventures/ — publishes US$250k–US$2M initial investments and explicitly prefers post-revenue businesses with demonstrated growth; deprioritize until demand/revenue evidence exists.
+- Launch Africa Ventures: https://www.launchafrica.vc/faqs/ — published requirements include commercial evidence and substantial recurring revenue; later-stage watchlist only.
+
+### Additional tailored investor drafts — NOT SENT
+**Seedstars stage-fit inquiry**
+> Subject: Stage-fit question — NotsipBook, Rwanda
+>
+> Hello Seedstars Africa Ventures team,
+>
+> I am checking stage fit for NotsipBook, a working but not-yet-publicly-launched verification-gated medical-community platform based in Rwanda. I see your published criteria emphasize products in strong demand and post-revenue companies with demonstrated growth. We do not want to imply revenue, traction or market validation that has not been verified.
+>
+> Would you recommend returning once we can substantiate demand and commercial evidence, or is there a suitable earlier-stage route to review? This is an exploratory, nonbinding inquiry only.
+>
+> Kind regards,  
+> NotsipBook founder
+
+**Africa Health Ventures stage-fit inquiry**
+> Subject: Early-stage fit inquiry — NotsipBook
+>
+> Hello Africa Health Ventures team,
+>
+> I am exploring whether NotsipBook may fit your healthcare investment mandate. It is a working, not-yet-publicly-launched platform designed for professional communication, collaboration and learning across the medical community. We are not claiming institutional pilots, revenue, clinical outcomes or regulatory/compliance status that we cannot substantiate.
+>
+> Could you advise what evidence of team commitment, demand and business-model validation you require before considering a pre-launch company?
+>
+> This is an exploratory, nonbinding inquiry only.
+>
+> Kind regards,  
+> NotsipBook founder
+
+These drafts are for founder review only. No investor or institution has been contacted.
+
+### Ambassador and campaign materials
+- The existing expression-of-interest brief and 11 application questions remain in this report. They expressly promise no job, commission, equity, compensation or future role; require no patient data, passwords, ID documents or bank details; and prohibit unauthorized claims or spending.
+- The existing three-post campaign and 20–25 second scripts remain draft-only. Use synthetic/mock screens only, no patient information, and no claim of launch/traction/partnership/compliance. Example caption: “NotsipBook is preparing for its next stage: a verification-gated professional community designed for the medical community. We are gathering feedback on the professional workflows that matter most. Please do not post patient-identifying information in comments.”
+- Current publishing check: vidIQ authenticated as danpistondedieu@gmail.com; zero YouTube channels connected; zero Instagram accounts connected; no Facebook publishing connector. Nothing was published or scheduled.
+
+### Production/release evidence — 2026-10-29
+- Live GET /api/v1/auth/session on canonical and temporary Vercel hostnames returned HTTP 200 with authenticated=false and six ICE-server entries; five contained username/credential fields and one credentialType. Values were not retained. This confirms the anonymous TURN-field exposure remains active on both tested hosts.
+- GET /api/health returned HTTP 200 on both hosts; database and Redis reported ready. This does not prove critical workflows work.
+- New Vercel project still reports live=false; newest deployment is CANCELED; latest READY deployment is preview-only; production-target deployment remains on the older commit. Canonical domain is still listed on the old project. The new project's project metadata and domain-list endpoint disagree on default hostnames; no alias was changed.
+- Railway inventory/status still requires interactive input; current service health/logs and media-volume integrity are unconfirmed.
+- Release hold: identify the active API/proxy behind the hardcoded Railway origin, sanitize anonymous ICE configuration, then revoke/rotate affected TURN material and verify fresh anonymous responses plus authenticated two-device calls and login/post/media/voice smoke tests. Inspect media storage read-only. No deployment, credential, domain or production-data change occurred.
