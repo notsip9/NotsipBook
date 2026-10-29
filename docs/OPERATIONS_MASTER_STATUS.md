@@ -303,6 +303,8 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 ### Media, workflows, and release decision
 - The 2026-10-13 baseline of `169/6,909` 5xx and the missing reel-media `ENOENT` remain unresolved as recovery/integrity claims. No read-only volume inventory was obtained, and missing bytes are not verified or recovered. Do not delete media rows, files, volumes, or production data.
 - Authenticated login/session refresh, post/reel publishing, media upload/playback, voice-message persistence/playback, and real two-device calls were not tested end to end in this run.
+- Remote Desktop Commander reports all authorized devices offline, so no terminal fallback is available for Railway inspection in this run.
+- Gmail search for recent NotsipBook, reel/upload, voice-message, and login complaints returned `User input required`; no support inbox could be triaged and no customer replies were sent.
 - The preview and canonical HTML still include `maximum-scale=1, user-scalable=no`; mobile browser zoom remains a lower-priority accessibility issue tracked in [#31](https://github.com/notsip9/NotsipBook/issues/31).
 - **HOLD:** do not promote the preview, move `notsipbook.vercel.app`, or retire the old Vercel project. Keep [security release gate #26](https://github.com/notsip9/NotsipBook/issues/26) open. The exact candidate's CI run `39926363699` passed its `Validate, Test, Build` job, including the production dependency audit, but that does not clear the live backend exposure or the failing Railway status.
 - No production deployment, credentials, media, volumes, or domain assignments were changed. No continuous monitoring is claimed.
