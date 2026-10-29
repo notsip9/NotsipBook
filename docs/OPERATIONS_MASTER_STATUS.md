@@ -1,6 +1,6 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-10-28 (latest live check: 2026-10-28 07:42 UTC)
+Last updated: 2026-10-29 (latest live check: 2026-10-29 07:55 UTC)
 Owner's priority: stabilize the new production deployment, restore the canonical `https://notsipbook.vercel.app` hostname to the new Vercel project, verify production workflows, and only then retire the old Vercel project. Local hospital installation is explicitly out of scope for now.
 
 ## Source of truth and current verified provider state
@@ -283,3 +283,26 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - Only after those gates pass, promote the verified Vercel candidate, move `notsipbook.vercel.app`, repeat canonical-host smoke tests, and then provide the old-project deletion confirmation link for founder action.
 - No production deployment, credentials, data, media, volumes, or domain assignments were changed in this run. No continuous monitoring is claimed.
 
+
+
+## Latest live check — 2026-10-29 07:55 UTC
+
+### Vercel deployment and HTTP
+- New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` still reports `live: false`. Latest project deployment pointer `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` is `CANCELED`; the latest successful preview `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` is `READY`, target `null`, commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`. It is not a production deployment.
+- Production-target deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` remains `READY` on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`. `notsipbook-ten.vercel.app` maps to that older deployment in the new project. The latest READY preview has only `notsipbook-git-main-notsipbook.vercel.app`.
+- `notsipbook.vercel.app` remains attached to old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`, whose production-target deployment `dpl_B1VfNbAZRAuzvVWCNZGQoPqTsfrr` is `READY`. The canonical domain is absent from the new project's domain list.
+- Vercel fetch checks at this run: preview `/welcome`, `/login`, `/manifest.webmanifest`, and `/api/health` returned HTTP 200. The temporary hostname's `/api/health` and the canonical hostname's `/welcome`, `/api/health` also returned HTTP 200. The health body via the preview proxy reported API `ok`, database `ready`, Redis `ready`, and TURN configured.
+- Anonymous `GET /api/v1/auth/session` returned HTTP 200 with `authenticated: false` and six ICE-server entries on the current READY preview, temporary hostname, and canonical hostname. Authentication field names (`username`, `credential`, and `credentialType`) were present; no values were retained. This remains a live security failure.
+
+### Backend source and release signal
+- Current `main` source `backend/src/lib/webrtc.ts` sanitizes anonymous ICE entries to URLs only. However, `next.config.mjs` hardcodes the frontend rewrite origin to `https://notsipbook-api-production-871f.up.railway.app`, so all tested Vercel hostnames use the same Railway API path. The observed response indicates that the serving backend has not adopted the sanitized behavior or is running a different code/configuration path.
+- GitHub combined status for `main` HEAD `34bc08d3416959dc738336fa5fcbb58c3c5aab29` reports `NotsipBook - NotsipBook-api` as `failure`, linking to Railway deployment `a860aab3-2af4-4e64-8366-b4d3c59094e7`. This is an actionable deployment failure signal, but the failure stage/root cause is not available from the linked context.
+- Railway environment inventory, service status, deployment list, HTTP metrics, logs, and deployment diagnosis all returned `User input required` in this non-interactive run. A direct network request from the execution container also failed at DNS resolution. Therefore current API/PostgreSQL/Redis service states, active API commit, current 5xx rate/latency, and media-volume contents are not freshly verified.
+- Vercel grouped runtime errors showed no clusters for the last 24 hours; the 30-minute error/warning/fatal runtime-log query returned no entries. These are limited observations, not proof of zero errors. The one-hour query was rejected due to Hobby-plan retention.
+
+### Media, workflows, and release decision
+- The 2026-10-13 baseline of `169/6,909` 5xx and the missing reel-media `ENOENT` remain unresolved as recovery/integrity claims. No read-only volume inventory was obtained, and missing bytes are not verified or recovered. Do not delete media rows, files, volumes, or production data.
+- Authenticated login/session refresh, post/reel publishing, media upload/playback, voice-message persistence/playback, and real two-device calls were not tested end to end in this run.
+- The preview and canonical HTML still include `maximum-scale=1, user-scalable=no`; mobile browser zoom remains a lower-priority accessibility issue tracked in [#31](https://github.com/notsip9/NotsipBook/issues/31).
+- **HOLD:** do not promote the preview, move `notsipbook.vercel.app`, or retire the old Vercel project. Keep [security release gate #26](https://github.com/notsip9/NotsipBook/issues/26) open. The exact candidate's CI run `39926363699` passed its `Validate, Test, Build` job, including the production dependency audit, but that does not clear the live backend exposure or the failing Railway status.
+- No production deployment, credentials, media, volumes, or domain assignments were changed. No continuous monitoring is claimed.
