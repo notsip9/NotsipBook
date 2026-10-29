@@ -236,7 +236,7 @@ Please do not send identity documents, passwords, bank details or patient inform
 
 ## 8. Connected publishing-account check — 23 October 2026
 
-- **YouTube/vidIQ:** authenticated as `danpistondedieumuhanuzi@gmail.com`; the connected-channel list is empty. This does not verify that the intended NotsipBook channel is connected.
+- **YouTube/vidIQ:** authenticated as `[founder account email redacted]`; the connected-channel list is empty. This does not verify that the intended NotsipBook channel is connected.
 - **Instagram/vidIQ:** connected-account list is empty.
 - **Facebook:** no Facebook publishing connector is available in the current tool inventory.
 - **Decision:** no content was published or scheduled. Connect/authorize the intended accounts, verify permissions and destination URL, and approve the exact post/account/caption before publication.
@@ -244,7 +244,7 @@ Please do not send identity documents, passwords, bank details or patient inform
 ## 9. Production status — release blocker
 
 Read-only Vercel provider inspection at approximately **11:56 Kigali time, 23 October 2026**:
-- New project ID: `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r`, account `notsip9@gmail.com`.
+- New project ID: `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r`, account `[founder account email redacted]`.
 - Project metadata reports `live: false`. Its latest deployment is **CANCELED**; the most recent **READY** deployment is preview-only (`target: null`). The production-target deployment is still older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
 - `notsipbook-ten.vercel.app` is on the new project; canonical `notsipbook.vercel.app` remains attached to the old project. No domain change or deletion was attempted.
 - The current master-status live check at 09:11 UTC on 23 October recorded anonymous `/api/v1/auth/session` responses through preview and temporary production alias that still included TURN authentication fields in five ICE-server entries. Values were not retained. This is a critical release blocker; re-test the actual serving origin and do not promote or move the canonical domain until the anonymous response is sanitized and authenticated two-device calling passes.
@@ -286,7 +286,7 @@ No applications submitted; no investor/institution/candidate contacted; no messa
 - Railway's current public docs show Free $0/month with $1 resource allowance, Hobby $5/month with $5 included, and Pro $20/month with $20 included; actual account plan and bill were not accessible. R2's Standard free tier is 10 GB-month and 1M/10M Class A/B operations monthly, with free egress. None of these findings authorizes migration or spending.
 
 ### Current connected-account and repository checks
-- vidIQ reports authenticated account danpistondedieumuhanuzi@gmail.com and zero connected YouTube channels. Instagram connected-account list is empty. No Facebook publishing connector is available. No content was published or scheduled.
+- vidIQ reports authenticated account [founder account email redacted] and zero connected YouTube channels. Instagram connected-account list is empty. No Facebook publishing connector is available. No content was published or scheduled.
 - GitHub confirms PR #29 contains only the growth research report and operations master status. Separate PR #30 records the latest operational audit: https://github.com/notsip9/NotsipBook/pull/30. The repo is notsip9/NotsipBook.
 - Vercel new project still reports live=false. Latest deployment dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft is CANCELED; latest READY deployment dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym is preview-only on commit ebd09b9d16e5325cbc043e7bb4221c18a33baa30. Production-target deployment remains the older bf01c86cc91a7132b5232d2c63c824d7be6bb273. New-project domain inventory contains only notsipbook-ten.vercel.app; canonical domain is absent. Reading the old project was blocked by a 403 scope/reauthorization requirement, so its current assignment was not freshly confirmed.
 - PR #30's current audit reports that anonymous session responses still exposed TURN authentication fields on 24 October. Do not copy or log values. Keep production promotion and canonical-domain cutover blocked until the actual serving origin is verified clean and authenticated two-device calling passes. A fix in source or passing CI does not prove the live endpoint is fixed.
@@ -325,7 +325,7 @@ No application was submitted, no investor/partner/candidate was contacted, no me
 - New project domain inventory contains `notsipbook-ten.vercel.app` only. A fresh read-only check of the old Vercel account confirms `notsipbook.vercel.app` is still attached to old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`.
 - Issue #26 remains open. Its latest documented live reproduction on 23 October showed anonymous session output including TURN authentication fields. This run did not repeat the raw request; do not claim the issue is fixed or newly reproduced. Production promotion and canonical-domain cutover remain blocked until a fresh safe check proves anonymous responses omit TURN username/credential/credentialType and authenticated two-device calling passes. https://github.com/notsip9/NotsipBook/issues/26
 - Railway tools remain non-interactive-blocked, so current Railway health/logs/metrics are unconfirmed.
-- vidIQ account `danpistondedieumuhanuzi@gmail.com`: zero connected YouTube channels. Instagram connected-account list empty; no Facebook publishing connector available. No content was published or scheduled.
+- vidIQ account `[founder account email redacted]`: zero connected YouTube channels. Instagram connected-account list empty; no Facebook publishing connector available. No content was published or scheduled.
 - Existing investor/partner outreach drafts, ambassador brief/questions and social captions/scripts remain draft-only. No contact, application, hiring, offer, payment or ad spend occurred.
 
 ### Next actions
@@ -359,7 +359,7 @@ No application was submitted, no investor/partner/candidate was contacted, no me
 ### Outreach and content controls
 - Add a draft-only MIT Solve fit inquiry and HealthTech Hub Africa future-cohort fit inquiry; do not send. Existing timbuktoo, NHIC, hospital/UGHE and investor drafts remain unsent.
 - Keep the existing organic calendar, three short-video scripts, captions, creative briefs and transparent ambassador expression-of-interest form draft-only. No publishing until the founder approves the exact creative and the intended account is authorized.
-- Live vidIQ account check on 26 October: authenticated as `danpistondedieu@gmail.com`, zero YouTube channels, zero Instagram accounts; no Facebook publishing connector is available. No posts were published or scheduled.
+- Live vidIQ account check on 26 October: authenticated as `[founder account email redacted]`, zero YouTube channels, zero Instagram accounts; no Facebook publishing connector is available. No posts were published or scheduled.
 - Do not promise jobs, payment, commission or equity; do not collect sensitive applicant data. No investor/partner/candidate contact, application, reply, hiring, offer, ad spend or payment occurred.
 
 ### Next actions
@@ -422,7 +422,7 @@ These drafts have not been sent. No investor or institution was contacted.
 - **Canonical domain:** notsipbook.vercel.app is still verified on the old project prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq under the old account. No cutover or deletion was attempted.
 - **Security gate:** issue #26 remains open. Last documented live reproduction was 23 October; this run did not repeat the raw request. Do not infer remediation from source changes or CI alone. Keep production promotion blocked until a fresh safe response check and authenticated two-device calling pass.
 - **Railway:** project discovery returned an interactive-input requirement; current service health, deployment, logs, metrics and media integrity are unconfirmed.
-- **YouTube/Instagram/Facebook:** vidIQ is authenticated as danpistondedieu@gmail.com with zero authorized YouTube channels; Instagram account list is empty; no Facebook publishing connector is available. Nothing was published or scheduled.
+- **YouTube/Instagram/Facebook:** vidIQ is authenticated as [founder account email redacted] with zero authorized YouTube channels; Instagram account list is empty; no Facebook publishing connector is available. Nothing was published or scheduled.
 - No credit application, infrastructure migration, paid plan change, spending, external contact, hiring, offer or ad purchase occurred.
 
 ### Next actions
@@ -472,7 +472,7 @@ No credit application, migration, paid upgrade or spending occurred.
 
 ### Ambassador and organic campaign status
 - Existing drafts remain unchanged: nonbinding investor/partner outreach, ambassador expression-of-interest brief and questions, three organic social captions and short-video scripts.
-- YouTube: vidIQ account authenticated as `danpistondedieu@gmail.com`, but no channels connected.
+- YouTube: vidIQ account authenticated as `[founder account email redacted]`, but no channels connected.
 - Instagram: no connected accounts returned.
 - Facebook: no publishing connector available.
 - **Nothing published or scheduled.** Connect the intended accounts, verify permissions and destination URL, then obtain founder approval for the exact content/account.
@@ -521,7 +521,7 @@ Official page/application: https://solve.mit.edu/index.php/challenges/2027-globa
 The existing tailored investor/partner outreach drafts, ambassador expression-of-interest brief and application questions, plus YouTube/Instagram/Facebook captions and short-video scripts remain available in this report. Keep them unpublished. No claims of traction, partnerships, regulatory status, compliance or clinical outcomes are authorized without evidence.
 
 ### Account and production check
-- vidIQ account authenticated as `danpistondedieu@gmail.com`; zero YouTube channels connected. Instagram connected-account list empty. No Facebook publishing connector available. No content published or scheduled.
+- vidIQ account authenticated as `[founder account email redacted]`; zero YouTube channels connected. Instagram connected-account list empty. No Facebook publishing connector available. No content published or scheduled.
 - Fresh Vercel metadata: new project remains `live:false`; latest deployment is CANCELED; latest READY deployment is preview-only on `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`; production target remains on older `bf01c86cc91a7132b5232d2c63c824d7be6bb273`. New project lists `notsipbook-ten.vercel.app`; old project metadata lists canonical `notsipbook.vercel.app`.
 - Last direct anonymous session-endpoint check recorded in the master status is 28 October 07:42 UTC and still showed ICE-server authentication fields in an unauthenticated response. This run did not repeat that raw request. Treat as unresolved; issue #26 remains open. Vercel grouped runtime-error query found no clusters in 24h, which does not clear the security issue. Combined-status queries for the inspected main and PR-head commits returned no status records.
 - Railway inventory/status tools returned “User input required” in the non-interactive run; current Railway health, recent HTTP metrics/logs and media integrity remain unconfirmed.
@@ -599,7 +599,7 @@ These drafts are for founder review only. No investor or institution has been co
 ### Ambassador and campaign materials
 - The existing expression-of-interest brief and 11 application questions remain in this report. They expressly promise no job, commission, equity, compensation or future role; require no patient data, passwords, ID documents or bank details; and prohibit unauthorized claims or spending.
 - The existing three-post campaign and 20–25 second scripts remain draft-only. Use synthetic/mock screens only, no patient information, and no claim of launch/traction/partnership/compliance. Example caption: “NotsipBook is preparing for its next stage: a verification-gated professional community designed for the medical community. We are gathering feedback on the professional workflows that matter most. Please do not post patient-identifying information in comments.”
-- Current publishing check: vidIQ authenticated as danpistondedieu@gmail.com; zero YouTube channels connected; zero Instagram accounts connected; no Facebook publishing connector. Nothing was published or scheduled.
+- Current publishing check: vidIQ authenticated as [founder account email redacted]; zero YouTube channels connected; zero Instagram accounts connected; no Facebook publishing connector. Nothing was published or scheduled.
 
 ### Production/release evidence — 2026-10-29
 - Live GET /api/v1/auth/session on canonical and temporary Vercel hostnames returned HTTP 200 with authenticated=false and six ICE-server entries; five contained username/credential fields and one credentialType. Values were not retained. This confirms the anonymous TURN-field exposure remains active on both tested hosts.
