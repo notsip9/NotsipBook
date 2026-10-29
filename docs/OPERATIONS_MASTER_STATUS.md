@@ -1,6 +1,6 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-10-27
+Last updated: 2026-10-29
 Owner's priority: stabilize the new production deployment, restore the canonical `https://notsipbook.vercel.app` hostname to the new Vercel project, verify production workflows, and only then retire the old Vercel project. Local hospital installation is explicitly out of scope for now.
 
 ## Source of truth and current verified provider state
@@ -503,3 +503,35 @@ No applications were submitted; no investor, institution or candidate was contac
 - Railway project discovery still returned “User input required” in the non-interactive runtime. Current Railway service health, recent HTTP metrics/logs and media-volume integrity remain unconfirmed; the historic missing reel-media `ENOENT` remains unresolved.
 - **HOLD:** do not promote preview, change canonical alias, delete the old project, or launch public marketing until the actual serving backend/proxy is sanitized, a fresh anonymous response contains ICE URLs only, exposed TURN material is revoked/rotated after sanitization, authenticated two-device calls and critical login/post/media/voice flows pass, and media integrity is assessed read-only.
 - No application, external message, post, payment, ad spend, domain change, credential change, production deployment, or production-data mutation occurred in this run.
+
+
+## Growth Desk refresh — 2026-10-29 (UTC ~10:06)
+
+### Official opportunities and immediate decision
+- MIT Solve 2027 Global Health Challenge is accepting solutions until **6 November 2026, 12:00 EST / 19:00 Kigali time**. Official page accepts prototype-stage solutions. Selected Solver teams receive a US$10,000 grant; selected Global Health teams receive additional Collegium prize funding guaranteeing at least US$25,000. Selection is competitive, travel to US events is part of the stated Solver commitment, and no application fee was identified on the reviewed page. Fit is conditional on a substantiated healthcare-workforce/continuity-of-care problem and evidence of technical feasibility; do not claim adoption, outcomes or partners without proof. https://solve.mit.edu/index.php/challenges/2027-global-health-challenge
+- UNDP timbuktoo HealthTech LaunchPad applications are rolling for Cohort 2 planned for December 2026; MVP, committed founding team, defined healthcare problem and scalability required. Support is incubation/mentorship/networking; no grant or investment is guaranteed. https://www.undp.org/rwanda/blog/call-applications-pan-african-timbukkoo-launchpad-healthtech-startups
+- Villgro MORE HEALTH for Africa Cohort 3 remains listed as open, with no deadline shown; published scale requirements (approximately US$300,000 annual revenue, reach of 100,000, dedicated team and US$1M+ fundraising plan) make it low priority unless substantiated. https://villgroafrica.org/funding_calls/more-health-for-africa-program-mhfa-cohort-3/
+- coElevate's 31 October 2026 call is not a fit: it targets registered West African ventures in WASH/pharmaceutical R&D, with only adjacent exceptions. Do not apply on current facts. https://coelevate.sfhaccess.com/
+
+### Current credit/hosting screen
+- Cloudflare for Startups lists up to US$350,000 total across tiers; Tier 3 is US$10,000 for bootstrapped/self-funded companies under US$1M raised. However, the same official page also requires a live public website, public social presence, a business-domain email, first-time application and funding within the last 12 months. Eligibility is therefore unclear for NotsipBook while not publicly launched; do not prioritize or launch prematurely just to qualify. Credits are not cash and post-credit usage can be billed. https://www.cloudflare.com/startups/
+- AWS Activate Founders starts at US$1,000; selected eligible self-funded startups can receive up to US$5,000. Paid-tier AWS account and account/funding eligibility apply. https://aws.amazon.com/it/startups/credits/
+- Google Cloud Start advertises US$2,000 for 12 months for eligible startups founded within 24 months with a working MVP, clear business model and no prior credits beyond trial. https://cloud.google.com/startup/pre-funded
+- Microsoft for Startups advertises up to US$150,000 in Azure credits over time, based on verified progress/usage; not a guaranteed flat award. https://learn.microsoft.com/en-us/startups/benefits
+- Vercel for Startups offers up to US$30,000 but requires an approved partner affiliation, proof, a matching company website/email, a qualifying funding stage and a payment method. https://vercel.com/startups/credits
+- Railway publishes Free ($1 monthly resource allowance), Hobby ($5/month including $5 usage) and Pro ($20/month including $20 usage), with usage-based charges above included resources. https://docs.railway.com/pricing/plans
+- Vercel's official fair-use page says Hobby is non-commercial personal use only; commercial usage requires Pro or Enterprise. Current NotsipBook team plan was not verified, so confirm before commercial launch. https://vercel.com/docs/limits/fair-use-guidelines#commercial-usage
+- Decision: retain current architecture; no credit applications, migrations, plan changes or spend.
+
+### Fresh live provider/security check
+- Direct Vercel fetches of GET /api/v1/auth/session on both https://notsipbook.vercel.app and https://notsipbook-ten.vercel.app returned HTTP 200 with authenticated=false. Both responses contained six ICE-server entries; five had username and credential fields, and one had credentialType. No values were retained. **Anonymous TURN authentication-field exposure is freshly confirmed on 2026-10-29 and remains a critical release blocker.** This is distinct from any earlier credential rotation; do not expose or copy values into logs or reports.
+- GET /api/health returned HTTP 200 on both hostnames with database and Redis reported ready. Health response does not establish that authentication, calls or other workflows work.
+- New Vercel project prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r still reports live=false. Latest deployment dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft is CANCELED; READY preview dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym is preview-only on commit ebd09b9d16e5325cbc043e7bb4221c18a33baa30. Production-target deployment dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm remains on older commit bf01c86cc91a7132b5232d2c63c824d7be6bb273.
+- New project metadata lists default hostnames notsipbook-ten.vercel.app, notsipbook-notsipbook.vercel.app and notsipbook-git-main-notsipbook.vercel.app; the project-domain endpoint returned only notsipbook-ten.vercel.app. Old project prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq still lists verified canonical notsipbook.vercel.app. Reconcile alias metadata before any cutover; no domain changed.
+- Vercel grouped runtime-error query returned no clusters in the last 24 hours. This is limited evidence and does not clear the exposure.
+- Railway describe-environment/health still requires interactive input in this automation context. Current Railway service health, logs, HTTP metrics and media-volume integrity remain unconfirmed.
+- **HOLD:** identify the actual serving API/proxy behind the hardcoded Railway origin; sanitize anonymous responses to ICE URLs only; then revoke/rotate affected TURN material and verify fresh anonymous responses plus authenticated two-device calling. Run login/session, post, media upload/playback and voice smoke tests; inspect media read-only. Do not promote preview, move the canonical domain or delete the old project before release gates pass.
+
+### Publishing and execution
+- vidIQ YouTube connection is authenticated as danpistondedieu@gmail.com, but zero channels are connected. Instagram account list is empty. No Facebook publishing connector is available.
+- No content was published or scheduled. No applications, external messages, candidate contacts, hires, offers, payments, ad spend, credential/domain changes, production deployments or production-data mutations occurred.
