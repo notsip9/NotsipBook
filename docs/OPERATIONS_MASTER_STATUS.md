@@ -338,3 +338,9 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 ### Release decision
 - **HOLD.** Do not promote the preview, move `notsipbook.vercel.app`, or retire the old Vercel project. First restore authorized Railway access, inspect and remediate the failed API deployment, deploy the sanitized backend with a rollback path, verify anonymous ICE responses contain no authentication fields, safely rotate exposed TURN material, and verify authenticated two-device calling plus critical content/media workflows.
 - No production deployment, credentials, media, volumes, or domain assignments were changed in this check. No continuous monitoring is claimed.
+
+
+### Supplemental checks — 2026-10-30 07:47 UTC
+- Canonical `/api/health` returned HTTP 200; body reported API `ok`, database `ready`, Redis `ready`, and TURN configured.
+- Preview runtime feature flags report `social.posts`, `social.reels`, `messaging.text`, `messaging.attachments`, `messaging.voice`, `calls.voice`, and `calls.video` enabled. These are configuration flags only; they do not prove authenticated publishing, media, voice, or call workflows.
+- Fresh preview `/login` HTML still declares `maximum-scale=1, user-scalable=no`; preserve [accessibility issue #31](https://github.com/notsip9/NotsipBook/issues/31) for the mobile zoom fix.
