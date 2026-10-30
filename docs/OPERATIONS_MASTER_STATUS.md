@@ -344,3 +344,28 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - Canonical `/api/health` returned HTTP 200; body reported API `ok`, database `ready`, Redis `ready`, and TURN configured.
 - Preview runtime feature flags report `social.posts`, `social.reels`, `messaging.text`, `messaging.attachments`, `messaging.voice`, `calls.voice`, and `calls.video` enabled. These are configuration flags only; they do not prove authenticated publishing, media, voice, or call workflows.
 - Fresh preview `/login` HTML still declares `maximum-scale=1, user-scalable=no`; preserve [accessibility issue #31](https://github.com/notsip9/NotsipBook/issues/31) for the mobile zoom fix.
+
+
+## Supplemental live verification — 2026-10-30 10:19 UTC
+
+### Fresh anonymous session checks
+- Read-only Vercel fetches were performed against the READY preview hostname, `notsipbook-ten.vercel.app`, and canonical `notsipbook.vercel.app`.
+- All three anonymous `GET /api/v1/auth/session` requests returned HTTP 200 with `authenticated: false`.
+- Each response contained six ICE-server entries. Five entries exposed `username` and `credential` field names; one entry also exposed `credentialType`. No credential values were retained, copied, or logged in this report.
+- This is a fresh reproduction at approximately 10:19 UTC, not a historical-only finding. Keep issue [#26](https://github.com/notsip9/NotsipBook/issues/26) open and treat the currently served TURN material as exposed until the serving backend is sanitized and the affected material is revoked/rotated.
+
+### Current Vercel project and domain metadata
+- New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` still reports `live: false`. Its latest deployment pointer `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` is CANCELED. Latest successful preview `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` is READY, `target: null`, on commit `ebd09b9d16e5321e1f7c0bbc41c870a7946aca0e` (full SHA from deployment metadata: `ebd09b9d16e5321e1f7c0bbc41c870a7946aca0e`).
+- The new project's attached-domain endpoint lists only `notsipbook-ten.vercel.app`. Old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq` still has verified canonical `notsipbook.vercel.app`; its latest deployment metadata is READY with target `production`. No domain was moved.
+- New project's production-target deployment remains the older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`. Do not promote the preview or retire the old project.
+
+### GitHub / Railway signal and remaining evidence gaps
+- GitHub combined status for main commit `34bc08d3416959dc738336fa5fcbb58c3c5aab29` still reports `NotsipBook - NotsipBook-api` as FAILURE, linked to Railway deployment `a860aab3-2af4-4e64-8366-b4d3c59094e7`.
+- Railway service listing again returned `User input required` in this non-interactive run. Direct API/PostgreSQL/Redis state, active backend revision, deployment logs/diagnosis, current 5xx/latency, and media-volume integrity remain unverified. Do not infer backend health from the proxied health route alone.
+- Vercel grouped runtime-error query returned no clusters for the selected 24-hour window. This limited result does not clear the security exposure or the failing Railway API status.
+- Authenticated login/session, post/reel publishing, media upload/playback, voice persistence/playback, and real two-device calls remain unverified end to end. Historical 2026-10-13 `169/6,909` 5xx baseline and missing reel-media `ENOENT` remain unresolved.
+
+### Release decision and execution record
+- **HOLD.** Identify the active Railway API/proxy serving the tested responses; sanitize anonymous ICE configuration; verify anonymous responses contain ICE URLs only; then revoke/rotate affected TURN material. Restore authorized Railway read access and verify the backend deployment/rollback path. Run authenticated two-device calling and login, post, media, and voice smoke tests; inspect media storage read-only.
+- Only after all release gates pass should the verified Vercel candidate be promoted, canonical `notsipbook.vercel.app` moved, canonical-host smoke tests repeated, and the old project retired.
+- No production code/configuration, credentials, deployment, media, volumes, or domain assignments were changed. No continuous monitoring is claimed.
