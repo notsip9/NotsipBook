@@ -1,6 +1,6 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-10-29 (latest live check: 2026-10-29 07:55 UTC)
+Last updated: 2026-10-30 (latest live check: 2026-10-30 07:45 UTC)
 Owner's priority: stabilize the new production deployment, restore the canonical `https://notsipbook.vercel.app` hostname to the new Vercel project, verify production workflows, and only then retire the old Vercel project. Local hospital installation is explicitly out of scope for now.
 
 ## Source of truth and current verified provider state
@@ -308,3 +308,33 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - The preview and canonical HTML still include `maximum-scale=1, user-scalable=no`; mobile browser zoom remains a lower-priority accessibility issue tracked in [#31](https://github.com/notsip9/NotsipBook/issues/31).
 - **HOLD:** do not promote the preview, move `notsipbook.vercel.app`, or retire the old Vercel project. Keep [security release gate #26](https://github.com/notsip9/NotsipBook/issues/26) open. The exact candidate's CI run `39926363699` passed its `Validate, Test, Build` job, including the production dependency audit, but that does not clear the live backend exposure or the failing Railway status.
 - No production deployment, credentials, media, volumes, or domain assignments were changed. No continuous monitoring is claimed.
+
+
+## Latest live check — 2026-10-30 07:45 UTC
+
+### Vercel deployment, ownership, and HTTP
+- New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` still reports `live: false`. Its latest project deployment pointer `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` is `CANCELED`. Latest successful preview `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` is `READY`, target `null`, commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`, alias `notsipbook-git-main-notsipbook.vercel.app`.
+- `notsipbook-ten.vercel.app` resolves to production-target deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`. New-project custom-domain inventory contains only `notsipbook-ten.vercel.app`; canonical `notsipbook.vercel.app` is absent.
+- Separate old-account project inspection confirms canonical `notsipbook.vercel.app` is verified and attached to old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`. Do not move or delete it until cutover gates pass.
+- Fresh HTTP checks: preview `/welcome`, `/login`, `/manifest.webmanifest`, `/api/health`, and `/api/v1/platform/runtime` returned 200; temporary hostname `/welcome` and `/api/health` returned 200; canonical `/welcome` returned 200.
+- Preview and temporary-host `/api/health` responses reported API `ok`, database `ready`, Redis `ready`, and TURN configured. These are proxy health results, not direct Railway inspection or end-to-end workflow proof.
+
+### Anonymous TURN exposure and source state
+- Fresh unauthenticated `GET /api/v1/auth/session` checks on preview, temporary hostname, and canonical hostname returned HTTP 200 with `authenticated: false`, six ICE-server entries, and authentication field names present on five entries (`username` and `credential`; `credentialType` also present). Values were not retained or recorded. This remains a live security failure.
+- Current `main` helper `backend/src/lib/webrtc.ts` still strips authentication fields for anonymous users. `next.config.mjs` hardcodes the API rewrite origin to `https://notsipbook-api-production-871f.up.railway.app`, so the tested Vercel hosts share that backend path.
+- Main HEAD is `34bc08d3416959dc738336fa5fcbb58c3c5aab29`. Comparing it with security candidate `ebd09b9d16e5325cbc043e7bb4221c18a33baa30` shows seven commits ahead, with only `docs/OPERATIONS_MASTER_STATUS.md` changed. The application source therefore remains the same as the audited security candidate.
+- GitHub combined status for main HEAD reports `NotsipBook - NotsipBook-api` as `failure`, linked to Railway deployment `a860aab3-2af4-4e64-8366-b4d3c59094e7`. This is a current failing release signal; its root cause was not retrievable.
+- Security release gate [#26](https://github.com/notsip9/NotsipBook/issues/26) remains open. Candidate CI run [#39926363699](https://github.com/notsip9/NotsipBook/actions/runs/39926363699) passed its production dependency audit and build, but source CI does not clear the live exposure.
+
+### Railway, telemetry, storage, and workflows
+- Railway `whoami`, project listing, environment inventory/status, deployment listing, API service description, failed-deployment diagnosis, and build/deploy logs all returned `User input required` in this non-interactive run. Direct Railway health URL was also inaccessible via the web fetch path. API/PostgreSQL/Redis direct state, active API commit, current logs, media volume contents, and rollback configuration are not freshly verified.
+- Vercel grouped runtime errors returned no clusters for the last 24 hours; the last-30-minute error/warning/fatal runtime-log query returned no entries. These are limited Vercel observations, not proof of zero API errors.
+- Current Railway 5xx rate and latency percentiles are unavailable. The historical 2026-10-13 baseline `169/6,909` remains unresolved as a recovery claim.
+- Missing reel-media `ENOENT` remains unresolved at the storage-integrity level: no read-only volume inventory or byte recovery verification was possible. Do not delete media rows, files, volumes, or production data.
+- Authenticated login/session refresh, post/reel publishing, image/video upload and playback, voice-message persistence/playback, and real two-device calls were not tested end to end.
+- Preview login HTML still declares `maximum-scale=1, user-scalable=no`; mobile browser zoom remains tracked in [#31](https://github.com/notsip9/NotsipBook/issues/31).
+- Gmail support searches returned `User input required`; no incoming complaints could be triaged, and no customer replies or drafts were created.
+
+### Release decision
+- **HOLD.** Do not promote the preview, move `notsipbook.vercel.app`, or retire the old Vercel project. First restore authorized Railway access, inspect and remediate the failed API deployment, deploy the sanitized backend with a rollback path, verify anonymous ICE responses contain no authentication fields, safely rotate exposed TURN material, and verify authenticated two-device calling plus critical content/media workflows.
+- No production deployment, credentials, media, volumes, or domain assignments were changed in this check. No continuous monitoring is claimed.
