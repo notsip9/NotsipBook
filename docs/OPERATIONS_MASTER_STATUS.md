@@ -443,3 +443,24 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 
 #### Execution record
 No grant/accelerator applications submitted; no investor, institution, hospital, NGO, candidate, or agent contacted; no offers, negotiations, hiring, payments, or advertising; no content published; no production deployment, domain, credential, variable, media, or data mutation.
+
+
+## Scheduled growth/operations audit — 2026-10-31 10:09 UTC (12:09 Kigali; provider metadata and GitHub CI only)
+
+### Repository and CI
+- GitHub combined status on main commit `34bc08d3416959dc738336fa5fcbb58c3c5aab29` reports the `NotsipBook - NotsipBook-api` Railway check as **FAILURE**, linked to service `3f94b394-f063-462d-a6ed-1f53db72a872` and deployment `a860aab3-2af4-4e64-8366-b4d3c59094e7`. The Railway connector's project/service/environment reads again returned `User input required`; the failure cause and current live service state are not verified.
+- PR #32 head `1dd0bd1c6b93acf1bb52936278423796cfc45735` has CI run #184 **FAILED**. Dependency installation, Prisma generation/migrations, unit tests, and source validation passed; the production dependency audit failed and the production build was skipped. The audit reported 7 production dependency advisories: 1 high (Zod versions below 4.6.6), 4 moderate (fast-uri, minimatch, glob), and 2 low (fast-uri). This is a branch CI result; it does not independently prove which vulnerable packages are deployed in production. Do not bypass the gate.
+- PR #32 remains open/draft/unmerged. PR #29 remains open/draft and GitHub currently reports `mergeable: false`; do not merge it until its branch/base conflict or stale state is resolved.
+
+### Vercel provider metadata (read-only)
+- New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` still reports `live: false`. Its latest deployment pointer is CANCELED (`dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft)); the latest READY deployment is preview-only (`dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym`, commit `ebd09b9d16e5321b3a? `).
+- The production-target deployment remains READY on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`. The new project's attached-domain list contains only `notsipbook-ten.vercel.app`; the old project still owns verified `notsipbook.vercel.app`. No domain, alias, deployment, or project was changed.
+- Both connected Vercel teams currently report the Hobby plan. Vercel's 19 October 2026 Terms restrict Hobby to personal/non-commercial use; commercial use requires Pro or Enterprise. No upgrade or billing change was made.
+
+### Security and workflow status
+- The latest privacy-safe live endpoint verification remains the preceding 31 October 11:42 Kigali run: anonymous session responses on preview, temporary, and canonical hostnames contained non-empty TURN username/credential fields. No raw endpoint request was repeated in this 12:09 run. Keep issue #26 OPEN; treat the previously returned material as compromised and preserve the order: identify/sanitize the actual serving API, verify URL-only anonymous ICE entries, then revoke/rotate the exposed material and test authenticated two-device calling.
+- No fresh authenticated login, publishing, media, voice, or call end-to-end tests were run. Railway health, active API revision, logs, metrics, and media-volume integrity remain unverified.
+
+### Publishing and execution
+- vidIQ reports zero connected YouTube channels and zero connected Instagram accounts. No Facebook publishing connector is available. Nothing was published or scheduled.
+- No applications, messages, investor/institution/candidate contacts, hiring, offers, negotiations, payments, ad spend, production changes, domain changes, credential changes, or data/media mutations occurred.
