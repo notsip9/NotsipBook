@@ -464,3 +464,10 @@ No grant/accelerator applications submitted; no investor, institution, hospital,
 ### Publishing and execution
 - vidIQ reports zero connected YouTube channels and zero connected Instagram accounts. No Facebook publishing connector is available. Nothing was published or scheduled.
 - No applications, messages, investor/institution/candidate contacts, hiring, offers, negotiations, payments, ad spend, production changes, domain changes, credential changes, or data/media mutations occurred.
+
+
+### Vercel Hobby data-use risk — official terms checked 2026-10-31
+- Both connected Vercel teams are confirmed on Hobby. Vercel's Terms of Service (updated 19 October 2026) restrict Hobby to personal/non-commercial use.
+- The same Terms state that content submitted to Vercel on Hobby or trial Pro may be used to train Vercel/third-party AI/ML models and shared with third parties for product development. Paid Pro does not enable model training by default; the Terms describe opt-out controls and Enterprise as another route.
+- Because NotsipBook is a medical-professional platform, do not place patient data, sensitive clinician communications, identity documents, or confidential institutional content on these Hobby deployments. Continue with synthetic test data only until the commercial plan, model-training setting, data-processing terms, and required privacy/security controls are reviewed. No compliance status is asserted. No plan or settings were changed.
+- Official terms: https://vercel.com/legal/terms
