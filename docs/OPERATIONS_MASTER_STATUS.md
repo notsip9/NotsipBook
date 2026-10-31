@@ -1,6 +1,6 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-10-30 (latest live check: 2026-10-30 07:45 UTC)
+Last updated: 2026-10-31 (latest live endpoint check: 2026-10-31 11:42 Kigali; provider/CI recheck: 12:09 Kigali)
 Owner's priority: stabilize the new production deployment, restore the canonical `https://notsipbook.vercel.app` hostname to the new Vercel project, verify production workflows, and only then retire the old Vercel project. Local hospital installation is explicitly out of scope for now.
 
 ## Source of truth and current verified provider state
@@ -453,7 +453,7 @@ No grant/accelerator applications submitted; no investor, institution, hospital,
 - PR #32 remains open/draft/unmerged. PR #29 remains open/draft and GitHub currently reports `mergeable: false`; do not merge it until its branch/base conflict or stale state is resolved.
 
 ### Vercel provider metadata (read-only)
-- New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` still reports `live: false`. Its latest deployment pointer is CANCELED (`dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft)); the latest READY deployment is preview-only (`dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym`, commit `ebd09b9d16e5321b3a? `).
+- New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` still reports `live: false`. Its latest deployment pointer is CANCELED (`dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft)); the latest READY deployment is preview-only (`dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym`, commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`).
 - The production-target deployment remains READY on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`. The new project's attached-domain list contains only `notsipbook-ten.vercel.app`; the old project still owns verified `notsipbook.vercel.app`. No domain, alias, deployment, or project was changed.
 - Both connected Vercel teams currently report the Hobby plan. Vercel's 19 October 2026 Terms restrict Hobby to personal/non-commercial use; commercial use requires Pro or Enterprise. No upgrade or billing change was made.
 
