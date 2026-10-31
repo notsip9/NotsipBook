@@ -406,3 +406,10 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - Gmail support search returned `User input required`; no support inbox complaints were reviewed and no external customer replies were sent.
 - Decision remains **HOLD**. Restore authorized Railway read access; inspect the failed API deployment and exact serving source/proxy path; apply the smallest tested backend correction with rollback; then verify anonymous response shape and authenticated calls. Inspect media storage read-only. Promote Vercel, move the canonical domain, and retire the old project only after the dependency audit and critical smoke tests pass.
 - This is a point-in-time audit, not continuous monitoring.
+
+
+### Supplemental TURN secret-presence verification — 2026-10-31 07:45 UTC
+- A second privacy-safe parse inspected only field presence, value type, and whether strings were empty; no TURN values were printed, retained, copied, or logged.
+- On the READY preview, temporary hostname, and canonical hostname, the anonymous session response was HTTP 200 with `authenticated: false`. Five of six ICE entries contained **non-empty** `username` and `credential` strings; one of those also contained a non-empty `credentialType`. The first ICE entry had no authentication fields.
+- This now verifies that non-empty authentication material—not merely field names—is serialized in fresh unauthenticated responses (all requests were cache MISS and carried Railway edge headers). Treat the currently returned TURN material as compromised. The founder-confirmed earlier rotation remains acknowledged, but this fresh evidence warrants another controlled rotation/revocation after the serving API has been sanitized.
+- Railway access remains blocked by `User input required`; no service deployment, runtime variable, TURN secret, or provider setting was changed. Required order: identify/fix the actual serving backend, verify anonymous responses contain ICE URLs only, rotate/revoke the material returned before sanitization, then verify authenticated TURN and two-device calling.
