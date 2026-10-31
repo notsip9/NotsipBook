@@ -413,3 +413,33 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - On the READY preview, temporary hostname, and canonical hostname, the anonymous session response was HTTP 200 with `authenticated: false`. Five of six ICE entries contained **non-empty** `username` and `credential` strings; one of those also contained a non-empty `credentialType`. The first ICE entry had no authentication fields.
 - This now verifies that non-empty authentication material—not merely field names—is serialized in fresh unauthenticated responses (all requests were cache MISS and carried Railway edge headers). Treat the currently returned TURN material as compromised. The founder-confirmed earlier rotation remains acknowledged, but this fresh evidence warrants another controlled rotation/revocation after the serving API has been sanitized.
 - Railway access remains blocked by `User input required`; no service deployment, runtime variable, TURN secret, or provider setting was changed. Required order: identify/fix the actual serving backend, verify anonymous responses contain ICE URLs only, rotate/revoke the material returned before sanitization, then verify authenticated TURN and two-device calling.
+
+
+### Growth desk verification — 2026-10-31 (11:42 Kigali run)
+
+#### Anonymous session credential exposure — freshly reverified
+- Fresh, uncached anonymous `GET /api/v1/auth/session` requests were made against the READY preview hostname, the temporary `notsipbook-ten.vercel.app` hostname, and the canonical `notsipbook.vercel.app` hostname.
+- All three returned HTTP 200 with `authenticated: false`, six ICE-server entries, and five entries containing **non-empty** `username` and `credential` strings. One of those five also contained a non-empty `credentialType`. Requests were cache MISS and carried Railway edge headers. No credential values are reproduced in this document.
+- Treat the material returned to anonymous callers as compromised. The founder-confirmed earlier TURN rotation remains acknowledged; this is fresh evidence of a response-serialization leak, not a routine rotation reminder. No credentials, provider settings, or production variables were changed in this run.
+- Main-branch source review found that the anonymous branch in `backend/src/modules/auth/routes.ts` calls `buildRuntimeConfig()` without a user ID, while `backend/src/lib/webrtc.ts` is designed to return URL-only ICE entries for anonymous callers. The live response contradicts that source behavior.
+- `next.config.mjs` currently pins API/socket/storage rewrites to `https://notsipbook-api-production-871f.up.railway.app`; it does not consume the project's `API_PROXY_ORIGIN` variable. The Vercel proxy response carries Railway edge headers. Railway workspace/service/deployment/log/status reads all returned `User input required` in this non-interactive run, so the exact serving deployment, commit, and upstream path remain unverified. A stale/different Railway API revision or another upstream path is plausible, but not yet proven.
+- Required order: restore authorized Railway read access; identify the actual serving API service, deployment, and commit; make the smallest response-shaping correction in that serving code; deploy with rollback available; verify on all three hostnames that anonymous responses contain ICE URLs only and no authentication fields; then revoke/rotate the material exposed before sanitization; finally verify authenticated TURN and a real two-device call. Keep GitHub issue #26 OPEN. Do not blindly change proxy variables or redeploy before identifying the actual upstream.
+
+#### Vercel, hosting terms, and bounded health checks
+- New Vercel project `notsipbook` still reports `live: false`. Its latest deployment pointer is CANCELED; the latest READY deployment is preview-only on code commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30` with no production target. The production-target deployment remains on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- The canonical `notsipbook.vercel.app` remains attached to the old Vercel project. The new project has `notsipbook-ten.vercel.app` as its verified project domain and preview aliases; no domain or alias was changed.
+- Preview `GET /api/health` returned HTTP 200 with API status OK, database READY, and Redis READY. Vercel reported no grouped runtime errors in the selected last-24-hour window and no error/fatal logs in the selected last-30-minute window. These are bounded observations, not end-to-end workflow proof.
+- Both connected Vercel teams currently report the Hobby plan. Vercel's Terms of Service (last updated 2026-10-19) restrict Hobby to personal/non-commercial use. If NotsipBook is used for commercial or revenue-related purposes, use Pro/Enterprise or obtain written clarification before that use; Pro is published at $20 per seat/month with a $20 usage credit. No plan was changed.
+- Railway plan, service health, deployment state, HTTP metrics, logs, and media-volume integrity remain unverified because the connector requires interactive input.
+
+#### CI and review status
+- The latest inspected CI run on PR #32's documentation branch failed the Production Dependency Audit: seven advisories were reported (one high, four moderate, two low). This is a branch-level check; it does not by itself establish the dependency state of the current production deployment. No dependency changes were made in this operations run.
+- PR #32 remains open, draft, and unmerged. PR #29 remains open, draft, and unmerged; it is currently reported as not mergeable. No PR was merged and no production code/configuration was changed.
+
+#### Publishing permissions
+- vidIQ returned zero connected YouTube channels and zero connected Instagram accounts.
+- No Facebook publishing connector is available in the current connected-tool inventory.
+- No content was published or scheduled.
+
+#### Execution record
+No grant/accelerator applications submitted; no investor, institution, hospital, NGO, candidate, or agent contacted; no offers, negotiations, hiring, payments, or advertising; no content published; no production deployment, domain, credential, variable, media, or data mutation.
