@@ -474,4 +474,4 @@ No grant/accelerator applications submitted; no investor, institution, hospital,
 
 
 ### CI follow-up after documentation commit — 2026-10-31 10:19 UTC
-- After the latest documentation-only commit `d3f929499cc974ffbbedbaf627a67d103f083607`, GitHub started CI run #187 (`41192258923`). At the latest poll, setup had completed and dependency installation was still in progress; no audit/build result is available yet. Do not describe this run as passed or failed until it completes.
+- After documentation-only commit `d3f929499cc974ffbbedbaf627a67d103f083607`, CI run #187 (`41192258923`) was canceled after unit tests passed; source validation was canceled and the production dependency audit/build were skipped. A newer documentation-only head `0b6a15249ce75825de420bc9535a2cdababbc83a` had CI run #188 (`41192354526`) queued at the latest poll; no audit/build result was available. This is CI on the documentation PR branch, not a production deployment test.
