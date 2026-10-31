@@ -471,3 +471,7 @@ No grant/accelerator applications submitted; no investor, institution, hospital,
 - The same Terms state that content submitted to Vercel on Hobby or trial Pro may be used to train Vercel/third-party AI/ML models and shared with third parties for product development. Paid Pro does not enable model training by default; the Terms describe opt-out controls and Enterprise as another route.
 - Because NotsipBook is a medical-professional platform, do not place patient data, sensitive clinician communications, identity documents, or confidential institutional content on these Hobby deployments. Continue with synthetic test data only until the commercial plan, model-training setting, data-processing terms, and required privacy/security controls are reviewed. No compliance status is asserted. No plan or settings were changed.
 - Official terms: https://vercel.com/legal/terms
+
+
+### CI follow-up after documentation commit — 2026-10-31 10:19 UTC
+- After the latest documentation-only commit `d3f929499cc974ffbbedbaf627a67d103f083607`, GitHub started CI run #187 (`41192258923`). At the latest poll, setup had completed and dependency installation was still in progress; no audit/build result is available yet. Do not describe this run as passed or failed until it completes.
