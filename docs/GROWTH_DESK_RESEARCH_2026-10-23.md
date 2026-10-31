@@ -977,3 +977,9 @@ No applications submitted; no messages sent; no investors, partners, hospitals o
 ### Decision
 - Priority: MIT Solve application-readiness pack first; timbuktoo rolling application second. 100x is time-critical but weak fit unless independently verified evidence of a proven model and impact exists. Hanga is monitor-only until a call opens.
 - No applications were submitted. All outreach, ambassador and YouTube/Instagram/Facebook materials remain drafts; no external contact or publication occurred.
+
+
+### Vercel data-use and commercial-plan risk — 2026-10-31
+- Both connected Vercel teams are currently on Hobby. Official Terms (updated 19 October 2026) limit Hobby to personal/non-commercial use. They also permit Vercel to use content submitted on Hobby or trial Pro for AI/ML training and to share it with third parties for product development. Paid Pro has model training off by default; Enterprise is another route described in the Terms.
+- For NotsipBook, this is a data-governance blocker in addition to the plan restriction: do not use patient data, sensitive clinician communications, identity documents, or confidential institutional material on the Hobby deployments. Use synthetic test data only until commercial-plan eligibility, model-training settings, data-processing terms and privacy/security controls are reviewed. This is not a compliance determination.
+- Official terms: https://vercel.com/legal/terms
