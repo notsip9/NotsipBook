@@ -475,3 +475,36 @@ No grant/accelerator applications submitted; no investor, institution, hospital,
 
 ### CI follow-up after documentation commit — 2026-10-31 10:19 UTC
 - After documentation-only commit `d3f929499cc974ffbbedbaf627a67d103f083607`, CI run #187 (`41192258923`) was canceled after unit tests passed; source validation was canceled and the production dependency audit/build were skipped. A newer documentation-only head `0b6a15249ce75825de420bc9535a2cdababbc83a` had CI run #188 (`41192354526`) queued at the latest poll; no audit/build result was available. This is CI on the documentation PR branch, not a production deployment test.
+
+
+## Daily production health — 2026-11-01 08:09 UTC (fresh Vercel/GitHub; Railway administrative reads blocked)
+
+### Vercel deployment, frontend HTTP, and domain ownership
+- New Vercel project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` under team `team_zA8MHYbMr5dN3WPBtfuIHF7r` reports `live: false`. Its latest project pointer is canceled deployment `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft`.
+- Latest successful preview `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` is READY on `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`, target `null`, with only the git-main alias. The current production-target deployment remains `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm`, READY on older `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- New-project domain inventory contains only `notsipbook-ten.vercel.app`. Alias lookup confirms that hostname still targets the older production deployment, not the latest preview. Canonical `notsipbook.vercel.app` is verified on old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq` and currently targets its READY production deployment `dpl_B1VfNbAZRAuzvVWCNZGQoPqTsfrr`. No alias/domain changes were made.
+- On the actual READY preview, `/welcome`, `/login`, `/manifest.webmanifest`, `/api/health`, and `/api/v1/platform/runtime` returned HTTP 200. `/api/health` also returned HTTP 200 on the temporary and canonical hostnames; proxied health fields reported API `ok`, database `ready`, and Redis `ready`. These are proxy-path checks, not direct Railway service verification.
+- Preview welcome/login HTML still declares `maximum-scale=1, user-scalable=no`; mobile browser zoom remains disabled. Keep issue #31 open.
+
+### Anonymous TURN response — non-empty values confirmed safely
+- Fresh unauthenticated `GET /api/v1/auth/session` requests to the READY preview, temporary hostname, and canonical hostname each returned HTTP 200 with `authenticated: false`.
+- A privacy-safe parser inspected only field presence/type/non-empty booleans and did not print, copy, retain, or log any credential values. Each response contained six ICE entries; five had non-empty `username` and `credential` strings, and one of those also had non-empty `credentialType`. Treat the currently returned TURN material as compromised.
+- Source on main still has the intended anonymous sanitization: `backend/src/lib/webrtc.ts` returns URL-only ICE entries when no user ID is present, and `backend/src/modules/auth/routes.ts` calls `buildRuntimeConfig()` without a user for anonymous sessions. `next.config.mjs` still hardcodes the Railway API proxy origin. The response contradicts the source helper; the serving API deployment/source or proxy path must be identified before changing it.
+- Do not blindly change `API_PROXY_ORIGIN` or deploy/restart services. First inspect the actual Railway service, live source/commit, proxy origin and rollback path; deploy the smallest verified backend correction; confirm anonymous responses contain ICE URLs only; then revoke/rotate the material returned before sanitization and verify authenticated TURN/two-device calling.
+
+### Dependency audit — newer failure on current dependency graph
+- Current PR #32 head `97ab3d54b557f606ee26fae3be45762024d98e54` CI run `41192419200` completed FAILED at `Production dependency audit`; unit tests, Prisma generation/migrations, and source validation had passed before the audit step.
+- The audit reported seven advisories: one high, four moderate, two low. Current main and PR #32 have identical blob SHAs for `package.json`, `pnpm-lock.yaml`, and `pnpm-workspace.yaml`; the lockfile resolves `zod@3.25.76`, `fast-uri@3.1.8`, `glob@13.0.6`, and `minimatch@10.2.4`.
+- Advisory fixed versions identified from the upstream GitHub advisory/release records: Zod 4.6.6, fast-uri 3.1.9, minimatch 11.0.1, and glob 14.0.2. Zod, minimatch and glob require major-version compatibility review; do not apply blanket overrides without checking peer constraints and running unit/type/build tests. Regenerate the lockfile with pnpm, run the complete production audit and build, and verify the exact commit before release.
+- Earlier candidate CI `39926363699` passed on 2026-10-23, but it predates the later minimatch/glob advisories and does not override the newer failing audit. Keep issue #26 OPEN; never bypass the audit gate.
+
+### Railway, metrics, logs, media, and workflow limits
+- Railway `whoami`, environment inventory/status, API service description, failed deployment diagnosis, build/deploy/HTTP logs, 24-hour request counts, 5xx rate, and latency calls all returned `User input required` in this non-interactive run.
+- GitHub combined status for main `34bc08d3416959dc738336fa5fcbb58c3c5aab29` still reports the Railway API check as FAILURE, linked to deployment `a860aab3-2af4-4e64-8366-b4d3c59094e7`. Root cause, active API revision, direct API/PostgreSQL/Redis status, current 5xx rate and p50/p95/p99 remain unverified.
+- Vercel grouped runtime errors returned no clusters for 24h; Vercel error/warning/fatal logs returned no entries for 30m. These bounded results do not prove the API is error-free.
+- Historical 2026-10-13 `169/6,909` 5xx baseline remains unresolved as a recovery claim. Missing reel-media `ENOENT` remains unresolved at storage-integrity level; no read-only media-volume inventory or missing-object byte check was possible. Issue #6 remains open.
+- Authenticated login/session lifecycle, post/reel publishing, media upload/playback, voice persistence/playback, and real two-device calls were not verified end to end. Gmail support search required interactive input; no support complaints were reviewed and no external replies were sent.
+- No production deployments, runtime variables, credentials, media rows/files, volumes, production data, domains or aliases were changed. This is a point-in-time check, not continuous monitoring.
+
+### Release decision
+- **HOLD.** Do not promote the preview, move `notsipbook.vercel.app`, or retire the old Vercel project. Resolve the live anonymous TURN exposure, the current dependency audit failure, the failed Railway API deployment and critical workflow/storage gates first. Only after the new production target and canonical hostname pass smoke tests should the old-project deletion confirmation link be offered to the founder.
