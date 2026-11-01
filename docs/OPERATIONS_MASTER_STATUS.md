@@ -1,6 +1,6 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-10-31 (latest live endpoint check: 2026-10-31 11:42 Kigali; provider/CI recheck: 12:09 Kigali)
+Last updated: 2026-11-01 (provider inventory and growth desk refresh)
 Owner's priority: stabilize the new production deployment, restore the canonical `https://notsipbook.vercel.app` hostname to the new Vercel project, verify production workflows, and only then retire the old Vercel project. Local hospital installation is explicitly out of scope for now.
 
 ## Source of truth and current verified provider state
@@ -508,3 +508,31 @@ No grant/accelerator applications submitted; no investor, institution, hospital,
 
 ### Release decision
 - **HOLD.** Do not promote the preview, move `notsipbook.vercel.app`, or retire the old Vercel project. Resolve the live anonymous TURN exposure, the current dependency audit failure, the failed Railway API deployment and critical workflow/storage gates first. Only after the new production target and canonical hostname pass smoke tests should the old-project deletion confirmation link be offered to the founder.
+
+
+## Growth desk and provider recheck — 2026-11-01 11:45 Kigali
+
+### Vercel account/project inventory (read-only)
+- Re-enumerated both connected Vercel accounts. The newer project is prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r (notsipbook) and the older project is prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq (notsipbook).
+- New project metadata still reports live: false. Its latest deployment pointer is dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft (CANCELED). The latest READY deployment returned by the deployment list is preview-only dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym, target null, commit ebd09b9d16e5325cbc043e7bb4221c18a33baa30.
+- New project's verified domain-list endpoint returns notsipbook-ten.vercel.app; canonical notsipbook.vercel.app is absent.
+- Old project metadata reports live: false, while its latest deployment dpl_B1VfNbAZRAuzvVWCNZGQoPqTsfrr is READY with target production. Its verified domain list still contains notsipbook.vercel.app.
+- No deployment, alias, project, domain, billing plan, or environment setting was changed. The Vercel tools used in this run did not expose billing-plan details. The last documented account-plan check (2026-10-31) reported both teams on Hobby; do not treat that as a fresh billing verification.
+
+### GitHub and Railway
+- GitHub combined status for main commit 34bc08d3416959dc738336fa5fcbb58c3c5aab29 reports NotsipBook - NotsipBook-api as failure, linked to Railway deployment a860aab3-2af4-4e64-8366-b4d3c59094e7. This is a failure signal; the root cause and failure stage were not returned.
+- Railway list_projects again returned User input required in this non-interactive run. No fresh Railway service inventory, deployment diagnosis, logs, metrics, or volume inspection is claimed.
+- PR #29 remains open/draft and GitHub reports mergeable: false; its base SHA is older than current main. PR #32 remains open/draft and GitHub reports mergeable: true; its latest head has no status records in the inspected response. Empty status records are not a passing CI result.
+
+### Security endpoint verification boundary
+- No new HTTP request was made to /api/v1/auth/session in this run. The latest documented live check remains 2026-10-31 11:42 Kigali and reported authentication fields in anonymous ICE entries. Issue #26 remains open; treat the latest recorded exposure as unresolved until a fresh privacy-safe test proves otherwise.
+- Do not claim a fresh reproduction, a fix, or successful TURN credential remediation from this run. Do not change the API proxy, credentials, deployments, or domains without confirming the actual serving backend and rollback path.
+
+### Growth and publishing controls
+- Fresh vidIQ account checks returned zero connected YouTube channels and zero connected Instagram accounts. No Facebook publishing connector is available in the connected tools. No content was published or scheduled.
+- Current official funding/accelerator research and the draft outreach, ambassador and organic campaign materials are recorded in docs/GROWTH_DESK_RESEARCH_2026-11-01.md on a separate review branch/PR. MIT Solve closes 2026-11-06 19:00 Kigali; 100x Impact closes 2026-11-02 (official page does not state a cutoff time); timbuktoo HealthTech LaunchPad applications are rolling for the December 2026 cohort onward.
+- No grant/investor application, institutional inquiry, candidate contact, message, offer, negotiation, hiring, payment, ad purchase, or publication occurred.
+
+### Current release and growth decision
+- RELEASE HOLD remains. The Vercel metadata/domain inventory and GitHub Railway failure are not production workflow verification. Railway's actual service state, fresh API endpoint behavior, media integrity, and authenticated login/publishing/calling workflows remain unverified in this run.
+- Keep public launch and public promotion on hold. Continue using synthetic data only until the hosting plan, data-use terms, privacy controls, and production security gates have been reviewed.
