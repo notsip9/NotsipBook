@@ -536,3 +536,10 @@ No grant/accelerator applications submitted; no investor, institution, hospital,
 ### Current release and growth decision
 - RELEASE HOLD remains. The Vercel metadata/domain inventory and GitHub Railway failure are not production workflow verification. Railway's actual service state, fresh API endpoint behavior, media integrity, and authenticated login/publishing/calling workflows remain unverified in this run.
 - Keep public launch and public promotion on hold. Continue using synthetic data only until the hosting plan, data-use terms, privacy controls, and production security gates have been reviewed.
+
+
+## CI recheck — 2026-11-01
+- PR #32 CI run #191 completed with failure. Dependency installation, Prisma client generation, database migrations, unit tests and source validation passed. Production dependency audit failed; production build was skipped.
+- The audit reported 7 advisories: 1 high (Zod; patched version >=4.6.6), 4 moderate (fast-uri two advisories; minimatch; glob), and 2 low (fast-uri two advisories). The output lists fast-uri patched at >=3.1.9, minimatch at >=11.0.1, and glob at >=14.0.2. Resolve through the dependency tree and verify runtime compatibility; do not force broad upgrades without review.
+- PR #33 CI run #193 was still in progress at the last check; no result is claimed.
+- PR #32 and PR #33 combined status responses contained no status records for their latest head commits. This does not mean checks passed.
