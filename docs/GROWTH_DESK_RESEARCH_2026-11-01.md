@@ -308,3 +308,202 @@ NotsipBook is preparing an expression-of-interest process for community feedback
 ## Execution record
 
 No grant or investor applications submitted; no investors, institutions or candidates contacted; no messages sent; no offers, negotiations, hires or payments; no ads purchased; no content published; no production infrastructure, billing plan, domain, credential or deployment changed.
+
+
+---
+
+## Weekly refresh — 2 November 2026
+
+**Stage statement:** NotsipBook is a working development build and is not publicly launched. The current build already implements the core medical-community product areas (professional verification, messaging/collaboration, referrals, communities, education, medical search, payments/marketplace, creative/student-wellness, and institutional/NGO/ministry workflows). Do not describe these as future features; equally, do not claim current production reliability, user adoption, revenue, clinical outcomes, regulatory approval or institutional endorsement without evidence.
+
+### Fresh opportunity decisions
+
+#### 1. 100x Impact — 2027/28 cohort
+- **Official deadline:** 2 November 2026. The announcement does not specify a time or timezone; treat it as closing today.
+- **Eligibility:** Worldwide, for-profit and nonprofit ventures in health and other impact areas. 100x is looking for proven social models with adoption evidence, credible leadership/governance, validated outcomes and a route to mass adoption.
+- **Funding:** Selected ventures receive **£150,000 catalytic grant funding** and a 16-week accelerator plus a longer-term partnership with LSE research and ecosystem support.
+- **NotsipBook fit:** Low at the present pre-public-launch stage unless the founder can provide real evidence of demand, outcomes, adoption and a credible scale pathway. Do not substitute product feature breadth for impact evidence.
+- **Next step:** Only consider an application if the founder already has substantiated evidence and can complete the application truthfully before the official deadline. No application or contact was made.
+- **Official sources:** https://www.100ximpact.org/resources/100x-impact-opens-applications-for-its-next-cohort-of-ventures-ready-to-scale-proven-solutions and https://www.100ximpact.org/how-to-apply
+
+#### 2. MIT Solve — 2027 Global Health Challenge
+- **Deadline:** 6 November 2026, 12:00 EST / 19:00 Africa/Kigali.
+- **Eligibility/stage:** Global, technology-driven and human-centred solutions. MIT explicitly accepts Prototype-stage working versions that may still be testing with users and may have zero users/direct beneficiaries.
+- **Fit:** Medium if NotsipBook is framed around a specific frontline-health-worker collaboration, continuity-of-care or administrative barrier—not simply as a professional social network. The application must show a clear underserved population, human-centred design, implementation feasibility, team capability and evidence that the technology works as described.
+- **Funding:** All selected Solver teams receive a US$10,000 Solver grant. All selected Global Health teams also receive Collegium prize funding guaranteeing at least US$25,000. The page calls the Collegium award “additional”; clarify whether awards stack before communicating a combined total.
+- **Next step:** Prepare a narrow, evidence-based application and a synthetic-data demo; do not claim clinical outcomes, institutional pilots or adoption that have not been measured.
+- **Official source:** https://solve.mit.edu/index.php/challenges/2027-global-health-challenge
+
+#### 3. UNDP timbuktoo HealthTech LaunchPad
+- **Status/deadline:** Rolling applications; submissions are being considered for Cohort 2 (December 2026) onward. Cohort dates are to be announced.
+- **Eligibility:** Pan-African; based in Africa or targeting African healthcare markets; prototype/MVP; committed founding team; defined healthcare/value-chain challenge; potential to grow and scale.
+- **Funding type:** Up to 12 months of structured incubation through an accredited Entrepreneurship Support Organisation, mentors, pan-African network, investment-readiness support and demo-day opportunities. No cash grant or investment is guaranteed.
+- **Fit:** Medium–high if the founder can define a measurable health-workforce problem and show a committed team. The working product alone is not proof of market validation.
+- **Next step:** Complete a truthful founder/team and problem-validation pack; apply for Cohort 2 only after the founder approves the narrative.
+- **Official source and application route:** https://www.undp.org/rwanda/blog/call-applications-pan-african-timbuktoo-launchpad-healthtech-startups and https://airtable.com/appYbpSCCV1VosC1M/pagMQfKHj9mIYPFyN/form
+
+#### 4. EF Hult Prize — student founder route
+- **Status:** The official team registration form is available.
+- **Eligibility:** 2–4 team members; every member must be currently enrolled in a degree-seeking programme at a university or college; all must be at least 18 by 28 February 2027.
+- **Deadline:** The current official registration page reviewed does **not** display a final submission deadline. The 28 February 2027 date is an age-eligibility threshold, not a confirmed application deadline.
+- **Funding:** The Hult Prize advertises US$1 million in seed funding for the winning team; this is a competitive prize, not a grant available to every applicant.
+- **Fit:** Potentially strong if NotsipBook can assemble an eligible 2–4-person student team and show an SDG 3 business model. Confirm local/open-application route and current competition calendar before relying on dates.
+- **Next step:** Confirm all team members' enrolment and age eligibility; register only with their explicit consent and founder approval.
+- **Official sources:** https://www.hultprize.org/register and https://www.hultprize.org/
+
+#### 5. Villgro MORE HEALTH for Africa — Cohort 3
+- **Status:** Official Cohort 3 page remains listed under Villgro's open calls; no closing date is displayed on the page reviewed.
+- **Funding:** Grants up to **€80,000**, plus tailored incubation/acceleration, investor linkages and capacity building.
+- **Eligibility:** Post-revenue African social enterprise; approximately US$300,000 annual revenue; reach of 100,000 people; dedicated team; clear strategy to raise US$1m+ in the next year.
+- **Fit:** Not currently evidenced for NotsipBook at pre-public-launch stage.
+- **Next step:** Do not submit unless all thresholds can be substantiated. General Villgro incubation accepts rolling applications but separately expects a multidisciplinary team, MVP, validated market demand, clear revenue model, one full-time founder and a technical co-founder.
+- **Official sources:** https://villgroafrica.org/funding_calls/more-health-for-africa-program-mhfa-cohort-3/ and https://villgroafrica.org/innovators/apply-now/
+
+### Refugee-founder and student support
+
+#### Inkomoko — strongest local founder-support discovery route
+- **Status/deadline:** Ongoing Rwanda operations; no specific open grant call or deadline is advertised on the official pages reviewed.
+- **Who it serves:** Entrepreneurs in displacement-affected and host communities. In Rwanda, Inkomoko says it operates across all districts and has programme sites serving refugee-host communities.
+- **Support type:** Tailored learning (financial literacy, business modelling, market access, investment readiness), one-to-one business advisory, market linkages, and affordable loans (including Islamic finance). This is not a grant.
+- **Fit:** Strong contextual fit for a refugee founder seeking business support, but the current pre-revenue software venture may not fit its typical micro/small-business lending model. Ask about advisory/market-linkage eligibility before considering any borrowing.
+- **Next step:** Use the draft inquiry below to ask whether early-stage digital product ventures are served and what non-credit support is available. Do not request or accept loan terms in this exploratory step.
+- **Official sources:** https://www.inkomoko.com/where-we-work, https://www.inkomoko.com/what-we-do, https://www.inkomoko.com/contact
+
+#### UNHCR Refugee-led Innovation Fund
+- **Status:** The last verified global/Rwanda call closed 22 August 2025; no 2026 call was found.
+- **Prior eligibility:** Existing team-led organization (not an individual applicant), at least 50% of leadership forcibly displaced/stateless, recognized community contribution/track record; registered or unregistered organizations could apply.
+- **Prior funding:** Up to US$45,000 plus mentoring and technical/project support. Do not present the 2025 amount as an open 2026 offer.
+- **Next step:** Monitor official UNHCR announcements and assess only if an existing community-led organization genuinely meets the governance and track-record requirements.
+- **Official source:** https://help.unhcr.org/rwanda/2025/07/21/applications-open-for-the-refugee-led-innovation-fund/
+
+#### Other Rwanda founder-support checks
+- **TEFConnect:** current official portal says no programmes are available. The 2026 Aguka cohort was selected in July 2026; no new open Aguka application was found. Monitor https://tefconnect.com/ and https://www.tonyelumelufoundation.org/ rather than relying on last year's dates.
+- **Hanga Venture Ignite:** current Innovate Rwanda page says “Applications not open”. Rwanda-registered entity, startup age and revenue-tier requirements apply. https://innovaterwanda.rw/rw/programs/4
+- **MEST AI Startup Program 2027:** the 2026 application window closed 20 July 2026; the current cohort is in selection/pre-learning and is a full-time residential West Africa programme. It is not a current Rwanda application route. https://meltwater.org/mest-ai-startup-program/
+- **Mastercard Foundation Digital Skills for Employability:** active in Rwanda through 31 July 2028, with Digital Opportunity Trust Rwanda as an implementing partner and refugees among the target groups. This is a digital-skills/employment pathway, not direct startup funding. Potential ecosystem/skills-partner discussion only. https://mastercardfdn.org/en/what-we-do/our-programs/digital-skills-for-employability/
+
+### NGO, hospital, academic and ecosystem routes
+
+- **NHIC / Ministry of Health:** official digital-health proposal intake for new systems, upgrades and integrations. Review covers national-priority alignment, technical feasibility, architecture, governance and standards. This is a formal review route, not a grant or endorsement. No proposal submitted. https://nhic.moh.gov.rw/project-intake/new
+- **Rwanda Health Informatics Alliance (RHIA):** professional association across clinicians, data scientists, researchers and health-sector leaders; focuses on interoperability, OpenHIE/HL7/FHIR, workforce capacity and responsible health-data governance. Suitable for feedback on professional identity/interoperability, not a promised pilot. https://rhia.rw/
+- **UGHE Innovation Center:** student innovation, health-equity implementation and partnership route. No NotsipBook pilot or endorsement exists. https://ughe.org/innovation-center/
+- **HealthTech Hub Africa:** public-sector-linked accelerator/network. Its current accelerator material emphasizes evidence-based products, measurable health benefits, African registration and, for scaleups, post-revenue traction. The platform lists grant/in-kind opportunities exceeding US$1m for selected startups to apply for; this is not guaranteed cash funding. No current cohort deadline verified. https://thehealthtech.org/the-accelerator-1/
+- **Norrsken House Kigali:** Founder's Friday listed for 25 November 2026, 16:00–22:00; a networking event with founders, investors, partners and talent, not a funding call. Confirm availability and any price before committing. https://events.norrsken.org/founders-friday/
+
+No hospital/NGO pilot call specific to NotsipBook was verified. Initial discovery should use synthetic data, no patient information, no clinical-system integration and no implied institutional endorsement.
+
+### Investor fit update
+
+- **Africa Health Ventures:** seed-stage pan-African healthcare fund seeking businesses with large scale potential (“scale, not pilots”). A later stage-fit inquiry is reasonable after the healthcare-workforce use case and demand evidence are clearer. No public deadline/ticket range stated on the current page. https://africahealthventures.com/
+- **Seedstars Africa Ventures:** initial investments US$250k–US$2m; published criteria include post-revenue companies with demonstrated growth. Defer until revenue/traction exists. https://www.seedstars.com/funds/africa-ventures/
+- **Launch Africa Ventures:** publishes preference for B2B/B2B2C, completed commercial pilots/POCs, at least US$25k net MRR and 10%+ month-on-month growth; uses equity/SAFE instruments. Defer. https://www.launchafrica.vc/faqs
+- **Rwanda Innovation Fund / Angaza Capital:** growth-stage, tech-enabled companies; official government criteria list US$50k–US$5m annual revenue and typical US$250k–US$2m investment. Too early without revenue. https://www.minict.gov.rw/news-detail/investment-criteria-for-the-rwanda-innovation-fund-managed-by-angaza-capital
+
+No investor has been contacted, no term sheet requested or accepted, and no pitch submitted.
+
+### Cloud-credit corrections and cost controls
+
+| Provider | Current official offer / requirement | Decision |
+|---|---|---|
+| Cloudflare for Startups | Public tiers are US$5k (bootstrapped/stealth, software product, founded within 5 years, matching email), US$25k (early adopters/PMF, active LinkedIn, funded up to US$1m), US$100k (US$1m–5m funding and approved VC/accelerator partner), and US$250k (high-growth/AI or Tier-1 network/Workers Launchpad). Credits expire within one year; a payment method is required and usage after expiry can be billed. R2/Cache Reserve has a US$10k programme cap. | Existing Cloudflare account is in use. Do not reconnect, migrate or add a card for credits without founder review. https://www.cloudflare.com/en-gb/forstartups/ |
+| AWS Activate | Founders starts at US$1k and selected Founders applicants may reach US$5k; AWS's broader startup page advertises up to US$200k across eligible programmes/partner tiers. | Credit amount depends on tier/partner. Do not move Railway workloads just for credits. https://aws.amazon.com/startups/credits/ |
+| Google Cloud Start | US$2k credits for 12 months; working MVP, clear model, founded within 24 months, no credits beyond trial and plans to seek venture funding. | Company age and business-model eligibility must be confirmed. https://cloud.google.com/startup/pre-funded |
+| Microsoft for Startups | US$200 initial credits and up to US$150k over time as verified progress and usage milestones are met. Privately held for-profit software company, eligible headquarters, not Series C+, and not more than US$350k lifetime free Azure credits. | Consider only if the entity and Azure use are appropriate; not a reason to migrate. https://learn.microsoft.com/en-us/azure/signups/overview |
+| Vercel for Startups | Up to US$30k flexible commitment for one year; approved startup partner, proof of affiliation, company website and matching email, Series A or earlier, apply within 12 months of latest funding, no prior programme credits, and valid payment method. | Eligibility is unproven. No application or billing change. https://vercel.com/startups/credits |
+| Fly.io Startup Program | Up to US$15k usage credits; Seed or Series A startup backed by a VC or accelerator, no prior Fly startup credits; credits expire after one year. | Not a current fit without qualifying backing; do not migrate production. https://fly.io/startups/ |
+| Railway | Hobby US$5/month and Pro US$20/month, each including the same amount of monthly resource usage; RAM US$10/GB-month, CPU US$20/vCPU-month, egress US$0.05/GB and volume storage US$0.15/GB-month. | Actual plan, usage and bill were not accessible in this run. https://docs.railway.com/pricing/plans |
+
+Vercel's 19 October 2026 Terms restrict Hobby to personal/non-commercial use and state that content on Hobby or trial Pro may be used for AI/ML training and shared with third parties for product development. Last recorded team check on 31 October said the connected teams were Hobby; current provider metadata did not expose plan/billing. Keep synthetic data only until a suitable commercial plan and data terms are confirmed. https://vercel.com/legal/terms
+
+### Outreach drafts — added 2 November (not sent)
+
+#### 100x Impact — deadline-day eligibility inquiry
+**Subject:** NotsipBook — fit for 100x Impact 2027/28
+
+Hello 100x Impact team,
+
+I am reviewing the 2027/28 cohort for NotsipBook, a working development build for a verification-gated professional community for the medical community in Rwanda. It is not publicly launched, and we are not claiming measured health outcomes, institutional adoption, revenue or a proven scaling model.
+
+Your published criteria emphasize proven models, adoption evidence and a credible pathway to mass impact. Could you confirm whether an early, not-yet-publicly-launched healthcare-workforce platform is within scope, or whether applicants should already demonstrate sustained adoption and measured outcomes?
+
+Thank you,  
+NotsipBook founder
+
+#### Inkomoko — refugee-founder advisory fit
+**Subject:** Exploratory inquiry: early-stage digital venture support in Rwanda
+
+Hello Inkomoko team,
+
+I am developing NotsipBook, a working but not-yet-publicly-launched software product for professional collaboration and learning in the medical community.
+
+I understand Inkomoko supports entrepreneurs in Rwanda's displacement-affected and host communities through business learning, advisory, market linkages and access to finance. Before considering any credit or financing, I would like to ask whether your non-credit advisory or business-development support can serve an early-stage, pre-revenue digital product venture, and what eligibility requirements apply.
+
+This is an exploratory fit inquiry only. I am not requesting or accepting a loan offer, and no patient or confidential institutional information would be shared.
+
+Kind regards,  
+NotsipBook founder
+
+#### MIT Solve — prototype-stage fit
+**Subject:** Prototype-stage fit question — 2027 Global Health Challenge
+
+Hello MIT Solve team,
+
+NotsipBook is a working development build for a verification-gated medical-professional community. It is not publicly launched, and we are preparing to validate a narrow use case around professional collaboration and healthcare-workforce coordination.
+
+Your challenge accepts prototype-stage solutions, including early working versions with limited or no users. Could you advise whether a professional-workforce collaboration use case is within scope if the application clearly defines the intended users, the specific workflow barrier and the implementation/evaluation plan?
+
+We will not claim unmeasured clinical outcomes, institutional adoption or patient-data integration.
+
+Kind regards,  
+NotsipBook founder
+
+#### timbuktoo HealthTech LaunchPad — Cohort 2
+**Subject:** Cohort 2 fit inquiry — NotsipBook, Rwanda
+
+Hello timbuktoo HealthTech LaunchPad team,
+
+NotsipBook is a working development build for a verification-gated professional community for healthcare professionals and medical students in Rwanda. It is not publicly launched. We are narrowing the first healthcare-workforce problem and preparing structured discovery with synthetic demonstration data.
+
+Could you confirm the current Cohort 2 application route and what evidence you expect from an early-stage team regarding the defined healthcare challenge, founder commitment, validation and scalability?
+
+This is a fit inquiry only; no institutional partnership or clinical-system integration is being claimed.
+
+Kind regards,  
+NotsipBook founder
+
+All existing NHIC, HTHA, UGHE/RHIA, Africa Health Ventures, Seedstars and Launch Africa drafts remain drafts only. Do not send without approval of recipient, exact text and timing.
+
+### Organic content calendar — next three weeks (draft only)
+
+**Publishing gate:** vidIQ currently authenticates as `danpistondedieu@gmail.com` and returns zero YouTube channels and zero Instagram accounts. No Facebook publishing connector is available. Reconnect the intended channel/account before any publishing; no content has been published or scheduled.
+
+| Date | Format | Theme / creative brief | Caption / CTA |
+|---|---|---|---|
+| Tue 3 Nov | Static post / carousel | “A working product, not a public launch.” Show a clean synthetic-data screen and label it “development build”. | “NotsipBook has a working build with professional-community workflows already implemented. We are still stabilizing production and validating the experience before a wider launch. Follow for honest progress updates.” CTA: Follow for updates. |
+| Thu 5 Nov | 20–25 sec vertical video (Video A) | “Why build for the medical community?” Founder voiceover, kinetic typography, fictional UI only. | “Medical work is collaborative. NotsipBook brings professional communication, learning and collaboration into one focused development build. We are preparing the next stage carefully. What workflow should a professional community make easier?” CTA: General feedback only. |
+| Sat 7 Nov | 5-slide carousel | “What a professional network should help with”: peers, learning, coordination, professional communities, with explicit “not a replacement for clinical systems” slide. | “A professional network should support people—not replace clinical systems or professional judgement. Which non-clinical workflow deserves more attention?” CTA: Share general feedback; no patient information. |
+| Tue 10 Nov | 20–30 sec vertical video (Video B) | “Beyond a contact list.” Show fictional examples of communities, learning and coordination. | “NotsipBook's working build goes beyond a contact list. We are validating how the professional workflows fit together and where reliability still needs work. No patient details are needed to give feedback.” CTA: Follow for updates. |
+| Thu 12 Nov | 30–45 sec synthetic-data walkthrough | Demonstrate a single safe workflow with a test account; remove tabs, account IDs and notifications. | “A short walkthrough of the NotsipBook development build using fictional data. This is not a public-launch announcement or a claim of institutional adoption.” CTA: Follow for verified updates. |
+| Sat 14 Nov | Poll / text post | “Which workflow should we understand first?” | “Finding relevant peers, peer learning, professional communities or organizing collaboration? Tell us generally—please do not post patient or confidential information.” CTA: Vote or reply generally. |
+| Tue 17 Nov | 20-sec vertical explainer (Video C) | “What verification does—and does not—mean.” Avoid implying that verification guarantees clinical competence. | “Verification helps establish who is participating. It does not replace professional judgement, institutional credentialing or clinical governance. We are building with those boundaries in mind.” CTA: Follow for updates. |
+| Thu 19 Nov | Development update | Text-led post: reliability, security, mobile accessibility and backups are release gates. | “A responsible product update includes the work people do not always see: security checks, workflow testing, accessible mobile design and recovery planning. We will share progress when it is verified.” CTA: Follow for updates. |
+| Sat 21 Nov | Community feedback / ambassador EOI | Only publish an approved expression-of-interest notice after the privacy notice and form are ready. | “Interested in helping us understand medical-community workflows? We are exploring a voluntary expression-of-interest process. This is not an employment, payment or equity offer. Details will be shared only after approval.” CTA: Read the approved brief; do not collect sensitive information. |
+
+**Video scripts (reuse across Shorts/Reels):**
+- **Video A (20–25s):** Hook: “Medical work is collaborative.” Voiceover: “Clinicians and students connect, learn and coordinate across many settings. NotsipBook has a working development build for professional communication, learning and collaboration. We are stabilizing production before a wider launch.” Close: “What workflow should a professional community make easier?”
+- **Video B (20–30s):** Hook: “A professional network should be more than a contact list.” Voiceover: “The NotsipBook build includes professional communities, learning and collaboration workflows. We are testing how they work together and where reliability needs improvement.” Close: “Share general feedback—never patient information.”
+- **Video C (15–20s):** Hook: “Verification is a trust signal, not a clinical guarantee.” Voiceover: “Professional verification helps establish participation. It does not replace professional judgement, institutional credentialing or clinical governance.” Close: “Follow for careful product updates.”
+
+**Creative/accessibility controls:** 9:16, 1080×1920, large mobile-safe text, accurate subtitles/transcripts, high contrast, meaningful alt text, no flashing, no stock patient imagery, no unconsented faces, no institutional logos without permission, and no real patient/user data. Every screen must use a clean test account and synthetic records. All content requires founder approval before publishing.
+
+### Ambassador / agent recruitment control
+
+The existing community-ambassador expression-of-interest brief and form questions remain valid as drafts. They must state clearly that an expression of interest is not employment, agency appointment, compensation, commission or equity. Before collecting even basic contact information, publish a short privacy notice explaining purpose, access, retention and a contact/deletion-request route. Do not collect IDs, health information, license numbers, bank details, passwords, patient records or private institutional information. No candidates have been contacted or recruited.
+
+### Publishing and external-action record — 2 November
+
+- YouTube via vidIQ: authenticated account `danpistondedieu@gmail.com`; zero authorized channels.
+- Instagram via vidIQ: zero connected accounts.
+- Facebook: no connected publishing connector available.
+- Gmail support search: blocked by an interactive-auth requirement in this non-interactive run; no customer complaints were reviewed.
+- No content published or scheduled; no grant/investor application submitted; no email sent; no investor, institution, NGO, hospital, partner or candidate contacted; no negotiations, offers, hires, payments, ads or account changes.
