@@ -613,3 +613,10 @@ No grant/accelerator applications submitted; no investor, institution, hospital,
 10. Reconnect the intended social accounts before any publishing; keep all content drafts and ambassador recruitment on hold until approved.
 
 **Execution boundary:** No application code, production environment, credential, data, media, volume, backup, billing plan, domain assignment, Vercel project, external message, funding application, social post, paid advertisement, hiring or payment was changed in this review.
+
+
+### Documentation PR validation checkpoint — 2026-11-02
+
+- PR #32 latest head `eb2e84e6643ad042788db5fd21280a1e18359f4e` has CI run `41414529361` in progress. At the latest check, dependency install, Prisma generation, migrations and unit tests had passed; source validation was still running; dependency audit and production build had not completed. Do not call this a passing check yet.
+- PR #33 latest head `5352bfa561eb3d9587b916347b3db58c0d09e9df` has no new workflow run returned by the commit-run lookup at the latest check. Its previous run `41294901166` failed at the production dependency audit with the seven findings above.
+- Both PRs remain draft/open and unmerged. The operations and growth updates are committed on their respective review branches only; `main` is unchanged.
