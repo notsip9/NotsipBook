@@ -654,3 +654,25 @@ No grant/accelerator applications submitted; no investor, institution, hospital,
 - Inspect media storage read-only and investigate recovery of the missing reel. Verify login/session, posts/reels, uploads/playback, voice and two-device calls with synthetic accounts/media.
 - Only after those gates pass, promote the verified Vercel candidate, move the canonical domain, repeat canonical-host smoke tests, and then provide the old-project deletion confirmation link for founder action.
 - No continuous or ten-minute monitoring is claimed; this is a point-in-time inspection.
+
+
+## Fresh operations verification — 2026-11-02 09:27 UTC (11:27 Kigali)
+
+### Vercel state
+- New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r`: latest project pointer `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` is CANCELED. The latest READY deployment is preview `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` at `notsipbook-3094i1eve-notsipbook.vercel.app`, commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`, target `null`. Project metadata still reports `live:false`; do not treat the READY preview as production.
+- Old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq` still owns `notsipbook.vercel.app`; latest deployment `dpl_B1VfNbAZRAuzvVWCNZGQoPqTsfrr` is READY with target `production`. No domain was moved or modified.
+
+### Fresh anonymous session response — security hold reaffirmed
+- A fresh anonymous GET to `/api/v1/auth/session` on both the READY preview and canonical hostname returned `authenticated:false`, six ICE-server entries, five entries with non-empty `username` fields, five with non-empty `credential` fields, and one with a non-empty `credentialType` field.
+- **No credential values were recorded, copied, or committed.** The anonymous response still serializes non-empty TURN authentication fields; treat this as exposed material.
+- Read-only main-branch inspection confirms `backend/src/lib/webrtc.ts` strips ICE authentication fields when `userId` is absent, and `backend/src/modules/auth/routes.ts` calls `buildRuntimeConfig()` without user/session arguments on the unauthenticated route. `next.config.mjs` still hardcodes the API proxy origin to `https://notsipbook-api-production-871f.up.railway.app`.
+- The served API response therefore contradicts the checked-in anonymous-session path. The actual Railway service/revision behind the proxy remains unverified; do not assume the source fix is serving this endpoint.
+
+### Access and connected publishing accounts
+- Railway `whoami`, project list and service inventory calls again returned `User input required` in this non-interactive run. No direct Railway service state, active backend revision, deployment diagnosis, or logs are claimed.
+- vidIQ read-only account check returned zero connected YouTube channels and zero connected Instagram accounts. Facebook publishing is not available through a connected connector. No content was published or scheduled.
+
+### Release decision
+- **HOLD.** Do not promote the preview, move the canonical alias, or delete the old project.
+- Restore authorized Railway read access; inspect the service behind the hardcoded proxy origin and identify the deployed revision. Correct anonymous response serialization at the serving backend, then verify the anonymous response contains no TURN authentication fields. Revoke/rotate any material exposed by the endpoint and test authenticated TURN plus real two-device calling.
+- No application code, runtime variables, credentials, deployment, billing plan, domain, production data, or media was changed in this check.
