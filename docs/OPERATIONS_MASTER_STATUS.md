@@ -1,6 +1,6 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-11-01 (provider inventory and growth desk refresh)
+Last updated: 2026-11-03 11:26 Kigali (fresh Vercel/GitHub checks; Railway direct reads blocked)
 Owner's priority: stabilize the new production deployment, restore the canonical `https://notsipbook.vercel.app` hostname to the new Vercel project, verify production workflows, and only then retire the old Vercel project. Local hospital installation is explicitly out of scope for now.
 
 ## Source of truth and current verified provider state
@@ -705,3 +705,30 @@ No grant/accelerator applications submitted; no investor, institution, hospital,
 ### Release decision
 - **HOLD.** Do not promote the preview, reassign `notsipbook.vercel.app`, or retire the old project. First restore authorized Railway access, identify and fix the serving API revision, sanitize anonymous ICE responses, revoke/rotate exposed TURN material, resolve the current audit findings on the exact release candidate, inspect media storage read-only, and pass authenticated core-workflow smoke tests.
 - No production deployment, secret/runtime-variable change, media/volume/data change, domain assignment, billing action, or customer message occurred in this check. No continuous or ten-minute monitoring is claimed.
+
+
+
+## Daily growth desk and provider verification — 2026-11-03 11:26 Kigali
+
+### Vercel inventory (read-only)
+- New account project `notsipbook` (`prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r`) still reports `live: false`.
+- Project latest-deployment pointer is canceled deployment `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` (`target: null`). The latest READY deployment is preview `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym`, also `target: null`, on main commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`.
+- The current production-target deployment remains `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- The new project's project-domain API returned only verified custom domain `notsipbook-ten.vercel.app`; the project summary also lists automatic deployment aliases. Canonical `notsipbook.vercel.app` is not attached to the new project.
+- Old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq` still has verified canonical `notsipbook.vercel.app`; its latest deployment `dpl_B1VfNbAZRAuzvVWCNZGQoPqTsfrr` is READY with production target, while the project metadata itself reports `live: false`. No alias was changed.
+- Preview error/fatal runtime-log query for the 30 minutes ending 2026-11-03 09:28 UTC returned no matching records. This is a narrow log sample, not evidence of no faults. No production runtime-log result or fresh anonymous endpoint request was obtained in this run.
+- The last documented live anonymous-session check (2026-11-02, approximately 11:27 Kigali) still found non-empty TURN authentication fields on five of six ICE entries on preview and canonical hostnames, with `authenticated: false`. Values were not retained. Keep issue [#26](https://github.com/notsip9/NotsipBook/issues/26) open and treat the exposed material as compromised until the serving backend is identified, corrected, and reverified.
+
+### Railway and CI
+- Railway `list_projects`, environment status, deployment logs, and deployment diagnosis all returned `User input required` in this non-interactive run. No fresh direct Railway service/database/Redis health, deployment revision, logs, HTTP metrics, or media-volume integrity is claimed.
+- GitHub combined status for main commit `34bc08d3416959dc738336fa5fcbb58c3c5aab29` reports the Railway `NotsipBook-api` check as FAILURE. The underlying failure cause remains unknown.
+- PR #32 CI run [41604442381](https://github.com/notsip9/NotsipBook/actions/runs/41604442381) failed at Production dependency audit; PR #33 CI run [41421641360](https://github.com/notsip9/NotsipBook/actions/runs/41421641360) failed at the same step. In both runs install, Prisma generation, migrations, unit tests, and source validation passed; production build was skipped.
+- Both audit logs report seven production advisories: one high (Zod 3.25.76, vulnerable below 4.6.6), four moderate (fast-uri, minimatch, glob), and two low (fast-uri). Do not bypass the audit gate.
+- No GitHub Actions workflow run was returned for main commit in the current lookup; its combined status failure is the Railway service check above.
+
+### Growth publishing connections
+- Fresh vidIQ checks returned zero connected YouTube channels and zero connected Instagram accounts. No Facebook/Meta publishing connector is available in the connected tools surfaced for this run. Nothing was published or scheduled.
+
+### Release decision
+- **HOLD.** Do not promote the preview, move `notsipbook.vercel.app`, delete the old Vercel project, alter Railway configuration, rotate secrets, mutate media/data, or spend on hosting until the actual serving backend is identified, anonymous ICE responses are sanitized, exposed TURN material is revoked/rotated, the production audit passes, and authenticated critical workflows are tested.
+- No production deployment, secret/runtime-variable change, media/volume/data mutation, domain assignment, billing action, external outreach, or publication occurred in this run. This is a point-in-time check, not continuous monitoring.
