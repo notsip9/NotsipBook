@@ -752,3 +752,32 @@ No grant/accelerator applications submitted; no investor, institution, hospital,
 
 ### Decision
 **HOLD.** Keep the canonical domain on the old project and keep the old project intact. Do not promote the preview, rotate TURN material, change Railway/Vercel runtime configuration, or run production workflow tests until authorized Railway access and a safe test path are available. The release gates remain: identify and sanitize the serving backend; revoke/rotate exposed TURN material after sanitization; pass the dependency audit and build on the exact candidate; verify Railway services and media storage read-only; pass authenticated posts/reels/media/voice/two-device calls; then promote, move the canonical alias, repeat smoke tests, and only afterward provide the founder deletion-confirmation link. No production changes, secret changes, data/media/volume mutations, billing actions, or external customer replies occurred in this run. This is a point-in-time check, not continuous monitoring.
+
+
+## Daily check — 2026-11-04 11:44 Kigali
+
+### Vercel / deployment inventory (read-only)
+- New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` on the `notsip9@gmail.com` team still reports `live: false`. Its latest-project pointer is canceled deployment `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft`; the latest READY preview remains `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` on commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`, `target: null`. The current production-target deployment is still older `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` on `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- New project domain inventory returned only verified `notsipbook-ten.vercel.app`. Old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`, accessible through the separate account connection, still has verified `notsipbook.vercel.app` and latest production-target deployment `dpl_B1VfNbAZRAuzvVWCNZGQoPqTsfrr` in READY state. Both project metadata objects report `live: false`; do not infer production health from the READY deployment alone.
+- No domain, deployment, project, billing plan, or environment configuration was changed.
+
+### Railway access
+- Fresh `list_projects` returned `User input required` in this non-interactive run. No fresh Railway project/service/environment/deployment/log/metrics state is available. Continue to treat Railway API/PostgreSQL/Redis health and the API failure root cause as unverified; do not repeat the interactive-blocked calls in this run.
+
+### GitHub Actions — latest documentation PR runs
+- PR #32 run [41797728356](https://github.com/notsip9/NotsipBook/actions/runs/41797728356), run 208, completed **failure**. Install, Prisma generation/migrations, unit tests, and source validation passed; Production dependency audit failed; Production build was skipped.
+- PR #33 run [41611878611](https://github.com/notsip9/NotsipBook/actions/runs/41611878611), run 207, completed **failure** at the same step.
+- Both logs show seven production advisories: one high (Zod 3.25.76; vulnerable below 4.6.6), four moderate (fast-uri twice, minimatch, glob), and two low (fast-uri twice). The audit gate must not be bypassed. The two PR heads remain draft/unmerged; the latest workflow runs are failures, not pending.
+
+### Publishing connections
+- Fresh vidIQ YouTube account check authenticated as `danpistondedieu@gmail.com` and returned zero connected channels.
+- Fresh vidIQ Instagram account check returned zero connected accounts.
+- No Facebook/Meta publishing connector is exposed in the connected tools inspected. Do not treat Facebook as connected or propose publishing there until verified.
+- No content was published or scheduled.
+
+### Security evidence boundary
+- No fresh anonymous session request was made in this run. The latest recorded live reproduction remains the 2026-11-02 check described above: unauthenticated session responses exposed non-empty TURN authentication fields on five of six ICE entries; no credential values were retained. Keep issue #26 and the release hold open. Do not claim a fresh reproduction on 4 November.
+
+### Release decision
+- **HOLD.** Do not promote preview, move canonical hostname, delete old project, change Railway/Vercel configuration, rotate secrets, mutate media/data/volumes, or spend on hosting. Required gates remain: regain authorized Railway reads; identify and sanitize the actual serving backend; verify anonymous ICE responses contain no authentication fields; then revoke/rotate exposed TURN material; pass production dependency audit and build on the exact candidate; verify API/database/Redis and media storage; pass authenticated posts/reels/media/voice/two-device call workflows; only then consider canonical cutover and old-project retirement.
+- No production code, deployment, secrets, media, data, volume, domain, billing, outreach, hiring, payment, advertising, or publication action occurred. This is a point-in-time check, not continuous monitoring.
