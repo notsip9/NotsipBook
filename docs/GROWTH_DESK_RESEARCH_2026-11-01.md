@@ -666,3 +666,82 @@ The existing six tailored investor/partner drafts, ambassador brief, 11 applicat
 Fresh publishing checks on 2026-11-03: vidIQ returned zero connected YouTube channels and zero connected Instagram accounts; no Facebook/Meta publishing connector was available. Nothing was published or scheduled.
 
 No grant application, investor/partner contact, candidate contact, message, offer, hiring, payment, advertising purchase, publication, infrastructure migration or production change occurred.
+
+
+## Official-source refresh — 2026-11-04 11:44 Kigali
+
+### Current funding decisions
+
+1. **MIT Solve — 2027 Global Health Challenge remains open until 6 November 2026, 12:00 noon EST / 19:00 Kigali.** The official challenge page explicitly defines Prototype as an initial working version that may still be gathering feedback or testing and often has zero users. This is the honest stage to use for a working product that is not publicly launched. The challenge invites applicants from anywhere; do not confuse the Global Challenge with individual sponsor prizes that have narrower geographic rules. All selected Global Challenge Solver teams receive a US$10,000 Solver Award grant; all selected Global Health Solver teams receive additional Collegium prize funding guaranteeing at least US$25,000 per selected Health team. Do not describe this as US$10,000 + US$25,000 = US$35,000. The page says Solver teams average US$40,000 following selection and can access a pool exceeding US$1m in prize funding, but these are selection-contingent, not applicant entitlements. No application fee is displayed on the official challenge page.
+   - Official application: https://solve.mit.edu/challenges/2027-global-health-challenge
+   - Official stage definition, deadline, challenge focus and prize terms: https://solve.mit.edu/index.php/challenges/2027-global-health-challenge
+   - Official application clinic: 4 November 2026 at 10:00 ET (17:00 Kigali); anyone anywhere may attend. https://solve.mit.edu/events/2027-global-application-clinic-1-1-3-2-3-1-1-2
+   - Application must align to a concrete workforce, continuity-of-care, or primary-care administrative problem. The fact that NotsipBook is healthtech is not sufficient by itself. State proposed impact metrics as proposed, not measured outcomes.
+
+2. **100x Impact Accelerator 2027/28 — closed.** The official Submittable page ended on 2 November 2026 at 12:00 PM (platform time). Do not present this as still open or submit unless 100x publishes an official extension. Its £150,000 catalytic grant and accelerator are for selected ventures; its proven-model, adoption and scale evidence threshold is currently a weak fit for NotsipBook.
+   - Official application record: https://100ximpactaccelerator.submittable.com/submit/b9cfdeda-39c9-4c05-8acc-db3a414d689f/100x-impact-cohort-2027-28-application
+   - Programme: https://www.100ximpact.org/how-to-apply
+
+3. **UNDP timbuktoo HealthTech LaunchPad — rolling for Cohort 2 (December 2026) onward.** Pan-African; requires prototype/MVP, committed founding team, clearly defined healthcare challenge and growth/scalability potential. Selected startups receive structured incubation through an accredited ESO, mentorship, investment-readiness and ecosystem access for up to 12 months. The official call does not guarantee a direct grant or investment and does not state a current closing date. No application fee is stated on the current call page.
+   - Official call: https://www.undp.org/rwanda/blog/call-applications-pan-african-timbukkoo-launchpad-healthtech-startups
+   - Application: https://airtable.com/appYbpSCCV1VosC1M/pagMQfKHj9mIYPFyN/form
+
+4. **Hanga Venture Ignite:** official Innovate Rwanda page currently says applications are not open. Rwanda-registered entity is required. Tier 2 requires working MVP plus initial revenue; a working pre-revenue product may not fit neatly. Monitor reopening; no current application.
+   - https://innovaterwanda.rw/en/programs/4
+
+5. **Villgro MORE HEALTH for Africa Cohort 3:** official page still shows an application route and no closing date, but published thresholds include approximately US$300k annual revenue, 100k people reached, a dedicated team and a US$1m+ fundraising strategy. Grants up to €80k are for selected enterprises. NotsipBook is not currently an evidenced fit.
+   - https://villgroafrica.org/funding_calls/more-health-for-africa-program-mhfa-cohort-3/
+
+6. **GSMA Innovation Fund for Green Transition for Mobile:** closed 6 April 2026 at 23:59 UK time. It is climate/device-circularity focused, not a general healthtech grant; required commercial revenue, active users and at least 25% matching funding. Innovate Rwanda's aggregator listing showing a later rolling deadline conflicts with GSMA's official call and terms; treat the official GSMA deadline as controlling. NotsipBook is not a thematic or stage fit.
+   - https://www.gsma.com/solutions-and-impact/connectivity-for-good/mobile-for-development/blog/announcing-the-launch-of-the-gsma-innovation-fund-for-green-transition-for-mobile/
+   - https://www.gsma.com/solutions-and-impact/connectivity-for-good/mobile-for-development/wp-content/uploads/2026/02/GSMA_The-GSMA-Innovation-Fund-for-Green-Transition-for-Mobile-Terms-and-Conditions_2026_10pp_Accessible34.pdf
+
+7. **EIC Accelerator — 4 November 2026, 17:00 Brussels batch is not a new application deadline for NotsipBook.** It applies to full proposals from applicants already holding a successful short-proposal GO or eligible fast-track/plug-in invitation. A Rwanda company from a non-associated third country must prove effective establishment of an SME in an EU Member State or associated country by the full-proposal stage. Do not spend time on today's batch without that prior status and legal establishment route.
+   - Official FAQ: https://eic.ec.europa.eu/eic-frequently-asked-questions/faqs-eic-accelerator_en
+   - Funding & Tenders topic: https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-EIC-2026-ACCELERATOR-01
+
+8. **MEST AI Startup Program 2027:** current published application window closed 20 July 2026; the programme is fully sponsored but full-time/residential and its 2026–27 recruitment is centred on Ghana, Nigeria, Senegal and Kenya. It is not an immediate open application route.
+   - https://meltwater.org/mest-ai-startup-program/
+
+### Cloud credits and low-cost hosting — current caveats
+
+- **AWS Activate:** self-funded Founders tier starts at US$1,000 and selected startups can receive up to US$5,000; Portfolio tier up to US$200,000 requires an Activate Provider Org ID. Eligibility includes pre-Series B, founded within 10 years, paid-tier AWS account and credit-history conditions. https://aws.amazon.com/startups/credits/
+- **Google Cloud Start:** US$2,000 credits for 12 months. Requires working MVP, clear business model, company age under two years, live public website and domain-matched business email. Google's FAQ excludes businesses involving regulated sectors; ask for written healthcare-sector eligibility clarification before applying. https://cloud.google.com/startup/pre-funded
+- **Microsoft for Startups:** US$200 initial Azure credits; higher benefits up to US$150,000 are milestone/usage/referral dependent, not immediate grant cash. https://startups.microsoft.com/
+- **Cloudflare for Startups:** Tier 3 advertises US$10,000 for bootstrapped/self-funded startups under US$1m raised, but general criteria also require recent funding within 12 months, public website/social presence, for-profit status and domain-matched business email. The wording conflicts; clarify in writing. https://www.cloudflare.com/startups/
+- **Vercel for Startups:** up to US$30,000 flexible commitment, but requires approved startup-partner affiliation and other stage/website/payment conditions. https://vercel.com/startups/credits
+- **Fly.io startup credits:** up to US$15,000, but the programme requires Seed/Series A backing and is not a current fit without that backing. https://fly.io/startups/
+- **Railway official pricing:** Free includes US$1 monthly resource credit; Hobby US$5/month includes US$5 usage; Pro US$20/month includes US$20 usage. Usage above the included amount is billed extra. Railway positions Pro for production teams and Hobby for personal projects. https://docs.railway.com/pricing/plans
+- **Fly.io official 1 October 2026 pricing:** 256 MB shared CPU US$2.19/month; 512 MB US$4.39; 1 GB US$8.78. Africa egress is US$0.12/GB; volumes and database costs are additional. A 256 MB instance is not a complete production stack. https://fly.io/pricing-update/
+- **DigitalOcean Droplets:** 512 MiB/1 vCPU US$4/month; 1 GiB US$6; 2 GiB US$12. A small self-managed VM does not include a managed production stack. https://www.digitalocean.com/pricing/droplets
+- **Vercel terms:** terms last updated 19 October 2026. Hobby is limited to personal/non-commercial use. Hobby and trial Pro content may be used for AI/ML training and shared with third parties for product development; paid Pro has Model Training off by default. Vercel's AI Services AUP separately prohibits processing HIPAA-defined PHI and clinical-practice/regulated-advice use through its AI Services. This is not a general legal/compliance assessment; keep patient and confidential clinician data out of Hobby/trial and Vercel AI products until terms, plan, settings and architecture are reviewed.
+  - https://vercel.com/legal/terms
+  - https://vercel.com/legal/acceptable-use-policy
+  - https://vercel.com/changelog/updates-to-hobby-and-pro-terms-of-service
+
+**Infrastructure decision:** no migration, paid upgrade, credit application, card addition or spend. Preserve existing Vercel/Railway architecture while release blockers are unresolved.
+
+### Institutional and investor routes
+
+- **NHIC / Rwanda Ministry of Health:** official digital-health governance process reviews all new systems, upgrades and integrations for national alignment, technical feasibility and digital-health standards. For NotsipBook, first ask whether a professional collaboration platform without patient-record integration is in scope. This is review, not endorsement, grant or pilot. https://nhic.moh.gov.rw/project-intake/new
+- **HealthTech Hub Africa:** current network route offers separate forms to apply as startup, mentor or partner; no current dated cohort or cash grant was found. https://thehealthtech.org/apply/
+- **UGHE Innovation Center / CTLT:** exploratory academic usability and learning-workflow discussion; no confirmed pilot. https://ughe.org/innovation-center/ and https://ughe.org/center-for-transformative-learning-technologies-ctlt/
+- **RHIA / Rwanda Medical Association:** professional informatics, interoperability, governance and clinician-workflow feedback routes; not regulators or confirmed partners. https://rhia.rw/ and https://rma.rw/contact
+- **Africa Health Ventures:** official site invites seed-stage Pan-African healthcare startups to apply; it explicitly prioritizes scale, not pilots. Best investor to assess after problem validation and adoption evidence. https://africahealthventures.com/
+- **Seedstars Africa Ventures:** US$250k–US$2m initial investment; post-revenue and demonstrated growth preferred. Later-stage. https://www.seedstars.com/funds/africa-ventures/
+- **Launch Africa Ventures:** prefers US$25k net MRR, 10%+ monthly growth and commercial pilots; later-stage. https://www.launchafrica.vc/faqs
+- **Orange Ventures:** no current Rwanda-specific open call verified. The official Orange MEA Seed Challenge from 2020 excluded Rwanda; a current aggregator listing should not be treated as an official application deadline. Keep only as a possible future strategic investor route, not an active funding call. https://www.orange.com/en/press-release/orange-ventures-launches-the-mea-seed-challenge-a-competition-to-finance-entrepreneurs-of-seed-start-ups-in-the-middle-east-and-africa-234221
+
+No public NotsipBook-specific hospital/NGO pilot call, signed pilot, endorsement or partnership was verified. Any initial demo must use synthetic accounts/content only.
+
+### Outreach, ambassador and organic campaign
+
+Existing nonbinding investor/partner drafts, ambassador brief and 11 application questions, plus YouTube/Instagram/Facebook captions, three short-video scripts and the organic calendar remain draft-only. Do not claim employment, commission, equity, partnership, institutional approval or compensation.
+
+Fresh connected publishing checks on 4 November:
+- YouTube via vidIQ: authenticated account `danpistondedieu@gmail.com`; zero connected channels.
+- Instagram via vidIQ: zero connected accounts.
+- Facebook/Meta: no publishing connector surfaced in the available tools.
+- Nothing was published or scheduled. Do not propose a publish action until the intended account is connected and verified.
+
+No applications submitted, investors/partners/candidates contacted, messages sent, offers made, hiring, payments, advertising, or publication occurred.
