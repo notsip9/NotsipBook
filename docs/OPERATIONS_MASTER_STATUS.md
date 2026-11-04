@@ -781,3 +781,10 @@ No grant/accelerator applications submitted; no investor, institution, hospital,
 ### Release decision
 - **HOLD.** Do not promote preview, move canonical hostname, delete old project, change Railway/Vercel configuration, rotate secrets, mutate media/data/volumes, or spend on hosting. Required gates remain: regain authorized Railway reads; identify and sanitize the actual serving backend; verify anonymous ICE responses contain no authentication fields; then revoke/rotate exposed TURN material; pass production dependency audit and build on the exact candidate; verify API/database/Redis and media storage; pass authenticated posts/reels/media/voice/two-device call workflows; only then consider canonical cutover and old-project retirement.
 - No production code, deployment, secrets, media, data, volume, domain, billing, outreach, hiring, payment, advertising, or publication action occurred. This is a point-in-time check, not continuous monitoring.
+
+
+### CI follow-up — 2026-11-04 (same review run)
+- PR #32 latest run [41809927132](https://github.com/notsip9/NotsipBook/actions/runs/41809927132), run 209, completed **failure** at Production dependency audit. Install, Prisma generation/migrations, unit tests and source validation passed; production build skipped. This confirms the audit gate is still failing on the latest PR #32 head.
+- PR #33 latest previously completed run remains #207 / [41611878611](https://github.com/notsip9/NotsipBook/actions/runs/41611878611), which failed at the same audit step. No PR-triggered workflow run was returned for its newest documentation-only head `6ac35304d193d1751bd6c0c1b7952bcece4c18ac`.
+- GitHub currently reports PR #33 `mergeable: false`; the connector did not expose a mergeability reason. Leave it draft/unmerged; do not infer or force a conflict resolution.
+- PR #32 remains open/draft and GitHub reports `mergeable: true`; its CI failure still blocks any production release claim.
