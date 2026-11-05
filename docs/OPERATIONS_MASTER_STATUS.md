@@ -1,6 +1,6 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-11-03 11:26 Kigali (fresh Vercel/GitHub checks; Railway direct reads blocked)
+Last updated: 2026-11-05 (latest live check: 2026-11-05 07:47 UTC)
 Owner's priority: stabilize the new production deployment, restore the canonical `https://notsipbook.vercel.app` hostname to the new Vercel project, verify production workflows, and only then retire the old Vercel project. Local hospital installation is explicitly out of scope for now.
 
 ## Source of truth and current verified provider state
@@ -788,3 +788,38 @@ No grant/accelerator applications submitted; no investor, institution, hospital,
 - PR #33 latest previously completed run remains #207 / [41611878611](https://github.com/notsip9/NotsipBook/actions/runs/41611878611), which failed at the same audit step. No PR-triggered workflow run was returned for its newest documentation-only head `6ac35304d193d1751bd6c0c1b7952bcece4c18ac`.
 - GitHub currently reports PR #33 `mergeable: false`; the connector did not expose a mergeability reason. Leave it draft/unmerged; do not infer or force a conflict resolution.
 - PR #32 remains open/draft and GitHub reports `mergeable: true`; its CI failure still blocks any production release claim.
+
+
+## Daily production check — 2026-11-05 07:47 UTC (09:47 Kigali)
+
+### Vercel deployment and canonical-domain state (read-only)
+- Authenticated to the specified new project under the `notsip9@gmail.com` account. New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` reports `live:false`. Latest project pointer `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` is CANCELED. Latest READY preview is `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym`, commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`, target `null`, alias `notsipbook-git-main-notsipbook.vercel.app`. It is not production.
+- New-project alias inventory shows `notsipbook-ten.vercel.app` and `notsipbook-notsipbook.vercel.app` still target older production deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` on `bf01c86cc91a7132b5232d2c63c824d7be6bb273`; the verified project-domain inventory contains only `notsipbook-ten.vercel.app`.
+- Old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq` is under the separate `danpistondedieumuhanuzi@gmail.com` Vercel account/team. Its verified project-domain record still owns `notsipbook.vercel.app`; its latest deployment `dpl_B1VfNbAZRAuzvVWCNZGQoPqTsfrr` is READY with target `production`. Canonical welcome and API health were fetched successfully through that account. No alias/domain changed.
+- Fresh HTTP checks: preview `/welcome`, `/login`, `/manifest.webmanifest`, `/api/v1/platform/runtime`, and `/api/health` returned 200. Canonical `/welcome` and `/api/health` returned 200. Both preview and canonical proxied health bodies report API `ok`, PostgreSQL `ready`, Redis `ready`, and TURN configured; these are proxy health responses, not direct Railway service verification.
+- New and old Vercel projects each returned no aggregated runtime-error clusters in the selected 24-hour window and no error/warning/fatal runtime log entries in the selected 30-minute window. These are bounded Vercel observations only.
+
+### Anonymous TURN authentication exposure — freshly reproduced
+- Fresh cache-MISS anonymous GETs to `/api/v1/auth/session` on both the READY preview and canonical hostname returned HTTP 200 with `authenticated:false`, six ICE-server entries, five entries with non-empty `username` and `credential`, and one entry with non-empty `credentialType`.
+- A privacy-safe parser recorded only counts/booleans. No credential values were printed, copied, retained, or committed. Treat the currently served material as exposed.
+- Read-only `main` source inspection: `backend/src/lib/webrtc.ts` strips ICE authentication fields when `userId` is absent; `backend/src/modules/auth/routes.ts` anonymous session path calls `buildRuntimeConfig()` without a user. `next.config.mjs` still hardcodes the Railway API proxy hostname `notsipbook-api-production-871f.up.railway.app`.
+- PR #27 is merged as `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`; its exact-head CI run `39926363699` passed. Despite the checked-in helper and merged candidate, the live response still contains non-empty auth fields. This points to a serving-backend/proxy revision discrepancy, but the actual Railway deployment source/revision is not verified; do not assume a root cause or change proxy/runtime configuration blindly.
+- Keep issue #26 open. Sanitize the actual serving backend first, re-test anonymous responses, then revoke/rotate any material still exposed and verify authenticated TURN plus real two-device calls.
+
+### GitHub release gate and audit
+- Current `main` HEAD remains `34bc08d3416959dc738336fa5fcbb58c3c5aab29`; its combined status reports `NotsipBook - NotsipBook-api` FAILURE, linking to Railway deployment `a860aab3-2af4-4e64-8366-b4d3c59094e7`.
+- PR #32 remains open, draft, unmerged and currently reports `mergeable:false`; head `a7c4c39fe40f7434ddc7b9f9efdc1bc0a4aa3184`. Latest available PR #32 run #209 / `41809927132` (2026-11-04) completed FAILURE at Production dependency audit. Install, Prisma generation/migrations, unit tests and source validation passed; production build was skipped. The audit log reports 7 findings: 1 high, 4 moderate and 2 low, including Zod, fast-uri, minimatch and glob. No audit bypass; keep issue #26 open until a passing audit and build on the exact release candidate.
+- PR #27 exact-head CI success is historical and does not clear today's live security incident or later audit findings.
+
+### Railway, reliability, media and product workflows
+- Railway `whoami`, production environment inventory/status, deployment history and API service description again returned `User input required` in this non-interactive run. Direct API/PostgreSQL/Redis state, serving API commit, failed-deployment diagnosis, Railway error logs, current 5xx rate, p95/p99 latency and persistent-volume contents remain unavailable.
+- The proxied health response is HTTP 200 and reports PostgreSQL/Redis ready, but it is not independent Railway verification. The historical 2026-10-13 baseline of 169/6,909 5xx remains unresolved as a recovery claim.
+- Missing reel-media `ENOENT` remains unresolved; no read-only media-volume inspection or missing-object byte verification was possible. No media rows, files, volumes or production data were changed.
+- Authenticated posts/reels, media upload/playback, voice persistence/playback and real two-device calls remain unverified.
+- Preview `/welcome` and `/login` plus canonical `/welcome` HTML still declare `maximum-scale=1, user-scalable=no`; mobile browser zoom remains disabled. Keep issue #31 open as lower priority than issue #26.
+- Vercel billing-charge queries for both teams returned `costs_not_found`; this does not establish zero spend. Gmail support search returned `User input required`; no complaints were reviewed and no customer replies were sent.
+
+### Release decision
+**HOLD.** Do not promote the preview, move `notsipbook.vercel.app`, alter the proxy, rotate TURN material before the serving backend is sanitized, modify media/storage, or retire the old project. Restore authorized Railway reads, identify and correct the serving API, verify anonymous ICE URLs-only output, rotate exposed material, pass the current dependency audit and production build, inspect media storage read-only, and pass authenticated critical workflow tests before canonical cutover. Founder confirmation remains required before old-project deletion.
+
+No production deployment, Vercel/Railway configuration change, credential change, media/volume/data mutation, domain reassignment, billing action or external customer reply occurred in this check. This is a point-in-time inspection, not continuous monitoring.
