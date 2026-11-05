@@ -888,3 +888,6 @@ The preceding CI snapshot's PR #32 run #215 was for the prior head `493a8f76cdb3
 - PR #32 remains at head `2978298288d3b3952a4e8a18131100187a884c97`; no workflow run was returned for that head at the final check.
 - PR #33 was subsequently updated with the MIT Solve application-integrity safeguards and is now at head `34830825a1c9374f52b19188b4c953b8c9928b19`; no workflow run was returned for that latest head. CI run #216 IN_PROGRESS belonged to the immediately preceding PR #33 head `5c03c048a6ff7501da6388720f16f838dffcd5b5`, not the current head.
 - Both PRs remain open, draft and mergeable. Current-head combined status queries returned no entries. No passing check is claimed; review and required CI remain outstanding.
+
+
+**Snapshot caveat:** The preceding PR-head SHAs are historical because this master-status documentation update itself advances PR #32. Treat the GitHub PR page as the live source for the current head and CI state. At the latest PR-list check both documentation PRs were open/draft/mergeable; no green check was observed. This note does not claim that the latest commit has passed CI.
