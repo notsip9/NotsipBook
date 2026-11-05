@@ -931,3 +931,7 @@ No draft above has been sent.
 - Existing six outreach drafts, ambassador brief and 11 application questions, three organic campaign themes, captions, short-video scripts and content calendar remain draft-only.
 - Fresh publishing checks: YouTube via vidIQ returned zero connected channels; Instagram via vidIQ returned zero connected accounts; no Facebook/Meta publishing connector was exposed. Nothing was published or scheduled.
 - No applications submitted, investors/institutions/candidates contacted, messages sent, offers made, negotiations held, agents hired/paid, ads purchased, or infrastructure/billing changes made.
+
+
+### CPHIA exhibitor-page timing caveat
+The official exhibition page continues to show an approval-notification date of **15 October 2026** labelled “Upcoming”, although the current date is 5 November. This is stale/inconsistent alongside the still-open 10 November application deadline. Treat booth availability and approval timing as unconfirmed; seek a written answer from the Secretariat before spending time on the application. No application or booking was made.
