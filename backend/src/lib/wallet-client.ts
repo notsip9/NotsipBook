@@ -1,15 +1,29 @@
 import { AppError } from "./errors";
 import { env } from "./env";
 
+const WALLET_REQUEST_TIMEOUT_MS = 5000;
+
 async function walletServiceFetch<T>(path: string, init?: RequestInit) {
-  const response = await fetch(new URL(path, env.WALLET_SERVICE_URL), {
-    ...init,
-    headers: {
-      Authorization: `Bearer ${env.INTERNAL_SERVICE_TOKEN}`,
-      "content-type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-  });
+  let response: Response;
+
+  try {
+    response = await fetch(new URL(path, env.WALLET_SERVICE_URL), {
+      ...init,
+      signal: init?.signal ?? AbortSignal.timeout(WALLET_REQUEST_TIMEOUT_MS),
+      headers: {
+        Authorization: `Bearer ${env.INTERNAL_SERVICE_TOKEN}`,
+        "content-type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+    });
+  } catch {
+    // Network failure, connection refused, DNS failure, or timeout/abort.
+    throw new AppError(
+      "Wallet is temporarily unavailable. Please try again later.",
+      503,
+      "WALLET_UNAVAILABLE",
+    );
+  }
 
   if (!response.ok) {
     const payload = (await response.json().catch(() => null)) as
