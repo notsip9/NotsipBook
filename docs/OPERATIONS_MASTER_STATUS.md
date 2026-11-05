@@ -846,3 +846,23 @@ No production deployment, Vercel/Railway configuration change, credential change
 **HOLD.** Do not promote the preview, move `notsipbook.vercel.app`, retire the old project, change the API proxy, rotate credentials before the serving backend is sanitized, modify production media/storage, or bypass the dependency audit. Restore authorized Railway reads; identify and sanitize the serving API; verify anonymous ICE URLs-only output; revoke/rotate exposed material after sanitization; pass audit/build on the exact candidate; inspect media storage read-only; and pass authenticated critical workflow tests before canonical cutover. Founder confirmation remains required before old-project deletion.
 
 No production deployment, configuration, credential, data, media, volume, domain, billing, outreach, hiring, payment, advertising, or publication action occurred in this check. This is a point-in-time inspection, not continuous monitoring.
+
+
+## Daily production and growth-desk check — 2026-11-05 12:43 Kigali
+
+### Vercel read-only inventory
+- Re-read both known Vercel projects and their deployment/domain inventory. The new project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` still reports `live:false`; its latest project deployment pointer is CANCELED, while its latest READY deployment is the preview on commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30` with no production target. Its project-domain inventory contains `notsipbook-ten.vercel.app`.
+- The old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq` still owns `notsipbook.vercel.app`; its latest production-target deployment remains READY on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`. No domain, alias, deployment, project or setting was changed.
+- Vercel runtime-error aggregation returned no errors in the selected 24-hour window for either project. This is a bounded provider observation only; it does not verify app workflows, Railway health, database health, or absence of errors outside the window.
+- `get_team` returned team identity only; current billing-plan metadata was not exposed. The last confirmed Hobby-plan evidence remains the 2026-10-31 check; do not claim a fresh plan verification.
+
+### Railway, GitHub and CI
+- Railway `environment_status` for the known production project/environment again returned `User input required` in this non-interactive run. No fresh Railway deployment, service, PostgreSQL, Redis, logs, metrics, volume or media health is claimed.
+- GitHub main commit `34bc08d3416959dc738336fa5fcbb58c3c5aab29` still has combined status FAILURE for `NotsipBook - NotsipBook-api`, linked to Railway deployment `a860aab3-2af4-4e64-8366-b4d3c59094e7`.
+- PR #32 and PR #33 remain open and draft; GitHub reported both mergeable at this check. Their current head combined-status and workflow-run queries returned no check entries, so there is no verified green CI result for either current documentation head.
+- The latest confirmed anonymous-session exposure in this record remains the 2026-11-05 07:47 UTC (09:47 Kigali) reproduction, where five of six ICE entries had non-empty TURN authentication fields. No new anonymous session request was made at 12:43; do not describe this as a fresh reproduction.
+
+### Release decision
+**HOLD.** Do not promote the preview, move `notsipbook.vercel.app`, retire the old project, alter the API proxy, rotate credentials before the serving backend is sanitized, modify production media/storage, or bypass the dependency audit. Restore authorized Railway reads; identify and sanitize the serving API; verify anonymous ICE URLs-only output; revoke/rotate exposed material after sanitization; pass audit/build on the exact candidate; inspect media storage read-only; and pass authenticated critical workflow tests before canonical cutover. Founder confirmation remains required before old-project deletion.
+
+No production deployment, configuration, credential, data, media, volume, domain, billing, outreach, hiring, payment, advertising or publication action occurred in this check. This is a point-in-time inspection, not continuous monitoring.
