@@ -15,8 +15,13 @@ export function buildRuntimeIceServers(
   buildTurnServers: (userId: string) => RuntimeIceServer[],
 ): RuntimeIceServer[] {
   if (!userId) {
-    // Anonymous session bootstrap may expose public STUN/TURN URLs, never credentials.
-    return configuredIceServers.map(({ urls }) => ({ urls }));
+    // Anonymous session bootstrap: exclude TURN servers entirely to prevent credential exposure.
+    return configuredIceServers
+      .filter(({ urls }) => {
+        const urlList = Array.isArray(urls) ? urls : [urls];
+        return urlList.every(url => !url.toLowerCase().startsWith('turn:'));
+      })
+      .map(({ urls }) => ({ urls }));
   }
 
   return [...configuredIceServers, ...buildTurnServers(userId)];
