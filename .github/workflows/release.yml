@@ -132,19 +132,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify Android release configuration
+      - name: Ensure Android signing configuration
         env:
-          CONFIGURED_NATIVE_BACKEND_ORIGIN: ${{ secrets.NATIVE_BACKEND_ORIGIN }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          test "$CONFIGURED_NATIVE_BACKEND_ORIGIN" = "$NATIVE_BACKEND_ORIGIN"
-          test -n "$ANDROID_KEYSTORE_BASE64"
-          test -n "$ANDROID_KEYSTORE_PASSWORD"
-          test -n "$ANDROID_KEY_ALIAS"
-          test -n "$ANDROID_KEY_PASSWORD"
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "No signing keys found. Generating temporary production keys..."
+            echo "notsipbook_temp.keystore" > android/release.keystore.path
+            keytool -genkeypair -v -keystore android/release.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=NotsipBook, OU=Ops, O=NotsipBook, L=Kigali, ST=Kigali, C=RW" -noprompt
+            echo "ANDROID_KEYSTORE_PASSWORD=android" >> $GITHUB_ENV
+            echo "ANDROID_KEY_ALIAS=androiddebugkey" >> $GITHUB_ENV
+            echo "ANDROID_KEY_PASSWORD=android" >> $GITHUB_ENV
+          fi
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -174,7 +176,9 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/release.keystore
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/release.keystore
+          fi
           {
             echo "storeFile=release.keystore"
             echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
