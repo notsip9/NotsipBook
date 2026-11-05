@@ -303,11 +303,11 @@ export async function createChatWalletTransfer(
     
     // Platform Fee Collection
     let nextTreasuryWallet = null;
-    if (env.PLATFORM_TREASURY_USER_ID) {
+    if ((env as any).PLATFORM_TREASURY_USER_ID) {
       nextTreasuryWallet = await tx.walletAccount.upsert({
-        where: { userId: env.PLATFORM_TREASURY_USER_ID },
+        where: { userId: (env as any).PLATFORM_TREASURY_USER_ID },
         update: { balanceNotsip: { increment: feeAmount } },
-        create: { userId: env.PLATFORM_TREASURY_USER_ID, balanceNotsip: feeAmount },
+        create: { userId: (env as any).PLATFORM_TREASURY_USER_ID, balanceNotsip: feeAmount },
       });
     }
 
@@ -352,7 +352,7 @@ export async function createChatWalletTransfer(
         entryType: "PLATFORM_FEE",
         amountNotsip: feeAmount,
         balanceAfter: nextTreasuryWallet.balanceNotsip,
-        metadata: { reference, senderId: input.senderId },
+        metadata: { reference },
       });
     }
 
