@@ -866,3 +866,9 @@ No production deployment, configuration, credential, data, media, volume, domain
 **HOLD.** Do not promote the preview, move `notsipbook.vercel.app`, retire the old project, alter the API proxy, rotate credentials before the serving backend is sanitized, modify production media/storage, or bypass the dependency audit. Restore authorized Railway reads; identify and sanitize the serving API; verify anonymous ICE URLs-only output; revoke/rotate exposed material after sanitization; pass audit/build on the exact candidate; inspect media storage read-only; and pass authenticated critical workflow tests before canonical cutover. Founder confirmation remains required before old-project deletion.
 
 No production deployment, configuration, credential, data, media, volume, domain, billing, outreach, hiring, payment, advertising or publication action occurred in this check. This is a point-in-time inspection, not continuous monitoring.
+
+
+### CI follow-up after documentation commits — 2026-11-05 12:54 Kigali
+- PR #32 head `083847434bc0509c1fb6a239d6b8d291720eaa1a` triggered CI run #212; it was IN_PROGRESS at the last check. Its combined commit-status endpoint returned no status entries.
+- PR #33 final head `25fe10017a82a9bf81d86bf504219e834fe52a3b` had no workflow run returned yet. The immediately preceding PR #33 head triggered run #213, which was IN_PROGRESS before the final CPHIA timing note commit. The final head's combined status returned no entries.
+- GitHub reports PR #32 and PR #33 open, draft, and mergeable at the latest PR-list check. No passing CI result is claimed; do not merge until required checks complete and the documentation is reviewed.
