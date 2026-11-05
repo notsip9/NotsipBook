@@ -878,3 +878,7 @@ No production deployment, configuration, credential, data, media, volume, domain
 - PR #32 current head `493a8f76cdb3ce393965ed1aee5a609321b6838f`: CI run #215 IN_PROGRESS.
 - PR #33 current head `5c03c048a6ff7501da6388720f16f838dffcd5b5`: CI run #216 PENDING.
 - Combined commit-status endpoints returned no status entries for either current head. Both PRs remain open/draft and GitHub reports mergeable; no green check is claimed.
+
+
+### CI head correction — 2026-11-05 12:58 Kigali
+The preceding CI snapshot's PR #32 run #215 was for the prior head `493a8f76cdb3ce393965ed1aee5a609321b6838f`. The subsequent master-status documentation commit moved PR #32 to head `32abdf999bf874202454a08f6d818375c1334793`; no workflow run had been returned for that final head at the 12:58 check. PR #33 remains at `5c03c048a6ff7501da6388720f16f838dffcd5b5` with CI run #216 IN_PROGRESS. Neither current head has a verified green combined status.
