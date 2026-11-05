@@ -823,3 +823,26 @@ No grant/accelerator applications submitted; no investor, institution, hospital,
 **HOLD.** Do not promote the preview, move `notsipbook.vercel.app`, alter the proxy, rotate TURN material before the serving backend is sanitized, modify media/storage, or retire the old project. Restore authorized Railway reads, identify and correct the serving API, verify anonymous ICE URLs-only output, rotate exposed material, pass the current dependency audit and production build, inspect media storage read-only, and pass authenticated critical workflow tests before canonical cutover. Founder confirmation remains required before old-project deletion.
 
 No production deployment, Vercel/Railway configuration change, credential change, media/volume/data mutation, domain reassignment, billing action or external customer reply occurred in this check. This is a point-in-time inspection, not continuous monitoring.
+
+
+## Daily production check — 2026-11-05 12:11 Kigali (growth desk run)
+
+### Vercel deployment and domain inventory (read-only)
+- New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` under the `notsip9@gmail.com` team still reports `live:false`. Latest project pointer `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` is CANCELED. Latest READY deployment is preview `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` on commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`, `target:null`; it is not production.
+- The new project's verified project-domain inventory returned `notsipbook-ten.vercel.app`. The production-target deployment remains `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
+- Old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`, accessed through its separate account connection, still owns verified `notsipbook.vercel.app`; its latest production-target deployment `dpl_B1VfNbAZRAuzvVWCNZGQoPqTsfrr` is READY. No alias, domain, deployment, or project was changed.
+- Vercel runtime-error aggregation returned no clusters in the selected 24-hour window for either project. Error/warning/fatal runtime-log queries returned no records in the selected 30-minute windows. These are bounded Vercel observations only; they do not establish Railway health, clean application workflows, or zero errors outside those windows.
+
+### Railway access
+- `list_services`, `describe_environment`, `get_status`, and `environment_status` for the known production project/environment each returned `User input required` because this run is non-interactive. No fresh direct API/PostgreSQL/Redis status, active deployment source, Railway logs, metrics, HTTP 5xx rate, p95/p99 latency, or volume/media inventory is claimed.
+
+### GitHub and CI
+- Main remains `34bc08d3416959dc738336fa5fcbb58c3c5aab29`; its combined status is FAILURE for `NotsipBook - NotsipBook-api`, linked to Railway deployment `a860aab3-2af4-4e64-8366-b4d3c59094e7`.
+- PR #32 remains open/draft at head `ea29ce5332f99a47cb31576e7ee45ed8b117f2ba`; PR #33 remains open/draft at head `6ac35304d193d1751bd6c0c1b7952bcece4c18ac`. GitHub currently reports mergeability as unknown/null for both; do not describe either as mergeable or conflicted based on this response.
+- Latest visible CI run #211 belongs to PR #33 but ran on an earlier branch head `f83d5f462c120771a166a87cda8d551abe0a5b28`; it failed at Production dependency audit and skipped Production build. No check runs were returned for current PR #32 head `ea29ce5` or PR #33 head `6ac3530`. The latest previously recorded PR #32 run #209 failed at the same audit step on an older head. There is no verified green CI result for either current documentation head.
+- Issue #26 remains open. The latest confirmed live reproduction in the master record is the 2026-11-05 07:47 UTC (09:47 Kigali) anonymous session check, where five of six ICE entries had non-empty TURN authentication fields. No new anonymous session request was made in this growth run; do not claim a fresh reproduction at 12:11.
+
+### Release decision
+**HOLD.** Do not promote the preview, move `notsipbook.vercel.app`, retire the old project, change the API proxy, rotate credentials before the serving backend is sanitized, modify production media/storage, or bypass the dependency audit. Restore authorized Railway reads; identify and sanitize the serving API; verify anonymous ICE URLs-only output; revoke/rotate exposed material after sanitization; pass audit/build on the exact candidate; inspect media storage read-only; and pass authenticated critical workflow tests before canonical cutover. Founder confirmation remains required before old-project deletion.
+
+No production deployment, configuration, credential, data, media, volume, domain, billing, outreach, hiring, payment, advertising, or publication action occurred in this check. This is a point-in-time inspection, not continuous monitoring.
