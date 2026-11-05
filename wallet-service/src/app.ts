@@ -20,7 +20,7 @@ export async function buildWalletApp() {
   });
   await app.register(routes);
 
-  app.setErrorHandler((error, request, reply) => {
+  app.setErrorHandler((error: any, request, reply) => {
     if (error instanceof ZodError) {
       reply.status(400).send({
         error: "VALIDATION_ERROR",
