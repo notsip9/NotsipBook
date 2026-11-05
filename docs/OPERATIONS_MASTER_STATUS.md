@@ -872,3 +872,9 @@ No production deployment, configuration, credential, data, media, volume, domain
 - PR #32 head `083847434bc0509c1fb6a239d6b8d291720eaa1a` triggered CI run #212; it was IN_PROGRESS at the last check. Its combined commit-status endpoint returned no status entries.
 - PR #33 final head `25fe10017a82a9bf81d86bf504219e834fe52a3b` had no workflow run returned yet. The immediately preceding PR #33 head triggered run #213, which was IN_PROGRESS before the final CPHIA timing note commit. The final head's combined status returned no entries.
 - GitHub reports PR #32 and PR #33 open, draft, and mergeable at the latest PR-list check. No passing CI result is claimed; do not merge until required checks complete and the documentation is reviewed.
+
+
+### Final CI snapshot after latest PR commits — 2026-11-05 12:57 Kigali
+- PR #32 current head `493a8f76cdb3ce393965ed1aee5a609321b6838f`: CI run #215 IN_PROGRESS.
+- PR #33 current head `5c03c048a6ff7501da6388720f16f838dffcd5b5`: CI run #216 PENDING.
+- Combined commit-status endpoints returned no status entries for either current head. Both PRs remain open/draft and GitHub reports mergeable; no green check is claimed.
