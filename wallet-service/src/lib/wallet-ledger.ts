@@ -356,7 +356,7 @@ export async function createChatWalletTransfer(
       });
     }
 
-    await tx.walletLedgerEntry.createMany({ data: ledgerEntries as any, data: ledgerEntries });
+    await tx.walletLedgerEntry.createMany({ data: ledgerEntries as any });
 
     const outbox = await tx.appOutboxEvent.create({
       data: {
