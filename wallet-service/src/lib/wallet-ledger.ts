@@ -323,7 +323,7 @@ export async function createChatWalletTransfer(
       },
     });
 
-    const ledgerEntries = [
+    const ledgerEntries: any[] = [
       {
         walletAccountId: senderWallet.id,
         transferId: transfer.id,
@@ -356,7 +356,7 @@ export async function createChatWalletTransfer(
       });
     }
 
-    await tx.walletLedgerEntry.createMany({ data: ledgerEntries });
+    await tx.walletLedgerEntry.createMany({ data: ledgerEntries as any, data: ledgerEntries });
 
     const outbox = await tx.appOutboxEvent.create({
       data: {
