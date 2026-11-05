@@ -6,12 +6,14 @@ import { hashPassword, verifyPassword } from "../../../backend/src/lib/security"
 import { hasBlockBetween } from "../../../backend/src/lib/social";
 import { materializeWalletTransferMessage } from "../../../backend/src/lib/wallet-materializer";
 import { writeAuditLog } from "../../../backend/src/lib/audit-log";
+import { env } from "../../../backend/src/lib/env";
 
 const ZERO_DECIMAL = new Prisma.Decimal("0.00");
 const DEVELOPMENT_STARTER_BALANCE = new Prisma.Decimal("1000.00");
 const MIN_TRANSFER_AMOUNT = new Prisma.Decimal("0.01");
 const MAX_TRANSFER_AMOUNT = new Prisma.Decimal("9999999999999999.99");
 const TRANSFER_PIN_PATTERN = /^\d{6}$/;
+const PLATFORM_FEE_BPS = 10; // 0.1%
 
 type PrismaLike = PrismaClient | Prisma.TransactionClient;
 
@@ -258,8 +260,11 @@ export async function createChatWalletTransfer(
     throw forbidden("That 6-digit transfer PIN is incorrect.");
   }
 
-  if (senderWallet.balanceNotsip.lt(amount)) {
-    throw badRequest("You do not have enough NotsipBooks for that transfer.");
+  const feeAmount = amount.mul(PLATFORM_FEE_BPS).div(10_000).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+  const totalDebit = amount.add(feeAmount);
+
+  if (senderWallet.balanceNotsip.lt(totalDebit)) {
+    throw badRequest(`You do not have enough NotsipBooks. Amount: ${amount.toFixed(2)}, Fee: ${feeAmount.toFixed(2)}, Total: ${totalDebit.toFixed(2)}`);
   }
 
   const reference = `NBX-${randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
@@ -269,12 +274,12 @@ export async function createChatWalletTransfer(
       where: {
         id: senderWallet.id,
         balanceNotsip: {
-          gte: amount,
+          gte: totalDebit,
         },
       },
       data: {
         balanceNotsip: {
-          decrement: amount,
+          decrement: totalDebit,
         },
       },
     });
@@ -295,6 +300,16 @@ export async function createChatWalletTransfer(
         },
       },
     });
+    
+    // Platform Fee Collection
+    let nextTreasuryWallet = null;
+    if (env.PLATFORM_TREASURY_USER_ID) {
+      nextTreasuryWallet = await tx.walletAccount.upsert({
+        where: { userId: env.PLATFORM_TREASURY_USER_ID },
+        update: { balanceNotsip: { increment: feeAmount } },
+        create: { userId: env.PLATFORM_TREASURY_USER_ID, balanceNotsip: feeAmount },
+      });
+    }
 
     const transfer = await tx.walletTransfer.create({
       data: {
@@ -308,36 +323,40 @@ export async function createChatWalletTransfer(
       },
     });
 
-    await tx.walletLedgerEntry.createMany({
-      data: [
-        {
-          walletAccountId: senderWallet.id,
-          transferId: transfer.id,
-          direction: "DEBIT",
-          entryType: "CHAT_TRANSFER",
-          amountNotsip: amount,
-          balanceAfter: nextSenderWallet.balanceNotsip,
-          metadata: {
-            reference,
-            chatId: input.chatId,
-            counterpartyUserId: recipientMember.userId,
-          },
-        },
-        {
-          walletAccountId: recipientWallet.id,
-          transferId: transfer.id,
-          direction: "CREDIT",
-          entryType: "CHAT_TRANSFER",
-          amountNotsip: amount,
-          balanceAfter: nextRecipientWallet.balanceNotsip,
-          metadata: {
-            reference,
-            chatId: input.chatId,
-            counterpartyUserId: input.senderId,
-          },
-        },
-      ],
-    });
+    const ledgerEntries = [
+      {
+        walletAccountId: senderWallet.id,
+        transferId: transfer.id,
+        direction: "DEBIT",
+        entryType: "CHAT_TRANSFER",
+        amountNotsip: totalDebit,
+        balanceAfter: nextSenderWallet.balanceNotsip,
+        metadata: { reference, chatId: input.chatId, counterpartyUserId: recipientMember.userId, fee: feeAmount.toFixed(2) },
+      },
+      {
+        walletAccountId: recipientWallet.id,
+        transferId: transfer.id,
+        direction: "CREDIT",
+        entryType: "CHAT_TRANSFER",
+        amountNotsip: amount,
+        balanceAfter: nextRecipientWallet.balanceNotsip,
+        metadata: { reference, chatId: input.chatId, counterpartyUserId: input.senderId },
+      },
+    ];
+
+    if (nextTreasuryWallet) {
+      ledgerEntries.push({
+        walletAccountId: nextTreasuryWallet.id,
+        transferId: transfer.id,
+        direction: "CREDIT",
+        entryType: "PLATFORM_FEE",
+        amountNotsip: feeAmount,
+        balanceAfter: nextTreasuryWallet.balanceNotsip,
+        metadata: { reference, senderId: input.senderId },
+      });
+    }
+
+    await tx.walletLedgerEntry.createMany({ data: ledgerEntries });
 
     const outbox = await tx.appOutboxEvent.create({
       data: {
