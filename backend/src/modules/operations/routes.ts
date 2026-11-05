@@ -1404,6 +1404,47 @@ const operationsRoutes: FastifyPluginAsync = async (fastify) => {
   );
 
   fastify.post(
+    "/support/request",
+    {
+      preHandler: fastify.authenticate,
+      config: { rateLimit: moderationWriteRateLimit },
+    },
+    async (request) => {
+      const body = z
+        .object({
+          subject: z.string().min(3).max(180),
+          description: z.string().min(3).max(4000),
+          category: z.string().min(2).max(80),
+          priority: z.nativeEnum(SupportTicketPriority).default(SupportTicketPriority.NORMAL),
+        })
+        .parse(request.body);
+
+      const ticket = await fastify.prisma.supportTicket.create({
+        data: {
+          reference: supportReference(),
+          createdById: request.authUser!.sub,
+          customerId: request.authUser!.sub,
+          subject: body.subject,
+          description: body.description,
+          category: body.category,
+          priority: body.priority,
+        },
+      });
+
+      await writeAuditLogSafe(fastify, {
+        request,
+        targetUserId: request.authUser!.sub,
+        action: "support.ticket.created",
+        entityType: "support_ticket",
+        entityId: ticket.id,
+        metadata: { reference: ticket.reference, priority: ticket.priority },
+      });
+
+      return { ticket };
+    },
+  );
+
+  fastify.post(
     "/operations/support",
     {
       preHandler: fastify.authorizePermission(operationsPermissions.supportManage),
