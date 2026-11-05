@@ -1407,7 +1407,7 @@ const operationsRoutes: FastifyPluginAsync = async (fastify) => {
     "/support/request",
     {
       preHandler: fastify.authenticate,
-      config: { rateLimit: moderationWriteRateLimit },
+      config: { rateLimit: operationsWriteRateLimit },
     },
     async (request) => {
       const body = z
