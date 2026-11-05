@@ -31,6 +31,15 @@ export async function buildWalletApp() {
       return;
     }
 
+    if (error.code === "SERVICE_UNAVAILABLE" || error.statusCode === 503) {
+      reply.status(503).send({
+        error: "SERVICE_UNAVAILABLE",
+        requestId: request.id,
+        message: "The wallet service is temporarily unavailable. Please try again later.",
+      });
+      return;
+    }
+
     if (error instanceof AppError) {
       reply.status(error.statusCode).send({
         error: error.code,
