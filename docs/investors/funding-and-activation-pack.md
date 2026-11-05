@@ -23,7 +23,7 @@ Stack: Next.js 16 + Fastify/Socket.IO + Prisma/Postgres + Redis + MinIO + dedica
 - Founder-Market Fit: MBBS student at UGHE; self-taught full-stack engineer; VP of CURC; refugee-lived experience -> offline-first architecture; sector credibility for grants.
 
 ## 5. Traction
-- Live web app: https://notsipbook-ten.vercel.app
+- Live web app: https://notsipbook.vercel.app
 - Backend + Postgres + Redis live on Railway: https://notsipbook-api-production.up.railway.app
 - Android APK v1.0.0 shipped via CI: https://github.com/Notsip-995/NotsipBook-Releases/releases/tag/v1.0.0
 - 0.1% wallet fee live (revenue flywheel operational)
