@@ -1,7 +1,7 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-11-05 (latest live check: 2026-11-05 07:47 UTC)
-Owner's priority: stabilize the new production deployment, restore the canonical `https://notsipbook.vercel.app` hostname to the new Vercel project, verify production workflows, and only then retire the old Vercel project. Local hospital installation is explicitly out of scope for now.
+Last updated: 2026-11-06 (latest provider check: 2026-11-06 12:17 Kigali; latest anonymous-session reproduction: 2026-11-06 10:14 Kigali)
+Owner's priority: resolve anonymous TURN-credential exposure, clear the production dependency audit, deploy and verify a current-main candidate, and pass authenticated critical workflows. The canonical `https://notsipbook.vercel.app` alias is now verified on the new Vercel project but still maps to an older production deployment. Retire the old project only after safe cutover and founder confirmation. Local hospital installation remains out of scope.
 
 ## Source of truth and current verified provider state
 
@@ -10,21 +10,21 @@ Owner's priority: stabilize the new production deployment, restore the canonical
 - New Vercel project ID: `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r`.
 - New Vercel team ID: `team_zA8MHYbMr5dN3WPBtfuIHF7r`.
 - Latest successful preview deployment (2026-10-23 09:04 UTC): `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym`, state `READY`, source commit `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`; target is `null`, so it is not the production deployment. Project metadata points to a later duplicate deployment `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` in `CANCELED` state. Production-target deployment remains `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` on older commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`.
-- New project's verified project-domain list contains `notsipbook-ten.vercel.app`. The current successful preview has only alias `notsipbook-git-main-notsipbook.vercel.app`; `notsipbook-ten.vercel.app` is still attached to the older production-target deployment. Canonical `notsipbook.vercel.app` is absent from the new project's domain list.
-- Canonical `notsipbook.vercel.app` remains associated with the old Vercel project at time of inspection. Do not assume it has been moved.
-- Old Vercel project ID: `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq`, account `danpistondedieumuhanuzi@gmail.com`. Its latest deployment was reported `READY`, and its domain list includes `notsipbook.vercel.app`.
+- New Vercel project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` now has a verified project-domain record for `notsipbook.vercel.app`; the deployment-alias record maps that hostname to production deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` on old commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`. Alias transfer is verified, but the served application revision is still stale.
+- New project metadata remains `live:false`; latest deployment pointer `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` is `CANCELED`. Latest successful preview `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` is `READY` on `ebd09b9d16e5325cbc043e7bb4221c18a33baa30` with `target:null`, so it is not production.
+- Old Vercel project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq` still exists; its project-domain inventory is now empty. It still has historical READY deployments. Do not delete it until canonical production runs the reviewed current-main candidate and all release checks pass.
 - Railway project: `NotsipBook`, project ID `c84f8ea9-7c2f-4ea4-9ce5-ef8fdac264ad`, production environment ID `a03c887c-7452-40de-b89c-62527621313a`.
 - Last successful Railway inventory (21 October) reported API deployment `411ef6c5-aed2-4e18-83f2-8c58dd25af78` `SUCCESS`/online, with PostgreSQL and Redis online and no active issues. The 23 October Railway connector calls for status, environment inventory, deployments, logs and metrics all requested interactive input and could not be refreshed; treat the 21 October state as historical, not current.
 - The new Vercel production runtime log request for a 24-hour window failed because Hobby-plan retention is shorter; this is not evidence of zero errors. Retry only within the available retention window.
-- On 23 October, the latest successful preview `/welcome` and `/api/v1/platform/runtime` returned HTTP 200. An unauthenticated preview GET `/api/v1/auth/session` also returned HTTP 200 with `authenticated: false`, but its six `runtime.webrtcIceServers` entries included authentication fields on five entries; one also included `credentialType`. Values were deliberately not retained. This proves the serving API path still exposes TURN authentication material despite the merged source fix; the exact backend deployment/origin must be inspected before release.
+- The latest confirmed anonymous-session reproduction is 2026-11-06 10:14 Kigali: canonical and preview `/api/v1/auth/session` returned HTTP 200 with `authenticated:false`; five of six ICE entries had non-empty `username` and `credential` fields, and one had a non-empty `credentialType`. No values were retained. The exact serving backend/origin remains unverified because Railway reads are blocked; the production alias currently maps to old commit `bf01c86`.
 - User reports from recent hands-on testing: posting recovered after changes; larger video uploads remain painfully slow. Voice-message status needs a fresh real test. These are reports, not independently reverified in this audit.
 
 ## Immediate critical path
 
 1. Verify the new deployment through available production-safe tests: frontend HTTP response, login/session, post creation, image/video/reel publishing, media playback, messaging/calls where possible, and API health.
 2. Inspect new Vercel project Git connection, environment-variable names/targets (never print secret values), API proxy origin, and Railway `APP_ORIGINS`; change only with evidence.
-3. Confirm the canonical alias can be assigned to the new deployment in the `notsip9@gmail.com` account. Before moving it, record the old project/deployment details and ensure a rollback path.
-4. Assign `notsipbook.vercel.app` to the new production deployment only when the preceding checks pass; verify DNS/alias mapping and repeat critical smoke tests through the canonical hostname.
+3. Preserve the verified canonical alias on the new project and retain the old production deployment as rollback evidence; do not make another domain assignment change during diagnosis.
+4. After a reviewed current-main production candidate passes the security/audit gates, promote that candidate within the new project and repeat critical smoke tests through `notsipbook.vercel.app`.
 5. Get the old Vercel project's deletion confirmation link and ask the founder to confirm in Vercel. The available integration requires the founder's final deletion action; never claim the project is deleted until provider state proves it.
 6. Update this document with evidence, commits, deployments, test outcomes, blockers, and the next single action.
 
@@ -927,3 +927,23 @@ No production deployment, credential rotation, configuration change, media/volum
 ### Support and cost checks — 2026-11-06
 - Gmail profile and targeted inbox searches for recent NotsipBook complaints returned `User input required` in this non-interactive run. No support messages were read, no complaints were triaged, and no reply drafts or external replies were created. Do not claim support-inbox coverage.
 - Vercel billing-charge queries for both the new and old teams returned `costs_not_found` for 2026-10-07 through 2026-11-07. This does not establish zero spend. Railway billing and resource usage remain unavailable because direct Railway reads require interactive authorization.
+
+
+## Follow-up provider and CI verification — 2026-11-06 12:17 Kigali
+
+### Vercel account records (read-only)
+- Exact project-domain lookup on the new Vercel account reports `notsipbook.vercel.app` verified on new project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r`; the old project's project-domain inventory is empty.
+- The alias list for `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` includes `notsipbook.vercel.app`. This is the READY production-target deployment on `bf01c86`, not the READY preview on `ebd09b9`.
+- The new project's latest metadata pointer remains CANCELED (`dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft)); the READY preview `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym` has no production target. No current-main deployment is verified.
+- No new HTTP/session request was completed in this follow-up because the Vercel URL-fetch connector rejected the linked account and the public web fetch was unavailable. The 10:14 Kigali session reproduction above remains the latest live response evidence.
+
+### GitHub CI and source state
+- Main HEAD at this check: `3f3ee68b24549a32b362d3bc7ba434a299c3c787`; combined commit status still reports `NotsipBook - NotsipBook-api` as FAILURE. No Actions run was returned for this exact main commit.
+- PR #32 pre-update head `a8b65e09e2a80cac63599d1a5fd47cec085c70aa`, CI run #246, failed at `pnpm audit --prod`. Install, Prisma generation/migrations, unit tests and source validation passed; production build was skipped. Audit reported 7 production dependency findings: 1 high (Zod), 4 moderate (fast-uri, glob and minimatch advisories), and 2 low (fast-uri).
+- PR #33 head `34830825a1c9374f52b19188b4c953b8c9928b19`, CI run #219, also failed at the production dependency audit with the same 7 findings; build was skipped. Neither PR has a verified green CI result.
+
+### Railway access limit
+- Railway `whoami`, project listing, `describe_environment` and `environment_status` still return `User input required` in this non-interactive run. Current API/PostgreSQL/Redis runtime health, backend revision, logs and media-volume integrity remain unverified. The GitHub Railway service status is FAILURE; it is not a substitute for direct runtime inspection.
+
+### Release decision
+**HOLD.** Canonical domain ownership has moved to the new project, but its alias still serves old commit `bf01c86`; the new READY preview is not production; the anonymous TURN exposure remains unresolved; the current dependency audit fails; and Railway health cannot be refreshed. Do not delete the old project, promote a preview, rotate credentials before the serving backend is sanitized, or change production configuration. Continue with read-only diagnosis and a reviewed exact-main candidate. No production deployment, domain change, credential rotation, billing change, data/media mutation or external outreach occurred in this follow-up.
