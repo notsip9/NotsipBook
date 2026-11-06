@@ -891,3 +891,34 @@ The preceding CI snapshot's PR #32 run #215 was for the prior head `493a8f76cdb3
 
 
 **Snapshot caveat:** The preceding PR-head SHAs are historical because this master-status documentation update itself advances PR #32. Treat the GitHub PR page as the live source for the current head and CI state. At the latest PR-list check both documentation PRs were open/draft/mergeable; no green check was observed. This note does not claim that the latest commit has passed CI.
+
+
+## Daily production health — 2026-11-06 10:14 Kigali (fresh Vercel/GitHub checks; Railway blocked)
+
+### Canonical domain ownership changed — but release is not ready
+- New-project exact domain lookup confirms `notsipbook.vercel.app` is verified on project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r`. `get_alias` maps the canonical alias to that project and READY production deployment `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm` (commit `bf01c86cc91a7132b5232d2c63c824d7be6bb273`). The old project's project-domain inventory is empty and its exact domain lookup returns 404. The old project's project-summary response still lists the canonical hostname, so treat that field as stale; the exact domain and alias records are the current ownership evidence.
+- The old project still exists and has a READY production deployment `dpl_B1VfNbAZRAuzvVWCNZGQoPqTsfrr`; it has not been deleted. Do not delete it yet.
+- New project metadata still reports `live:false` and latest pointer `dpl_AfJ14rDN7r7MvdbpbAhWwoqHC4Ft` CANCELED. Its latest successful preview is `dpl_AkUrdDXMLKrLWebnMBAo3dWQmtym`, READY on `ebd09b9d16e5325cbc043e7bb4221c18a33baa30`, `target:null`. Canonical alias currently points to the older production-target deployment `bf01c86`, not this preview.
+- GitHub main HEAD is `3f3ee68b24549a32b362d3bc7ba434a299c3c787`. It is 30 commits ahead of preview commit `ebd09b9` and 50 commits ahead of canonical production commit `bf01c86`; the diffs include application code and lock/workflow changes, not just documentation. Do not promote the stale preview or describe the canonical cutover as a current-main deployment.
+
+### Fresh HTTP and anonymous-session verification — 2026-11-06
+- Canonical `/welcome`, `/login`, `/manifest.webmanifest`, `/api/health`, `/api/v1/platform/runtime`, and `/api/v1/auth/session` returned HTTP 200. Preview `/login`, manifest, health, runtime, and anonymous session also returned HTTP 200.
+- Proxied health reports API `ok`, PostgreSQL `ready`, and Redis `ready` with a SET probe. This is through Vercel's API proxy, not direct Railway service verification. Runtime reports maintenance disabled.
+- Fresh privacy-safe anonymous session checks on both canonical and preview returned `authenticated:false`, six ICE entries, five with non-empty username and credential fields, and one with a non-empty credential-type field. No values were printed, copied, retained, or committed. **TURN authentication exposure remains active.** Keep issue #26 open; identify/sanitize the actual serving backend, verify URL-only anonymous ICE output, then revoke/rotate exposed material and verify authenticated two-device calls.
+- Both canonical and preview login HTML still use viewport `maximum-scale=1, user-scalable=no`; mobile browser zoom remains disabled. Keep issue #31 open.
+- Vercel runtime-error aggregation returned “No runtime errors found” for the selected 24-hour window. The selected 30-minute error/fatal runtime-log query returned “No logs found.” These bounded Vercel observations do not establish Railway health or end-to-end reliability.
+
+### GitHub release gate and media incident
+- Latest main CI run `42104577012` on `3f3ee68` failed at **Production dependency audit**. Install, Prisma generation/migrations, unit tests, and source validation passed; audit failed with seven findings (1 high Zod, 4 moderate across fast-uri/glob/minimatch, 2 low fast-uri); production build was skipped. Run: https://github.com/notsip9/NotsipBook/actions/runs/42104577012.
+- Current `.github/workflows/ci.yml` still runs `pnpm audit --prod` before the production build; the gate remains enforced and was not bypassed. `docs/security/DEPENDENCY_AUDIT_REMEDIATION.md` says no known vulnerabilities, but that statement conflicts with the latest CI result and must be treated as stale until the exact current candidate passes.
+- Main commit `332f37608e44a53d7afffc880676809bc0e59963` merged PR #1: missing local-file `ENOENT` is converted to a controlled 404 in `readMediaObjectBuffer`; the storage route also maps `ENOENT` from `headMediaObject` to 404. This mitigates an unhandled 500 path but does **not** restore missing media bytes or prove persistent-volume integrity. The serving Railway revision is unknown, so deployment of this fix is unverified. Keep issue #6 open and inspect storage read-only when Railway access is available.
+- Main combined status still reports `NotsipBook - NotsipBook-api` FAILURE, linked to Railway deployment `a860aab3-2af4-4e64-8366-b4d3c59094e7`.
+
+### Railway and production-data limits
+- Railway `whoami`, `describe_environment`, and `environment_status` for the supplied production project/environment still return `User input required` in this non-interactive run. Direct API/PostgreSQL/Redis state, active backend revision, deployment diagnosis, Railway logs, 5xx rate, p95/p99 latency, resource metrics, and media-volume contents remain unavailable.
+- The historical 2026-10-13 baseline of 169/6,909 5xx remains unresolved as a recovery claim. Missing reel-media bytes remain unverified. No media rows, files, volumes, production data, runtime variables, credentials, deployments, or domain assignments were modified in this run.
+
+### Release decision
+**HOLD.** Canonical domain ownership has moved to the new project, but it currently points to the older `bf01c86` production deployment; the successful preview is 30 commits behind current main; the live anonymous TURN exposure persists; the exact current-main audit fails; Railway remains inaccessible; and critical authenticated workflows/storage integrity remain unverified. Do not retire the old Vercel project or provide its deletion link until the current-main candidate is safely deployed, security/audit gates pass, storage is inspected read-only, and authenticated posts/reels/media/voice/two-device calls pass on the canonical host. Founder confirmation remains required before old-project deletion.
+
+No production deployment, credential rotation, configuration change, media/volume/data mutation, billing action, or external customer reply occurred. This is a point-in-time check, not continuous monitoring.
