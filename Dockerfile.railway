@@ -4,7 +4,7 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
 RUN corepack enable \
   && corepack prepare pnpm@9.14.4 --activate \
-  && pnpm install --no-frozen-lockfile
+  && pnpm install --no-frozen-lockfile --ignore-scripts
 
 COPY . .
 RUN pnpm db:generate && pnpm exec tsc -p tsconfig.backend.json
