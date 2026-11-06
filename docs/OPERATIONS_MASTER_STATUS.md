@@ -922,3 +922,8 @@ The preceding CI snapshot's PR #32 run #215 was for the prior head `493a8f76cdb3
 **HOLD.** Canonical domain ownership has moved to the new project, but it currently points to the older `bf01c86` production deployment; the successful preview is 30 commits behind current main; the live anonymous TURN exposure persists; the exact current-main audit fails; Railway remains inaccessible; and critical authenticated workflows/storage integrity remain unverified. Do not retire the old Vercel project or provide its deletion link until the current-main candidate is safely deployed, security/audit gates pass, storage is inspected read-only, and authenticated posts/reels/media/voice/two-device calls pass on the canonical host. Founder confirmation remains required before old-project deletion.
 
 No production deployment, credential rotation, configuration change, media/volume/data mutation, billing action, or external customer reply occurred. This is a point-in-time check, not continuous monitoring.
+
+
+### Support and cost checks — 2026-11-06
+- Gmail profile and targeted inbox searches for recent NotsipBook complaints returned `User input required` in this non-interactive run. No support messages were read, no complaints were triaged, and no reply drafts or external replies were created. Do not claim support-inbox coverage.
+- Vercel billing-charge queries for both the new and old teams returned `costs_not_found` for 2026-10-07 through 2026-11-07. This does not establish zero spend. Railway billing and resource usage remain unavailable because direct Railway reads require interactive authorization.
