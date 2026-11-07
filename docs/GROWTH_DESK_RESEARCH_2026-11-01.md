@@ -993,3 +993,132 @@ The official exhibition page continues to show an approval-notification date of 
 
 ### Execution record — 6 November 2026
 No grant applications submitted, messages sent, investors/partners/candidates contacted, offers made, negotiations held, agents hired/paid, ads purchased, content published, hosting migrated, billing changed, or production infrastructure modified.
+
+
+## Official-source refresh — 2026-11-07 11:40 Kigali
+
+### 1. Funding and accelerator decisions
+
+- **MIT Solve 2027 Global Health Challenge: CLOSED.** The live challenge page's 6 November 2026 deadline has passed. The prior Prototype-stage fit (including zero-user prototypes) is no longer actionable for this cycle. No application was submitted. Do not reuse the old deadline in future outreach. Official page: https://solve.mit.edu/challenges/2027-global-health-challenge
+- **timbuktoo HealthTech LaunchPad: OPEN on a rolling basis for Cohort 2 (December 2026) onward.** Pan-African; requires Africa-based/Africa-market HealthTech, prototype or MVP, committed founding team, clearly defined healthcare problem, and scale potential. Up to 12 months of incubation, mentor/network access and investment-readiness support. It does not promise a grant or investment. No fixed closing date is published; rolling admission by quarterly cohorts. Official call and application: https://www.undp.org/rwanda/blog/call-applications-pan-african-timbukkoo-launchpad-healthtech-startups and https://airtable.com/appYbpSCCV1VosC1M/pagMQfKHj9mIYPFyN/form
+- **Villgro general incubation: rolling, but demanding.** Its current requirements include a built MVP, problem-solution and product-market fit, validated market demand, a clear revenue model, one full-time founder and a technical co-founder. This is a possible future route, not a grant and not a confirmed fit until those facts are evidenced. https://villgroafrica.org/innovators/apply-now/
+- **Villgro MORE HEALTH for Africa: CLOSED.** The official page shows a 30 April 2025 closing date; do not describe it as an open 2026 grant. Its former up-to-US$80,000 award required a registered for-profit African business with at least US$250,000 annual revenue, three years of operation, 60,000 people reached annually and a US$1m+ raise plan. https://villgroafrica.org/funding_calls/health-equity-for-africa-program/
+- **Villgro Primary Care call: OPEN until 4 December 2026, but NOT ELIGIBLE for NotsipBook as currently described.** Applicants must be registered and operating in Uganda, Zambia or Mozambique, have a product in market and annual revenue at or approaching US$500,000. The call explicitly excludes software-only and standalone health-management/EMR/EHR platforms. https://villgroafrica.org/funding_calls/primary-care-companies-uganda-zambia-mozambique/
+- **Global Innovation Fund: NOT CURRENTLY OPEN for applications.** Its FAQ says the fund is closed to new applications. When a call reopens, its Pilot stage may offer up to US$230,000 and accepts credible real-world test plans, but it focuses on innovations that improve lives of people living on less than US$5/day and can scale to millions. NotsipBook's professional-community model needs a much clearer direct beneficiary/poverty-impact pathway before it would be a strong fit. https://www.globalinnovation.fund/frequently-asked-questions
+- **WHO AFRO/TDR 2026–27 Impact Grants: CLOSED 15 September 2026.** Up to US$15,000 for institution-based implementation research, not general startup operating capital. Eligibility required an Africa-region research team, a relevant research institution/NGO/programme affiliation, implementation-research capability, health-programme acknowledgement and ethics approval where applicable. https://www.afro.who.int/call-for-applications-joint-who-afro-tdr-impact-grants-2026-2027
+
+### 2. Near-term ecosystem events
+
+- **WHO Africa Health Data Forum — 10–12 November 2026, Nairobi.** Officially in-person only. The registration form link and venue are still to be published; no fee or travel support is confirmed. Monitor the official page, but do not book travel or assume virtual access. https://hss.afro.who.int/events/
+- **CPHIA 2026 — 23–27 November, Addis Ababa.** Exhibition applications close 10 November. Standard booth pricing is US$500/m² with a 9m² minimum (US$4,500); early-stage startup/youth-led/university-spinoff pricing is available only on request. Registration fees vary by participant category, and travel/accommodation are self-funded unless written sponsorship is confirmed. This is not a low-cost route unless a sponsor or fee waiver is secured. Official FAQ: https://cphia.africacdc.org/faq · Exhibitor page: https://cphia.africacdc.org/exhibitions
+- CPHIA's abstract deadline (30 September), Youth Pre-Conference application deadline (13 September), and side-event deadline (30 September) have passed. The standard side-event fee was US$20,000. CPHIA says creator/influencer opportunities are still being developed; no creator application is open yet.
+- A nonbinding draft inquiry for early-stage exhibitor pricing, waivers/sponsorship and any virtual/creator route is included below; it has not been sent.
+
+### 3. Rwanda institutional and pilot strategy
+
+- **HealthTech Hub Africa (HTHA):** Its 4 November article, “Build With the System, Not Around It,” stresses national digital architecture, data governance, local evidence, interoperability, public ownership, financing and procurement readiness. This should shape NotsipBook's positioning: professional collaboration and verified identity layer, not a parallel EMR or national health-data warehouse. HTHA has separate startup, partner and mentor application routes; no NotsipBook pilot or endorsement is published. https://thehealthtech.org/build-with-the-system-not-around-it/ · https://thehealthtech.org/apply/
+- **NHIC / Ministry of Health:** NHIC says all new digital-health projects, upgrades and integrations go through its proposal review. The proposal requires objectives, technical specifications and implementation plan; NHIC evaluates national alignment, feasibility and digital-health standards. Rwanda's health stack already includes eBuzima, eBanguka, HMIS, OpenMRS, CRVS and other systems. First ask whether a clinician/student professional-collaboration platform without patient-record integration is in scope; do not submit a data integration or pilot proposal until scope and governance are clarified. https://nhic.moh.gov.rw/project-intake/new · https://nhic.moh.gov.rw/
+- **RBC / community-health workforce:** Rwanda's official 2025 release describes an AI-enabled CHW training and remote-support platform led by RBC with Expertise France, Society for Family Health Rwanda, CIIC-HIN and WelTel Rwanda. This is an adjacent existing initiative, not a NotsipBook partner. Avoid claiming NotsipBook is the first or only health-workforce learning platform, and do not position it as a replacement for cEMR or CHW training. https://rbc.gov.rw/fileadmin/user_upload/newsletter/PRESS_Release_RBC_Empower_CHWs_28.05.2025.pdf
+- **UGHE Innovation Center:** Its published network includes HealthTech Hub Africa, Butaro District Hospital, Health Builders, Stanford Byers Center for Biodesign, University of Rwanda and others. A supervised usability/learning-feedback session with synthetic accounts is a sensible discovery proposal, not a confirmed pilot. https://ughe.org/innovation-center/
+- **Rwanda Ministry of Health Affiliate Fellowship:** Open to Rwandan and international applicants; voluntary and unpaid; areas include digital health/AI, workforce development, public health and health policy; placements can include MoH, RBC, RFDA, NHIC and University of Rwanda. Graduate students and relevant professionals are listed among possible applicants. It does not fund travel/living costs and is an individual fellowship, not startup funding or a product-pilot award. https://www.moh.gov.rw/1/affiliated-fellowship-program
+- **Pilot design guardrails:** start with interviews and a synthetic-data demonstration; define user groups, workflow, permissions, data minimisation, retention, support owner, evaluation metrics and exit criteria; obtain institutional authorization and any required ethics/privacy review before involving real users or data. No patient data in marketing, investor materials, ambassador recruitment or demos.
+
+### 4. Investor fit
+
+- **Norrsken Africa Seed:** best stage-fit investor to assess after basic validation. Officially backs pre-seed/seed African technology ventures with US$100,000–US$250,000 investments and lists a Rwanda healthtech portfolio company. No public application deadline/form was found. https://www.norrskenafricaseed.vc/
+- **Africa Health Ventures:** seed-stage African healthcare fund with a direct funding form; explicitly seeks “scale, not pilots.” A credible path to repeatable demand should precede a pitch. https://africahealthventures.com/
+- **Seedstars Africa Ventures:** direct application; initial investments US$250,000–US$2m; no requirement to graduate from a Seedstars accelerator, but it prefers strong demand and post-revenue growth. https://www.seedstars.com/funds/africa-ventures/
+- **Launch Africa:** healthtech is in scope, but it prefers at least US$25,000 net MRR, 10%+ monthly growth, completed commercial pilots and B2B/B2B2C models; it rarely invests pre-revenue. Later-stage watchlist. https://www.launchafrica.vc/faqs
+
+### 5. Cloud credits and commercial hosting
+
+- **Microsoft for Startups:** no-cost programme entry; up to US$150,000 in Azure credits unlocked over time, with eligibility and milestones. It does not require moving the existing product to Azure simply to apply. Assess business verification and country/product eligibility first. https://www.microsoft.com/en-us/startups
+- **AWS Activate Founders:** up to US$5,000 in credits (starting offer currently advertised from US$1,000); Portfolio tier can reach US$200,000 with an Activate Provider Org ID. Founders eligibility includes an early-stage privately held startup, pre-Series B, founded within the past ten years and a paid-tier AWS account. https://aws.amazon.com/startups/credits/
+- **Google Cloud Start:** US$2,000 tier is for startups founded within two years with a working MVP, clear business model and plans to seek venture funding. The current FAQ excludes businesses involving any regulated industry/sector and says unfunded stealth founders should wait until product launch. NotsipBook should not apply before Google confirms how it classifies this health-professional platform and its pre-launch status. https://cloud.google.com/startup
+- **Cloudflare for Startups:** Tier 3 advertises US$10,000 for bootstrapped startups, but the programme's general eligibility also includes a public website/social presence, matching business email and funding within the last 12 months. Eligibility is unclear for this bootstrapped pre-launch product; request clarification before spending time. https://www.cloudflare.com/startups/
+- **Vercel for Startups:** up to US$30,000, but requires an approved partner, proof of affiliation, company website/domain email and other programme criteria. Not an immediate route without a qualifying partner. https://vercel.com/startups/credits
+- **Fly.io Startups:** up to US$15,000, but requires Seed/Series A or qualifying accelerator backing. Not a current fit. https://fly.io/startups/
+- **Current Vercel account check:** connected Vercel metadata reports the NotsipBook team is on Hobby. Vercel's 19 October 2026 terms restrict Hobby to personal/non-commercial use; Pro is US$20/month with US$20 included usage credit. Hobby/trial Pro content may be used for AI/ML model training and shared with third parties for that purpose. This is a material commercial-plan and data-use issue. Do not route patient data or confidential clinician communications through the Hobby project; do not upgrade or migrate without founder approval. https://vercel.com/legal/terms · https://vercel.com/pricing
+- **Railway:** Free $0 with $1 monthly usage credit; Hobby US$5/month including US$5 usage; Pro US$20/month including US$20 usage. Extra usage is metered: RAM US$10/GB-month, CPU US$20/vCPU-month, egress US$0.05/GB, volume US$0.15/GB-month. Railway positions Pro for teams shipping to production. Actual NotsipBook Railway billing plan and usage remain unverified because account reads require interactive authorization. https://docs.railway.com/pricing/plans
+- **DigitalOcean:** Basic Droplets currently start at US$4/month for 512 MiB/1 vCPU/10 GiB SSD/500 GiB transfer; 1 GiB is US$6, 2 GiB US$12 and 4 GiB/2 vCPU US$24. This is unmanaged infrastructure; database, Redis, backups, monitoring and media storage add cost and operational responsibility. https://www.digitalocean.com/pricing/droplets
+- **Fly.io:** tiny shared machines can start at low monthly prices, but regional egress, persistent storage and managed database costs make the entry price misleading for a full stack. Do not migrate solely for the headline VM price. https://fly.io/pricing
+
+### 6. Scam and stale-opportunity control
+
+- A third-party site using the name “IFC Grants” on a non-ifc.org domain was surfaced in search. No matching official IFC grant programme or official application page was found. Treat it as unverified; do not pay an application/processing fee or submit founder identity/bank documents unless IFC confirms the exact programme through an official ifc.org channel.
+- Recheck every opportunity at its official source immediately before applying. Aggregator pages can retain old calls after the official deadline has passed.
+
+### 7. Draft outreach additions (not sent)
+
+**NHIC — governance scope inquiry**
+
+Subject: Exploratory scope question — professional collaboration platform
+
+Hello NHIC team,
+
+We are developing NotsipBook, a verification-gated professional community for clinicians, medical students and health organisations. The current concept is focused on professional identity, collaboration, referrals and learning workflows; it is not being presented as an electronic medical record or a replacement for Rwanda's national health-information systems.
+
+Before proposing any demonstration or pilot, we would appreciate guidance on whether this type of professional collaboration platform falls within NHIC's digital-health proposal review process, and what governance, interoperability, data-ownership and security requirements should be understood first. We can demonstrate the current product using synthetic accounts and content only.
+
+This is an exploratory request for guidance, not a request for endorsement, integration approval or a commitment to pilot.
+
+Regards,
+NotsipBook
+
+**HealthTech Hub Africa — startup/network fit**
+
+Subject: NotsipBook — request for ecosystem and system-alignment guidance
+
+Hello HTHA team,
+
+NotsipBook is a working, pre-public-launch professional platform being developed in Rwanda for verified clinicians, medical students and health organisations. We are seeking feedback on how a professional collaboration and learning layer can complement national systems rather than create a parallel health-data system.
+
+We would welcome guidance on the appropriate HTHA startup/network route and on the evidence, interoperability, governance and sustainability questions we should resolve before a supervised institutional demonstration. No partnership or pilot is assumed.
+
+Regards,
+NotsipBook
+
+**Norrsken Africa Seed — exploratory investor fit**
+
+Subject: NotsipBook — early-stage fit enquiry
+
+Hello Norrsken Africa Seed team,
+
+I am building NotsipBook, a working but not-yet-publicly-launched verification-gated professional community for the medical field, based in Rwanda. The product is intended to support verified professional identity, collaboration, referral coordination and learning across clinicians, students and health organisations.
+
+We are still pre-public launch and are not claiming commercial traction, institutional pilots or measured outcomes. I would value an initial indication of whether this stage and problem area fit your pre-seed/seed mandate, and what evidence you would expect before considering a fuller conversation. I can share a short product demonstration using synthetic data if useful.
+
+This is an exploratory, nonbinding enquiry; no investment terms or commitment are requested.
+
+Regards,
+NotsipBook
+
+**CPHIA Secretariat — early-stage participation cost enquiry**
+
+Subject: CPHIA 2026 — early-stage startup exhibition and remote participation options
+
+Hello CPHIA Secretariat,
+
+NotsipBook is a Rwanda-based, pre-public-launch health-technology product focused on verified professional collaboration in the medical community. We are reviewing whether CPHIA 2026 offers an affordable route for early-stage African innovators.
+
+Could you share the applicable early-stage startup exhibition rate, any available fee waiver or sponsored-participation route, and whether a virtual participation or content-creator opportunity will be available? We understand the standard exhibition minimum is US$4,500 and cannot make a commitment without confirming the actual cost and any support.
+
+This is an information request only; no booking or sponsorship commitment is implied.
+
+Regards,
+NotsipBook
+
+### 8. Ambassador recruitment and organic campaign
+
+- The existing ambassador brief and 11 screening questions remain draft-only. Use “community ambassador expression of interest,” not a paid-agent vacancy until compensation, legal status and budget are approved. No candidate is contacted, hired or promised compensation.
+- Ambassador tasks may include gathering non-sensitive workflow feedback, sharing founder-approved public content, mapping professional communities and referring interested institutions. Ambassadors must not access patient data, make clinical claims, promise institutional partnerships, negotiate, collect identity documents outside an approved verification workflow or speak as an authorised company representative.
+- Continue the three organic themes: (1) why professional verification and trusted collaboration matter; (2) a synthetic-data product walkthrough of workflows actually verified in the current build; (3) a clearly labelled request for feedback from clinicians, students and institutions.
+- Draft caption: “Medical work is collaborative. NotsipBook is being developed as a verification-gated professional community for clinicians, medical students and health organisations. We are preparing for the next stage and welcome thoughtful feedback. #HealthTech #DigitalHealth #Rwanda #MedicalCommunity”
+- Short-video script 1 (20 seconds): “Healthcare professionals work across teams, institutions and specialties. NotsipBook is being built to bring verified professional identity and collaboration into one focused community. We are still preparing for public launch, and we want to learn from the people who do this work every day.”
+- Short-video script 2 (25 seconds): “A professional network should be more than a list of contacts. Here is a synthetic-data walkthrough of how NotsipBook approaches verified membership and professional collaboration. This is a product demonstration, not a claim of clinical outcomes or institutional adoption.”
+- Short-video script 3 (20 seconds): “Are you a clinician, medical student or health organisation interested in better professional collaboration? We are gathering feedback as NotsipBook prepares for its next stage. No patient information is needed; share only general workflow feedback.”
+- Publishing check in this run: vidIQ returned zero connected YouTube channels and zero connected Instagram accounts; no Facebook/Meta publishing connector was available. No posts or videos were scheduled or published.
+
+### 9. Execution record — 2026-11-07
+
+No grant applications submitted; no investor, institution, candidate or CPHIA Secretariat contacted; no messages sent; no offers or negotiations; no agents hired or paid; no ads purchased; no content published; no hosting migration, billing change, domain change, or production infrastructure modification. All outreach and campaign materials remain drafts for founder review.
