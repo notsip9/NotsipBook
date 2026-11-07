@@ -15,11 +15,11 @@ export function buildRuntimeIceServers(
   buildTurnServers: (userId: string) => RuntimeIceServer[],
 ): RuntimeIceServer[] {
   if (!userId) {
-    // Anonymous session bootstrap: exclude TURN servers entirely to prevent credential exposure.
+    // Anonymous session bootstrap: exclude TURN/TURNS servers entirely to prevent credential exposure.
     return configuredIceServers
       .filter(({ urls }) => {
         const urlList = Array.isArray(urls) ? urls : [urls];
-        return urlList.every(url => !url.toLowerCase().startsWith('turn:'));
+        return urlList.every(url => !/^turns?:/i.test(url.trim()));
       })
       .map(({ urls }) => ({ urls }));
   }

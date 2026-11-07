@@ -77,7 +77,7 @@ jobs:
         run: corepack pnpm validate
 
       - name: Production dependency audit
-        run: npx --yes pnpm@11.9.0 --pm-on-fail=ignore audit --prod
+        run: corepack pnpm audit --prod
 
       - name: Production build
         run: corepack pnpm build
