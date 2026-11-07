@@ -1426,6 +1426,9 @@ model CreatorRollup {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([score, lastCalculatedAt])
+  @@map("creator_rollups")
+}
+
 model JobPosting {
   id                String            @id @default(uuid())
   title             String
