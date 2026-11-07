@@ -1,6 +1,24 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-10-28 (latest live check: 2026-10-28 07:42 UTC)
+Last updated: 2026-11-07 (live QA run 13:44–13:53 UTC).
+
+> **Current authoritative evidence:** [Production QA Status — 2026-11-07](operations/QA_STATUS_2026-11-07.md). The sections below are retained as history; where they conflict with the QA report, the QA report and live probes win.
+
+## Current state — 2026-11-07
+
+- Source of truth: `notsip9/NotsipBook`, `main` at `72bd685ef1d155a9e96d2a28357d8699a2ff6bd0`; PR #35 (`fix/realtime` Socket.IO proxy) is open.
+- Main CI run [42378041249](https://github.com/notsip9/NotsipBook/actions/runs/42378041249) is **green**: 74/74 tests, validation, production dependency audit, production build. Local suite after the socket fix: 77/77.
+- Canonical `https://notsipbook.vercel.app` is live on the new Vercel project. `/login` and `/welcome` serve `width=device-width, initial-scale=1`; accessibility issue #31 is closed.
+- Anonymous `/api/v1/auth/session` returns one STUN entry and **zero** TURN authentication fields. The anonymous disclosure is not reproducible on the canonical route.
+- Live social QA passed: registration/login/session, feed, text post, like/comment, friends, follows, private chat, message read, direct-API realtime typing, media upload, notifications, search, reels and updates feeds.
+- **Wallet is down in production:** every wallet endpoint returns HTTP 503 `WALLET_UNAVAILABLE` (#36). Balance, PIN, transfers, the 0.1% fee, and ledger invariants remain unverified live.
+- **Realtime proxy defect:** Vercel answered `/socket.io/` with a 308, breaking WebSocket upgrades. PR #35 removes the redirect and rewrites the handshake with the trailing slash Railway requires; verified locally for polling and WebSocket. Pending merge/deploy verification.
+- **Operations authorization passed:** a normal `USER` sees empty permissions; dashboard, users, system-health, audit-logs and support return 403; `/admin` and `/operations` redirect.
+- **Recruitment surface is not implemented.** Only verification applications and wallet-agent operations exist.
+- **Still blocked for release gate #26:** TURN rotation evidence, authenticated two-device calls, direct Railway API/Postgres/Redis/log/metrics reads, the 169/6,909 5xx baseline, and media-volume/ENOENT integrity.
+
+## Historical status (2026-10-28 and earlier)
+
 Owner's priority: stabilize the new production deployment, restore the canonical `https://notsipbook.vercel.app` hostname to the new Vercel project, verify production workflows, and only then retire the old Vercel project. Local hospital installation is explicitly out of scope for now.
 
 ## Source of truth and current verified provider state

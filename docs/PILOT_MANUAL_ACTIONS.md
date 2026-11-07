@@ -1,5 +1,7 @@
 # NotsipBook Pilot Manual Actions
 
+> **Status note — 2026-11-07.** The provider actions below were recorded in July 2026. The canonical site is now live on the new Vercel project and the production dependency audit/build are green on `main`. The current operational blockers are the production wallet 503 (#36) and the remaining release-gate items in #26. Re-check provider state before repeating an older manual action; do not assume the historical gates below are still present.
+
 Last updated: 2026-07-19.
 
 Automation should continue until a provider explicitly requires interactive identity, security, payment, or legal approval.

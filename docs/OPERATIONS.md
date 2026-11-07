@@ -49,7 +49,10 @@ Render may remain available only as a temporary comparison environment during mi
 - API: `/health`
 - Wallet: `/health` over Railway private networking or an explicitly approved protected probe
 - Media capabilities: `/api/v1/media/capabilities` through the Vercel proxy
+- Realtime handshake: `GET /socket.io/?EIO=4&transport=polling` through the canonical host must return HTTP 200. A 301/302/308 means the trailing-slash rewrite is broken and WebSocket upgrades will fail.
 - Runtime report: `corepack pnpm ops:health-report -- --file .env.production`
+
+If wallet endpoints return HTTP 503 `WALLET_UNAVAILABLE`, confirm the Railway wallet service is deployed and healthy and that the API's `WALLET_SERVICE_URL` resolves over private networking. The API health endpoint does not probe the wallet; do not treat a green `/health` as wallet readiness. See issue #36.
 
 Capture `X-Request-Id` or the `requestId` response field when investigating API failures.
 
@@ -86,6 +89,13 @@ If messages, notifications, or wallet receipts stop:
 3. Check worker logs.
 4. Inspect pending or failed outbox events.
 5. Restart the worker only after the dependency failure is corrected.
+
+If realtime connects but WebSocket upgrades fail or messages are delayed:
+
+1. Request `/socket.io/?EIO=4&transport=polling` through the canonical host. It must return HTTP 200; a 308 indicates the trailing-slash rewrite regressed.
+2. Confirm the Next.js rewrites for `/socket.io` and `/socket.io/:path*` point at the API origin.
+3. Check the Railway Socket.IO logs and the Redis adapter if more than one API replica runs.
+4. Verify `SOCKET_REDIS_ENABLED=true` when horizontal scaling is enabled.
 
 If media fails:
 
