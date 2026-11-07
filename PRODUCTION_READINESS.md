@@ -1,5 +1,7 @@
 # NotsipBook Production Readiness
 
+> **Historical document — last updated 2026-07-19.** It records the pre-Railway migration handoff and is retained for context. Do not use it as the current release status. Current production evidence is in [Production QA Status — 2026-11-07](docs/operations/QA_STATUS_2026-11-07.md) and [Operations Master Status](docs/OPERATIONS_MASTER_STATUS.md). The current source of truth is `notsip9/NotsipBook`; the older `Notsip-995/NotsipBook` references below are historical.
+
 Last updated: 2026-07-19.
 
 This file is the deployment handoff for the Rwanda investor-ready pilot. Repository hardening is complete; continue from the external deployment checkpoint below rather than restarting discovery.

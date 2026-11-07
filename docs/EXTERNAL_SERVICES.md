@@ -1,5 +1,7 @@
 # External Service Setup
 
+> **Status note — 2026-11-07.** The provider statuses below were last reviewed in July 2026 and are historical. Current production evidence is in [Production QA Status — 2026-11-07](operations/QA_STATUS_2026-11-07.md). The current source repository is `notsip9/NotsipBook`; the Railway project is `NotsipBook` (`c84f8ea9-7c2f-4ea4-9ce5-ef8fdac264ad`). The production wallet currently returns 503 (#36).
+
 Use the providers in this file for the production pilot. Free tiers or free allowances are preferred, but provider policy and usage limits must be checked in the provider account.
 
 ## Provider Status
