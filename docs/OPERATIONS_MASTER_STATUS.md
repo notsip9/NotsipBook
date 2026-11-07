@@ -947,3 +947,44 @@ No production deployment, credential rotation, configuration change, media/volum
 
 ### Release decision
 **HOLD.** Canonical domain ownership has moved to the new project, but its alias still serves old commit `bf01c86`; the new READY preview is not production; the anonymous TURN exposure remains unresolved; the current dependency audit fails; and Railway health cannot be refreshed. Do not delete the old project, promote a preview, rotate credentials before the serving backend is sanitized, or change production configuration. Continue with read-only diagnosis and a reviewed exact-main candidate. No production deployment, domain change, credential rotation, billing change, data/media mutation or external outreach occurred in this follow-up.
+
+
+## Live production verification — 2026-11-07 09:42 Kigali
+
+### Vercel deployment and canonical domain
+
+- New project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` now has a READY production-target deployment `dpl_HQaRQjvbwrRKtv7oJsrUTVtzBpkY` on commit `e0a10c01589f3e55aa4a61f49acf9d49c00c85b1` (branch `main`, source repo `notsip9/NotsipBook`). The exact GitHub `main` branch SHA matches this deployment.
+- Exact canonical alias lookup confirms `notsipbook.vercel.app` points to that deployment and the new project. The new project's exact project-domain inventory reports the canonical domain verified.
+- New project metadata still reports `live:false` despite a READY production-target deployment and verified canonical alias. Treat this as a provider-metadata inconsistency; the exact domain and alias records are the ownership evidence.
+- The old project still exists and its latest deployment remains READY. Its exact project-domain inventory is empty, although its project-summary `domains` array still contains a stale `notsipbook.vercel.app` entry. Do not delete the old project until all release gates pass and the founder confirms.
+
+### Fresh canonical HTTP and anonymous-session verification
+
+- Canonical `/` and `/login` returned HTTP 200. The root response is internally matched to `/login`.
+- `/api/v1/platform/runtime` returned HTTP 200; maintenance is disabled and the configured posts, reels, statuses, messaging, voice, voice/video calls, registration, wallet, communities, media and operations flags/modules are enabled. Feature flags are configuration evidence, not end-to-end workflow proof.
+- `/api/health` returned HTTP 200 with API `ok`, PostgreSQL `ready`, Redis `ready` (SET probe), and TURN configured. This is a Vercel-proxied health result, not a direct Railway service/database/cache inspection.
+- A cache-miss anonymous GET to `/api/v1/auth/session` returned HTTP 200 and `authenticated:false`. Its `runtime.webrtcIceServers` contained two entries, each with only the `urls` key; zero entries contained `username`, `credential`, or `credentialType`. The earlier anonymous TURN credential disclosure is therefore **not reproduced on this current canonical session route**. This does not prove the previously exposed TURN secret has been rotated, nor does it verify authenticated TURN or real calls; keep issue #26 open.
+- Canonical home/login HTML still declares `maximum-scale=1, user-scalable=no`; mobile browser zoom remains disabled. Keep issue #31 open.
+- Vercel runtime-error aggregation reported no clusters in the selected 24-hour window; the selected 30-minute error/fatal runtime-log query returned no entries. These are bounded Vercel observations only.
+
+### GitHub CI and dependency audit
+
+- Current GitHub `main` HEAD is `e0a10c01589f3e55aa4a61f49acf9d49c00c85b1`, matching the new Vercel production deployment.
+- The combined commit status reports the `NotsipBook - NotsipBook-api` check as SUCCESS for this SHA. This is a GitHub-reported Railway check, not a substitute for direct Railway runtime inspection.
+- GitHub Actions CI run `42243279098` on this exact SHA completed with FAILURE at **Production dependency audit**. Install, Prisma generation, migrations, unit tests and source validation passed; production build was skipped.
+- Audit output reports seven findings: one high Zod finding (the installed version in the log is `3.25.76`; patched versions are `>=4.6.6`), four moderate findings involving fast-uri, glob and minimatch, and two low fast-uri findings (patched versions: fast-uri `>=3.1.9`, glob `>=14.0.2`, minimatch `>=11.0.1`). Do not apply a major Zod upgrade or transitive overrides without compatibility analysis and tests. Keep issue #26 open and do not bypass the gate.
+- The GitHub branch object reports `protected:false`. A direct read of the branch-protection endpoint returned 403 (not accessible to this integration), so effective repository ruleset enforcement is not fully established. Confirm the intended audit/status requirements through an authorized repository-admin view before relying on the gate to prevent deployments.
+
+### Railway, 5xx, latency and storage limits
+
+- Railway `whoami`, project listing, `describe_environment`, `environment_status`, and deployment listing for the supplied production project/environment still return `User input required` in this non-interactive run.
+- Direct Railway API service state, PostgreSQL and Redis state, current serving deployment details, service/build/HTTP logs, request counts, 5xx rate, p95/p99 latency, CPU/memory/disk/network metrics and persistent-volume contents remain unavailable. The GitHub API-service status check is SUCCESS but does not independently verify those runtime details.
+- The historical 2026-10-13 baseline of 169/6,909 5xx (about 2.45%) remains unresolved as a recovery claim; no current Railway 5xx or latency rate is available.
+- Issue #6 remains open. The merged ENOENT handling change maps missing local media objects to a controlled 404, but it does not restore missing bytes or prove volume/object-store integrity. Inspect storage read-only when Railway access is restored. No media rows, files, volumes or production data were deleted or changed.
+
+### Workflow verification and release decision
+
+- Posts, reels, media upload/playback/range seeking, voice-message persistence/playback, and authenticated two-device voice/video calls have not been end-to-end tested in this run. No authorized disposable production test account was available; no production test accounts or records were created.
+- **HOLD on further release promotion and old-project retirement.** The canonical hostname now belongs to the new project and serves the current-main production deployment, and the anonymous session route is URL-only. However, the exact commit's dependency audit fails, its CI production build is skipped, direct Railway health/metrics/logs and storage integrity are unverified, TURN-secret rotation and authenticated calls are unverified, and critical content/media workflows remain untested.
+- Do not roll back to the older deployment solely to address the audit failure because the current deployment has the verified anonymous-session mitigation and the older release predates it. Do not promote another candidate until the audit is safely remediated and the exact candidate passes CI.
+- No production deployment/configuration change, credential rotation, media/database/volume mutation, billing action or external customer communication occurred. This is a point-in-time check, not continuous monitoring.
