@@ -996,3 +996,15 @@ No production deployment, credential rotation, configuration change, media/volum
 - The new Vercel production deployment `dpl_HQaRQjvbwrRKtv7oJsrUTVtzBpkY` was created at `2026-11-06T18:04:27Z` and became READY at `18:05:34Z`, with source `redeploy` and target `production`. It therefore appeared after the same commit's CI audit failure. This is evidence that the current Vercel production path is not proven to enforce the GitHub audit result; it is a release-control gap, not proof of who initiated the redeploy. No deployment was initiated by this operations run.
 - GitHub reports the `main` branch object as `protected:false`. The branch-protection endpoint returned 403 to this integration, so effective ruleset enforcement could not be confirmed. An authorized repository administrator should verify that the exact audit/build checks are required before production deployment. Do not change branch rules blindly or bypass the audit.
 - PR #32 documentation CI run `42352792917` also completed FAILURE at Production dependency audit; install, Prisma generation/migrations, unit tests and source validation passed; Production build was skipped. PR #32 remains draft and unmerged.
+
+
+### Media delivery and upload source review — 2026-11-07
+
+- Current-main `backend/src/modules/storage/routes.ts` uses streaming reads for full and byte-range delivery, sets `Accept-Ranges`, `Content-Length` and `Content-Range`, returns 206 for valid ranges and 416 for invalid ranges, and maps local `ENOENT` / S3 missing-object errors to 404.
+- `backend/src/lib/media.ts` uses `createReadStream` for local reads and sends an S3 `Range` request for partial reads. `tests/media/range-requests.test.ts` covers bounded/open-ended ranges, suffix ranges, malformed ranges and unsatisfiable ranges.
+- The client upload helper prefers presigned storage uploads for files at least 2 MiB and for video/audio, reels and documents. This is code-level evidence of the intended large-media path, not a live performance measurement.
+- The serving Railway revision, persistent object availability, upload timings, playback/range seeking, and post-redeploy durability remain unverified. Issue #6 stays open.
+
+### PR #32 CI follow-up — 2026-11-07
+
+- The latest documentation-branch CI run `42352936984` completed FAILURE at Production dependency audit. Install, Prisma generation/migrations, unit tests and source validation passed; production build was skipped. This is the same unresolved audit gate, not a documentation test failure.
