@@ -19,7 +19,8 @@ COPY --chown=node:node --from=builder /app/package.json /app/pnpm-lock.yaml ./
 COPY --chown=node:node --from=builder /app/node_modules ./node_modules
 COPY --chown=node:node --from=builder /app/dist-backend ./dist-backend
 COPY --chown=node:node --from=builder /app/prisma ./prisma
-COPY --chown=node:node scripts/ops/start-railway-service.mjs ./scripts/ops/start-railway-service.mjs
+COPY --chown=node:node --from=builder scripts/ops/start-railway-service.mjs ./scripts/ops/start-railway-service.mjs
+COPY --chown=node:node --from=builder scripts/ops/start-unified-service.mjs ./scripts/ops/start-unified-service.mjs
 
 # Local media storage is the default unless MEDIA_BACKEND=s3 is configured.
 # The app runs as the non-root node user, so create its storage directory with
@@ -28,4 +29,4 @@ RUN mkdir -p /app/public/storage && chown -R node:node /app/public
 
 # Railway mounts persistent volumes as root-owned paths. Start as root only to
 # set the mounted media directory's ownership, then drop privileges for the API.
-CMD ["sh", "-c", "mkdir -p /tmp/notsipbook-media/notsipbook && chown node:node /tmp/notsipbook-media/notsipbook && exec su-exec node:node node dist-backend/backend/src/index.js"]
+CMD ["sh", "-c", "mkdir -p /tmp/notsipbook-media/notsipbook && chown node:node /tmp/notsipbook-media/notsipbook && exec su-exec node:node node scripts/ops/start-unified-service.mjs"]
