@@ -24,8 +24,8 @@
     "start:worker": "prisma generate && node dist-backend/workers/src/index.js",
     "lint": "eslint .",
     "lint:src": "eslint app backend components hooks lib prisma scripts tests workers wallet-service --max-warnings=0",
-    "test": "tsx --test tests/**/*.test.ts",
-    "test:unit": "tsx --test tests/**/*.test.ts",
+    "test": "tsx --test \"tests/**/*.test.ts\"",
+    "test:unit": "tsx --test \"tests/**/*.test.ts\"",
     "validate": "eslint app backend components hooks lib prisma scripts tests workers wallet-service --max-warnings=0 && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.backend.json --noEmit && prisma validate",
     "db:generate": "prisma generate",
     "db:generate:build": "prisma generate",
@@ -150,7 +150,7 @@
     "sonner": "^1.7.1",
     "tailwind-merge": "^3.3.1",
     "vaul": "^1.1.2",
-    "zod": "^3.24.1"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@capacitor/android": "^7.6.2",

@@ -23,8 +23,8 @@ const updateProfileSchema = z.object({
   profilePictureUrl: relativeOrAbsoluteUrlSchema.nullable().optional(),
   coverPhotoUrl: relativeOrAbsoluteUrlSchema.nullable().optional(),
   dateOfBirth: z.coerce.date().nullable().optional(),
-  privacySettings: z.record(z.any()).optional(),
-  notificationPreferences: z.record(z.any()).optional(),
+  privacySettings: z.record(z.string(), z.json()).optional(),
+  notificationPreferences: z.record(z.string(), z.json()).optional(),
   themePreference: z.nativeEnum(ThemePreference).optional(),
 });
 

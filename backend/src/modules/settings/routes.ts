@@ -5,8 +5,8 @@ import { getLivePresenceByUserIds, selfUserSummarySelect } from "../../lib/users
 
 const settingsSchema = z.object({
   themePreference: z.nativeEnum(ThemePreference).optional(),
-  privacySettings: z.record(z.any()).optional(),
-  notificationPreferences: z.record(z.any()).optional(),
+  privacySettings: z.record(z.string(), z.json()).optional(),
+  notificationPreferences: z.record(z.string(), z.json()).optional(),
 });
 
 const settingsRoutes: FastifyPluginAsync = async (fastify) => {

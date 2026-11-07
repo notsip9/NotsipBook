@@ -24,7 +24,7 @@ const createMessageSchema = z
     content: z.string().max(4000).optional(),
     mediaUrl: relativeOrAbsoluteUrlSchema.optional(),
     replyToId: z.string().uuid().optional(),
-    metadata: z.record(z.any()).optional(),
+    metadata: z.record(z.string(), z.json()).optional(),
     expiresAt: z.coerce.date().optional(),
   })
   .superRefine((value, ctx) => {

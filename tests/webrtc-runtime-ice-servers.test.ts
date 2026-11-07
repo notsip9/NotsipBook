@@ -26,11 +26,23 @@ before(async () => {
 
 // These are deliberately fake test-only values; never place provider credentials in fixtures.
 describe("runtime ICE server credentials", () => {
-  it("strips configured authentication fields and never generates TURN credentials for anonymous sessions", () => {
+  it("excludes TURN/TURNS servers and strips credentials for anonymous sessions", () => {
     const configuredIceServers: IceServer[] = [
       { urls: "stun:stun.example.test:3478" },
       {
         urls: "turn:turn.example.test:3478",
+        username: "test-static-user",
+        credential: "test-only-static-credential",
+        credentialType: "password",
+      },
+      {
+        urls: "TURNS:turn.example.test:5349",
+        username: "test-static-user",
+        credential: "test-only-static-credential",
+        credentialType: "password",
+      },
+      {
+        urls: ["stun:stun2.example.test:3478", "turns:turn2.example.test:5349"],
         username: "test-static-user",
         credential: "test-only-static-credential",
         credentialType: "password",
@@ -50,12 +62,13 @@ describe("runtime ICE server credentials", () => {
 
     assert.deepEqual(result, [
       { urls: "stun:stun.example.test:3478" },
-      { urls: "turn:turn.example.test:3478" },
     ]);
     assert.equal(turnBuilderCalled, false);
-    assert.ok(result.every((server) =>
-      !("username" in server) && !("credential" in server) && !("credentialType" in server),
-    ));
+    assert.ok(result.every((server) => {
+      const urls = Array.isArray(server.urls) ? server.urls : [server.urls];
+      return urls.every((url) => !/^turns?:/i.test(url.trim())) &&
+        !("username" in server) && !("credential" in server) && !("credentialType" in server);
+    }));
   });
 
   it("preserves TURN configuration for authenticated sessions", () => {

@@ -17,13 +17,13 @@ const callLogSchema = z.object({
   status: z.nativeEnum(CallStatus),
   startedAt: z.coerce.date(),
   endedAt: z.coerce.date().optional(),
-  metadata: z.record(z.any()).optional(),
+  metadata: z.record(z.string(), z.json()).optional(),
 });
 
 const updateCallSchema = z.object({
   status: z.nativeEnum(CallStatus).optional(),
   endedAt: z.coerce.date().optional(),
-  metadata: z.record(z.any()).optional(),
+  metadata: z.record(z.string(), z.json()).optional(),
 });
 
 const callsRoutes: FastifyPluginAsync = async (fastify) => {
