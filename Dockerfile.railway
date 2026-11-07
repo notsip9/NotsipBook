@@ -19,8 +19,8 @@ COPY --chown=node:node --from=builder /app/package.json /app/pnpm-lock.yaml ./
 COPY --chown=node:node --from=builder /app/node_modules ./node_modules
 COPY --chown=node:node --from=builder /app/dist-backend ./dist-backend
 COPY --chown=node:node --from=builder /app/prisma ./prisma
-COPY --chown=node:node --from=builder scripts/ops/start-railway-service.mjs ./scripts/ops/start-railway-service.mjs
-COPY --chown=node:node --from=builder scripts/ops/start-unified-service.mjs ./scripts/ops/start-unified-service.mjs
+COPY --chown=node:node scripts/ops/start-railway-service.mjs ./scripts/ops/start-railway-service.mjs
+COPY --chown=node:node scripts/ops/start-unified-service.mjs ./scripts/ops/start-unified-service.mjs
 
 # Local media storage is the default unless MEDIA_BACKEND=s3 is configured.
 # The app runs as the non-root node user, so create its storage directory with
