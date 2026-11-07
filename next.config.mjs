@@ -22,12 +22,20 @@ const nextConfig = {
   ...(isExportBuild
     ? {}
     : {
+        // Socket.IO appends a trailing slash to its handshake path. Without this,
+        // Next.js answers /socket.io/ with a 308 before the rewrite runs, which
+        // breaks WebSocket upgrades through the Vercel proxy.
+        skipTrailingSlashRedirect: true,
         async rewrites() {
           return [
             {
               // Strip /api so /api/health reaches Railway's /health endpoint.
               source: "/api/:path*",
               destination: `${apiProxyOrigin}/:path*`,
+            },
+            {
+              source: "/socket.io",
+              destination: `${apiProxyOrigin}/socket.io/`,
             },
             {
               source: "/socket.io/:path*",
