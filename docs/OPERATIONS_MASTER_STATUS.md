@@ -1008,3 +1008,40 @@ No production deployment, credential rotation, configuration change, media/volum
 ### PR #32 CI follow-up — 2026-11-07
 
 - The latest documentation-branch CI run `42352936984` completed FAILURE at Production dependency audit. Install, Prisma generation/migrations, unit tests and source validation passed; production build was skipped. This is the same unresolved audit gate, not a documentation test failure.
+
+
+## Daily production and commercial-hosting check — 2026-11-07 11:40 Kigali
+
+### Canonical Vercel state and metadata mismatch
+
+- The Vercel team named notsipbook is currently on the Hobby plan (confirmed through the connected Vercel account context).
+- The new project is linked to notsip9/NotsipBook. Its project summary reports live=false and its latestDeployment pointer still identifies a preview deployment. Separately, the project-domain inventory reports notsipbook.vercel.app verified and attached to this project, and resolving the canonical hostname returns READY production deployment dpl_HQaRQjvbwrRKtv7oJsrUTVtzBpkY, target production, source redeploy, commit e0a10c0.
+- Treat the canonical domain as attached to the new project and resolving to that production deployment, but retain the mismatch between project summary/latestDeployment metadata and the production alias as an item to reconcile. Do not infer that every latest preview is production.
+- The old Vercel project has not been deleted. No deletion or domain mutation was performed.
+- The last-24-hour Vercel runtime-error query returned no error clusters. This is not a complete availability, latency, or user-workflow test.
+
+### Vercel commercial-plan and data-use risk
+
+- The connected Vercel team plan is Hobby. Vercel's current terms restrict Hobby to personal, non-commercial use; its pricing page describes Pro as the business/professional plan at US$20/month with US$20 included usage credit. NotsipBook is being developed as a commercial product, so the current Hobby plan is a material terms mismatch that requires founder review before ongoing commercial production use.
+- Vercel's 19 October 2026 terms state that content submitted under Hobby or trial Pro may be used to train AI/ML models and shared with third parties for model training. The March 2026 changelog describes a self-serve opt-out for model training, but that does not change the non-commercial Hobby restriction or the broader product-improvement provisions.
+- Do not send patient data or confidential clinician communications through this deployment. Review the data-preference setting and Vercel terms; do not upgrade, migrate, or change billing without founder approval. No plan or billing change was made.
+- Official references: https://vercel.com/legal/terms · https://vercel.com/pricing · https://vercel.com/changelog/updates-to-terms-of-service-march-2026
+
+### Anonymous-session verification and remaining call checks
+
+- GitHub issue #26 records a fresh live cache-miss check on 2026-11-07 at 09:42 Kigali: canonical anonymous session returned HTTP 200 with authenticated=false and two ICE entries containing URLs only; no username, credential, or credentialType fields were present in that response.
+- This is positive evidence that the anonymous response was sanitized on the tested route. It does not by itself verify credential rotation, authenticated TURN credentials, two-device call setup, reconnect, media permissions, or call teardown. Keep those end-to-end checks open.
+- The GitHub main commit status reports the Railway API service check as SUCCESS. Direct Railway environment/status/log reads still require interactive authorization in the connected Railway tool, so full backend health remains unverified.
+
+### Main-branch CI and release-control gap
+
+- Current main is e0a10c0. GitHub Actions run 42243279098 failed at Production dependency audit. The log reports seven advisories: one high Zod advisory (vulnerable versions below 4.6.6), four moderate findings across fast-uri, glob, and minimatch, and two low fast-uri findings. The production build was skipped. Install, Prisma generation/migrations, unit tests, and source validation passed.
+- The READY production deployment dpl_HQaRQjvbwrRKtv7oJsrUTVtzBpkY was created by a redeploy after that audit failure. This is evidence that the current deployment path has not been shown to enforce the audit result; it is not evidence that this operations run initiated the redeploy.
+- The main branch object was reported as protected=false; the branch-protection endpoint returned 403 to the connector, so effective repository rulesets remain unknown. An authorized repository administrator should inspect branch rules and deployment gates. Do not bypass or weaken the dependency audit.
+- The media 404 fix merged in commit 332f376 maps missing local/S3 objects to 404; it does not restore missing media bytes. The wallet timeout change merged in a859b18 maps a downstream timeout to 503 after five seconds; the full live wallet workflow remains unverified.
+- The latest main Dockerfile is not at the repository root, so its current production image recipe was not inspected in this check. The main production build remains unverified because CI skipped it.
+
+### Release decision
+
+- Keep the release HOLD until the dependency audit is remediated, a clean production build and authenticated critical workflows pass, the anonymous and authenticated call paths are both verified, Railway direct health access is restored, and the Vercel Hobby/commercial-use issue is resolved with founder approval.
+- No credentials were copied or rotated; no production code, Vercel plan, Railway configuration, domain, deployment, billing, or data was changed by this run.
