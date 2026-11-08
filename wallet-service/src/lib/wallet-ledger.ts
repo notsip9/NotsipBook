@@ -448,3 +448,100 @@ export async function createChatWalletTransfer(
     recipientWallet: buildWalletSummary(result.recipientWallet),
   };
 }
+
+export async function creditExternalDeposit(
+  prisma: PrismaClient,
+  input: {
+    userId: string;
+    amountNotsip: unknown;
+    reference: string;
+    provider: string;
+    metadata?: Record<string, unknown>;
+  },
+) {
+  const amount = parseTransferAmount(input.amountNotsip);
+
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.walletOperation.findFirst({
+      where: {
+        initiatedById: input.userId,
+        clientRequestId: input.reference,
+      },
+    });
+
+    if (existing) {
+      const wallet = await ensureWalletAccount(tx, input.userId);
+      return {
+        credited: false,
+        alreadyProcessed: true,
+        operationId: existing.id,
+        wallet: buildWalletSummary(wallet),
+      };
+    }
+
+    const wallet = await ensureWalletAccount(tx, input.userId);
+    const nextWallet = await tx.walletAccount.update({
+      where: { id: wallet.id },
+      data: {
+        balanceNotsip: {
+          increment: amount,
+        },
+      },
+    });
+
+    const operation = await tx.walletOperation.create({
+      data: {
+        reference: `MOMO-${randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()}`,
+        type: "CASH_IN",
+        status: "COMPLETED",
+        customerId: input.userId,
+        customerWalletId: wallet.id,
+        initiatedById: input.userId,
+        clientRequestId: input.reference,
+        amountNotsip: amount,
+        cashAmountRwf: amount,
+        externalReference: input.reference,
+        note: "Mobile money deposit",
+        metadata: {
+          provider: input.provider,
+          ...(input.metadata ?? {}),
+        },
+      },
+    });
+
+    await tx.walletLedgerEntry.create({
+      data: {
+        walletAccountId: wallet.id,
+        operationId: operation.id,
+        direction: "CREDIT",
+        entryType: "EXTERNAL_DEPOSIT",
+        amountNotsip: amount,
+        balanceAfter: nextWallet.balanceNotsip,
+        metadata: {
+          reference: input.reference,
+          provider: input.provider,
+        },
+      },
+    });
+
+    await writeAuditLog(tx, {
+      actorId: input.userId,
+      targetUserId: input.userId,
+      action: "wallet.deposit.completed",
+      entityType: "wallet_operation",
+      entityId: operation.id,
+      metadata: {
+        reference: input.reference,
+        provider: input.provider,
+        amountNotsip: amount.toFixed(2),
+      },
+    });
+
+    return {
+      credited: true,
+      alreadyProcessed: false,
+      operationId: operation.id,
+      wallet: buildWalletSummary(nextWallet),
+    };
+  });
+}

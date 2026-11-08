@@ -349,6 +349,7 @@ model User {
   receivedFriendships        Friendship[]              @relation("FriendReceiver")
   sessions                   RefreshSession[]
   walletAccount              WalletAccount?
+  mobileMoneyTransactions    MobileMoneyTransaction[]
   sentWalletTransfers        WalletTransfer[]          @relation("UserSentWalletTransfers")
   receivedWalletTransfers    WalletTransfer[]          @relation("UserReceivedWalletTransfers")
   updateViews                UpdateView[]
@@ -1024,7 +1025,7 @@ model PlatformSetting {
   label       String
   description String?
   value       Json
-  updatedById  String?  @map("updated_by_id")
+  updatedById String?  @map("updated_by_id")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
@@ -1040,8 +1041,8 @@ model ManagedFeature {
   category    String
   enabled     Boolean  @default(true)
   isCore      Boolean  @default(false) @map("is_core")
-  createdById  String?  @map("created_by_id")
-  updatedById  String?  @map("updated_by_id")
+  createdById String?  @map("created_by_id")
+  updatedById String?  @map("updated_by_id")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
@@ -1050,18 +1051,18 @@ model ManagedFeature {
 }
 
 model ReleaseRequest {
-  id           String   @id @default(uuid())
-  target       String
-  versionLabel String?  @map("version_label")
-  notes        String?
-  status       String   @default("QUEUED")
-  provider     String?
-  externalId   String?  @map("external_id")
-  errorMessage String?  @map("error_message")
-  requestedById String   @map("requested_by_id")
-  dispatchedAt DateTime? @map("dispatched_at")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  id            String    @id @default(uuid())
+  target        String
+  versionLabel  String?   @map("version_label")
+  notes         String?
+  status        String    @default("QUEUED")
+  provider      String?
+  externalId    String?   @map("external_id")
+  errorMessage  String?   @map("error_message")
+  requestedById String    @map("requested_by_id")
+  dispatchedAt  DateTime? @map("dispatched_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
 
   @@index([status, createdAt])
   @@index([requestedById, createdAt])
@@ -1218,11 +1219,11 @@ model WalletOperation {
   liquidityEntries  AgentLiquidityEntry[]
   commissionEntry   AgentCommissionEntry?
 
+  @@unique([initiatedById, clientRequestId])
   @@index([agentId, createdAt])
   @@index([customerId, createdAt])
   @@index([type, status, createdAt])
   @@index([initiatedById, createdAt])
-  @@unique([initiatedById, clientRequestId])
   @@map("wallet_operations")
 }
 
@@ -1430,62 +1431,90 @@ model CreatorRollup {
 }
 
 model JobPosting {
-  id                String            @id @default(uuid())
-  title             String
-  slug              String            @unique
-  description       String
-  department        String
-  requiredSkills    Json              @default("[]") @map("required_skills")
-  optionalSkills    Json              @default("[]") @map("optional_skills")
-  experienceLevel   String?           @map("experience_level")
-  workArrangement   String            @default("remote") @map("work_arrangement")
-  eligibleCountries Json              @default("[]") @map("eligible_countries")
-  payModel          String            @map("pay_model")
-  compensationDetails String?         @map("compensation_details")
-  revenueSharePercentage Float?       @default(0) @map("revenue_share_percentage")
-  currency          String?
-  kpiTargets        Json              @default("[]") @map("kpi_targets")
-  employmentType    String            @default("CONTRACT") @map("employment_type")
-  jobDuration       String?           @map("job_duration")
-  applicationRequirements Json        @default("[]") @map("application_requirements")
-  applicationDeadline DateTime?       @map("application_deadline")
-  status            String            @default("DRAFT")
-  createdByUserId   String?           @map("created_by_user_id")
-  createdAt         DateTime          @default(now()) @map("created_at")
-  updatedAt         DateTime          @updatedAt @map("updated_at")
+  id                      String    @id @default(uuid())
+  title                   String
+  slug                    String    @unique
+  description             String
+  department              String
+  requiredSkills          Json      @default("[]") @map("required_skills")
+  optionalSkills          Json      @default("[]") @map("optional_skills")
+  experienceLevel         String?   @map("experience_level")
+  workArrangement         String    @default("remote") @map("work_arrangement")
+  eligibleCountries       Json      @default("[]") @map("eligible_countries")
+  payModel                String    @map("pay_model")
+  compensationDetails     String?   @map("compensation_details")
+  revenueSharePercentage  Float?    @default(0) @map("revenue_share_percentage")
+  currency                String?
+  kpiTargets              Json      @default("[]") @map("kpi_targets")
+  employmentType          String    @default("CONTRACT") @map("employment_type")
+  jobDuration             String?   @map("job_duration")
+  applicationRequirements Json      @default("[]") @map("application_requirements")
+  applicationDeadline     DateTime? @map("application_deadline")
+  status                  String    @default("DRAFT")
+  createdByUserId         String?   @map("created_by_user_id")
+  createdAt               DateTime  @default(now()) @map("created_at")
+  updatedAt               DateTime  @updatedAt @map("updated_at")
 
-  applications      JobApplication[]
+  applications JobApplication[]
 
   @@index([status, createdAt])
   @@map("job_postings")
 }
 
 model JobApplication {
-  id                    String        @id @default(uuid())
-  jobPosting            JobPosting    @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
-  jobPostingId          String        @map("job_posting_id")
-  applicantName         String        @map("applicant_name")
-  applicantEmail        String        @map("applicant_email")
-  country               String?
-  skillsJson            Json          @default("[]") @map("skills_json")
-  experienceSummary     String?       @map("experience_summary")
-  portfolioUrl          String?       @map("portfolio_url")
-  linkedinUrl           String?       @map("linkedin_url")
-  resumeUrl             String?       @map("resume_url")
-  voiceNoteUrl          String?       @map("voice_note_url")
-  preferredLanguages    Json          @default("[]") @map("preferred_languages")
-  status                String        @default("pending")
-  reviewerNotes         String?       @map("reviewer_notes")
-  reviewedByUserId      String?       @map("reviewed_by_user_id")
-  reviewedAt            DateTime?     @map("reviewed_at")
-  trialStartedAt        DateTime?     @map("trial_started_at")
-  hiredAt               DateTime?     @map("hired_at")
-  rejectedAt            DateTime?     @map("rejected_at")
-  createdAt             DateTime      @default(now()) @map("created_at")
-  updatedAt             DateTime      @updatedAt @map("updated_at")
+  id                 String     @id @default(uuid())
+  jobPosting         JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+  jobPostingId       String     @map("job_posting_id")
+  applicantName      String     @map("applicant_name")
+  applicantEmail     String     @map("applicant_email")
+  country            String?
+  skillsJson         Json       @default("[]") @map("skills_json")
+  experienceSummary  String?    @map("experience_summary")
+  portfolioUrl       String?    @map("portfolio_url")
+  linkedinUrl        String?    @map("linkedin_url")
+  resumeUrl          String?    @map("resume_url")
+  voiceNoteUrl       String?    @map("voice_note_url")
+  preferredLanguages Json       @default("[]") @map("preferred_languages")
+  status             String     @default("pending")
+  reviewerNotes      String?    @map("reviewer_notes")
+  reviewedByUserId   String?    @map("reviewed_by_user_id")
+  reviewedAt         DateTime?  @map("reviewed_at")
+  trialStartedAt     DateTime?  @map("trial_started_at")
+  hiredAt            DateTime?  @map("hired_at")
+  rejectedAt         DateTime?  @map("rejected_at")
+  createdAt          DateTime   @default(now()) @map("created_at")
+  updatedAt          DateTime   @updatedAt @map("updated_at")
 
   @@index([jobPostingId, status, createdAt])
   @@index([applicantEmail, createdAt])
   @@map("job_applications")
 }
 
+model MobileMoneyTransaction {
+  id                 String    @id @default(uuid())
+  userId             String    @map("user_id")
+  provider           String    @default("MTN_MOMO")
+  direction          String    @default("COLLECTION")
+  referenceId        String    @unique @map("reference_id")
+  externalId         String    @unique @map("external_id")
+  idempotencyKey     String?   @unique @map("idempotency_key")
+  amount             Decimal   @db.Decimal(18, 2)
+  currency           String    @default("EUR")
+  payerMsisdn        String    @map("payer_msisdn")
+  status             String    @default("PENDING")
+  providerStatus     String?   @map("provider_status")
+  failureReason      String?   @map("failure_reason")
+  providerPayload    Json?     @map("provider_payload")
+  callbackReceivedAt DateTime? @map("callback_received_at")
+  walletCreditedAt   DateTime? @map("wallet_credited_at")
+  completedAt        DateTime? @map("completed_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([payerMsisdn, createdAt])
+  @@map("mobile_money_transactions")
+}

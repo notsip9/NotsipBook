@@ -34,6 +34,7 @@
     "db:seed": "node -e \"console.log('Default seed is disabled so product databases stay clean. Use pnpm db:seed:qa or pnpm db:seed:demo intentionally.')\"",
     "db:seed:qa": "tsx prisma/seed-qa.ts",
     "db:seed:demo": "tsx prisma/seed.ts",
+    "db:seed:recruitment": "tsx prisma/seed-recruitment.ts",
     "db:reset:qa": "tsx prisma/reset-empty.ts && tsx prisma/seed-qa.ts",
     "db:reset-empty": "tsx prisma/reset-empty.ts",
     "qa:https:start": "prisma generate && docker compose up -d --build",

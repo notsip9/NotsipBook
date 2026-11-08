@@ -11,7 +11,9 @@ import mediaRoutes from "./media/routes";
 import messagesRoutes from "./messages/routes";
 import moderationRoutes from "./moderation/routes";
 import notificationsRoutes from "./notifications/routes";
+import paymentsRoutes from "./payments/routes";
 import postsRoutes from "./posts/routes";
+import recruitmentRoutes from "./recruitment/routes";
 import reelsRoutes from "./reels/routes";
 import searchRoutes from "./search/routes";
 import settingsRoutes from "./settings/routes";
@@ -45,6 +47,8 @@ export default async function registerModules(fastify: FastifyInstance) {
   await fastify.register(mediaRoutes, { prefix: "/v1" });
   await fastify.register(moderationRoutes, { prefix: "/v1" });
   await fastify.register(walletRoutes, { prefix: "/v1" });
+  await fastify.register(paymentsRoutes, { prefix: "/v1" });
+  await fastify.register(recruitmentRoutes, { prefix: "/v1" });
   await fastify.register(operationsRoutes, { prefix: "/v1" });
   await fastify.register(platformRoutes, { prefix: "/v1" });
 }

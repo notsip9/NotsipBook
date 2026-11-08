@@ -146,6 +146,19 @@ const envSchema = z
     WEBRTC_TURN_CREDENTIAL: optionalString,
     WEBRTC_TURN_SECRET: optionalString,
     WEBRTC_TURN_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
+    MTN_MOMO_ENABLED: booleanFromEnv,
+    MTN_MOMO_BASE_URL: z.string().url().default("https://sandbox.momodeveloper.mtn.com"),
+    MTN_TARGET_ENVIRONMENT: z.string().default("sandbox"),
+    MTN_SUBSCRIPTION_KEY: optionalString,
+    MTN_API_USER_ID: optionalString,
+    MTN_API_KEY: optionalString,
+    MTN_CALLBACK_HOST: optionalString,
+    MTN_CALLBACK_BASE_URL: optionalString,
+    MTN_CALLBACK_SECRET: optionalString,
+    MTN_CALLBACK_IP_ALLOWLIST: stringListSchema,
+    MTN_DEFAULT_CURRENCY: z.string().default("EUR"),
+    MTN_DEFAULT_COUNTRY_CODE: z.string().default("250"),
+    MTN_BUSINESS_NUMBER: optionalString,
   })
   .superRefine((value, ctx) => {
     if (value.NODE_ENV !== "production") {
