@@ -109,6 +109,10 @@ const walletRoutes: FastifyPluginAsync = async (fastify) => {
         chatId: body.chatId,
         amount: body.amount,
         pin: body.pin,
+        clientRequestId:
+          typeof request.headers["idempotency-key"] === "string"
+            ? request.headers["idempotency-key"].trim().slice(0, 120)
+            : null,
       });
 
       const materialized = await materializeWalletTransferMessage(fastify.prisma, result.transfer.id, fastify.io);

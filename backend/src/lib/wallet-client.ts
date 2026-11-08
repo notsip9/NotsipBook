@@ -140,6 +140,7 @@ export function createWalletChatTransfer(input: {
   chatId: string;
   amount: string | number;
   pin: string;
+  clientRequestId?: string | null;
 }) {
   return walletServiceFetch<{
     wallet: {
