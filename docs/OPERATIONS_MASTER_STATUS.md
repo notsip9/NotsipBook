@@ -1,21 +1,25 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-11-07 (live QA run 13:44–13:53 UTC).
+Last updated: 2026-11-08 12:29 Kigali (read-only production and account verification).
 
-> **Current authoritative evidence:** [Production QA Status — 2026-11-07](operations/QA_STATUS_2026-11-07.md). The sections below are retained as history; where they conflict with the QA report, the QA report and live probes win.
+> **Current authoritative evidence:** [Production QA Status — 2026-11-08](operations/QA_STATUS_2026-11-08.md). This snapshot supersedes the 2026-11-07 top-state. Older sections below are retained as historical evidence; use the dated QA reports and live provider observations where they conflict.
 
-## Current state — 2026-11-07
+## Current state — 2026-11-08
 
-- Source of truth: `notsip9/NotsipBook`, `main` at `72bd685ef1d155a9e96d2a28357d8699a2ff6bd0`; PR #35 (`fix/realtime` Socket.IO proxy) is open.
-- Main CI run [42378041249](https://github.com/notsip9/NotsipBook/actions/runs/42378041249) is **green**: 74/74 tests, validation, production dependency audit, production build. Local suite after the socket fix: 77/77.
-- Canonical `https://notsipbook.vercel.app` is live on the new Vercel project. `/login` and `/welcome` serve `width=device-width, initial-scale=1`; accessibility issue #31 is closed.
-- Anonymous `/api/v1/auth/session` returns one STUN entry and **zero** TURN authentication fields. The anonymous disclosure is not reproducible on the canonical route.
-- Live social QA passed: registration/login/session, feed, text post, like/comment, friends, follows, private chat, message read, direct-API realtime typing, media upload, notifications, search, reels and updates feeds.
-- **Wallet is down in production:** every wallet endpoint returns HTTP 503 `WALLET_UNAVAILABLE` (#36). Balance, PIN, transfers, the 0.1% fee, and ledger invariants remain unverified live.
-- **Realtime proxy defect:** Vercel answered `/socket.io/` with a 308, breaking WebSocket upgrades. PR #35 removes the redirect and rewrites the handshake with the trailing slash Railway requires; verified locally for polling and WebSocket. Pending merge/deploy verification.
-- **Operations authorization passed:** a normal `USER` sees empty permissions; dashboard, users, system-health, audit-logs and support return 403; `/admin` and `/operations` redirect.
-- **Recruitment surface is not implemented.** Only verification applications and wallet-agent operations exist.
-- **Still blocked for release gate #26:** TURN rotation evidence, authenticated two-device calls, direct Railway API/Postgres/Redis/log/metrics reads, the 169/6,909 5xx baseline, and media-volume/ENOENT integrity.
+- Source of truth: `notsip9/NotsipBook`, `main` at `8a7fbb7c5cc8296a72ba58f1e41e0eea307190b9`.
+- Exact-main GitHub Actions run [42393190291](https://github.com/notsip9/NotsipBook/actions/runs/42393190291) completed successfully: `Validate, Test, Build` passed, including production dependency audit and production build. Commit statuses for this SHA report Vercel and Railway API success.
+- Vercel production deployment [dpl_2wrWKyj7ng9FTXXph27DLWXjcWMU](https://vercel.com/notsipbook/notsipbook/2wrWKyj7ng9FTXXph27DLWXjcWMU) is READY on the exact main SHA. The new Vercel project has verified `notsipbook.vercel.app` attached. The project/team is confirmed on the **Hobby** plan.
+- Fresh anonymous canonical `GET /api/v1/auth/session`: HTTP 200, `authenticated:false`, one ICE-server entry, zero entries containing `username`, `credential`, or `credentialType`. No credential values were read or retained.
+- Fresh canonical `GET /api/health`: HTTP 200; API `ok`, PostgreSQL `ready`, Redis `ready` with `SET` probe.
+- Canonical Socket.IO polling handshake `/socket.io/?EIO=4&transport=polling`: HTTP 200. The live WebSocket upgrade and authenticated two-device calling flow were not tested in this check.
+- PR #35 (Socket.IO trailing-slash proxy fix) is merged. PR #38 (wallet/API co-location supervisor) is merged. Issue #36 is closed after a production deployment reported `/api/v1/wallet/status` and `/api/v1/wallet` returning HTTP 200 for a fresh disposable account with zero balance. Transfer PIN setup, funded transfers, 0.1% fee calculation, and balanced ledger entries remain unverified.
+- Vercel runtime-error aggregation returned no grouped errors in the last 24 hours. This is limited telemetry, not proof of zero application errors; the connected team is on Hobby and has shorter log retention.
+- **Commercial-terms risk:** Vercel's current terms restrict Hobby to personal/non-commercial use. NotsipBook is a startup project intended for commercial operation. No plan change or billing action was taken; resolve this before commercial launch or move to a suitable host.
+- **Release gate remains open:** issue #26 still tracks evidence of TURN credential revocation/rotation after the earlier exposure, authenticated TURN and real two-device calls, read-only media-volume/ENOENT integrity, and direct Railway service/log/metrics verification.
+- Railway environment/service/deployment inventory calls still return `User input required` in this non-interactive run. The GitHub Railway status check is SUCCESS, but it is not a substitute for direct service, PostgreSQL, Redis, log, or media-volume inspection.
+- GitHub reports `main` as unprotected with no required checks. The rulesets endpoint returned 403, so enforcement could not be independently inspected. The 8 Nov release evidence records that the Vercel production deployment became READY before the exact-main CI run's final update; the audit eventually passed, but deployment-before-final-CI is an unresolved release-control gap.
+- Existing PRs #32 and #33 remain open drafts based on an older main SHA; this 8 Nov documentation PR is a clean current-main snapshot and does not merge or close those PRs.
+- No product code, credentials, patient data, media, database rows, Railway configuration, Vercel domains, billing, or production infrastructure were changed in this check.
 
 ## Historical status (2026-10-28 and earlier)
 
