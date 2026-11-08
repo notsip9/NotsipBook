@@ -203,6 +203,7 @@ export async function createChatWalletTransfer(
     chatId: string;
     amount: unknown;
     pin: string;
+    clientRequestId?: string | null;
   },
 ) {
   assertTransferPinFormat(input.pin);
@@ -260,6 +261,38 @@ export async function createChatWalletTransfer(
     throw forbidden("That 6-digit transfer PIN is incorrect.");
   }
 
+  const clientRequestId = input.clientRequestId?.trim() || null;
+
+  if (clientRequestId) {
+    const existingTransfer = await prisma.walletTransfer.findFirst({
+      where: {
+        senderId: input.senderId,
+        clientRequestId,
+      },
+      include: {
+        senderWallet: true,
+        recipientWallet: true,
+      },
+    });
+
+    if (existingTransfer) {
+      return {
+        wallet: buildWalletSummary(existingTransfer.senderWallet),
+        transfer: {
+          id: existingTransfer.id,
+          reference: existingTransfer.reference,
+          amountNotsip: existingTransfer.amountNotsip.toFixed(2),
+          senderId: existingTransfer.senderId,
+          recipientId: existingTransfer.recipientId,
+          createdAt: existingTransfer.createdAt,
+        },
+        recipient: recipientMember.user,
+        recipientWallet: buildWalletSummary(existingTransfer.recipientWallet),
+        idempotentReplay: true,
+      };
+    }
+  }
+
   const feeAmount = amount.mul(PLATFORM_FEE_BPS).div(10_000).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
   const totalDebit = amount.add(feeAmount);
 
@@ -270,6 +303,28 @@ export async function createChatWalletTransfer(
   const reference = `NBX-${randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
 
   const result = await prisma.$transaction(async (tx) => {
+    if (clientRequestId) {
+      const duplicate = await tx.walletTransfer.findFirst({
+        where: {
+          senderId: input.senderId,
+          clientRequestId,
+        },
+        include: {
+          senderWallet: true,
+          recipientWallet: true,
+        },
+      });
+
+      if (duplicate) {
+        return {
+          outboxId: null as string | null,
+          transfer: duplicate,
+          senderWallet: duplicate.senderWallet,
+          recipientWallet: duplicate.recipientWallet,
+        };
+      }
+    }
+
     const debit = await tx.walletAccount.updateMany({
       where: {
         id: senderWallet.id,
@@ -303,11 +358,11 @@ export async function createChatWalletTransfer(
     
     // Platform Fee Collection
     let nextTreasuryWallet = null;
-    if ((env as any).PLATFORM_TREASURY_USER_ID) {
+    if (env.PLATFORM_TREASURY_USER_ID) {
       nextTreasuryWallet = await tx.walletAccount.upsert({
-        where: { userId: (env as any).PLATFORM_TREASURY_USER_ID },
+        where: { userId: env.PLATFORM_TREASURY_USER_ID },
         update: { balanceNotsip: { increment: feeAmount } },
-        create: { userId: (env as any).PLATFORM_TREASURY_USER_ID, balanceNotsip: feeAmount },
+        create: { userId: env.PLATFORM_TREASURY_USER_ID, balanceNotsip: feeAmount },
       });
     }
 
@@ -319,6 +374,7 @@ export async function createChatWalletTransfer(
         senderId: input.senderId,
         recipientId: recipientMember.userId,
         chatId: input.chatId,
+        clientRequestId,
         amountNotsip: amount,
       },
     });
@@ -394,43 +450,45 @@ export async function createChatWalletTransfer(
     };
   });
 
-  const queued = await enqueueWalletOutboxJob(result.outboxId);
-  if (!queued) {
-    await prisma.appOutboxEvent.updateMany({
-      where: {
-        id: result.outboxId,
-        status: {
-          in: ["PENDING", "FAILED"],
+  if (result.outboxId) {
+    const queued = await enqueueWalletOutboxJob(result.outboxId);
+    if (!queued) {
+      await prisma.appOutboxEvent.updateMany({
+        where: {
+          id: result.outboxId,
+          status: {
+            in: ["PENDING", "FAILED"],
+          },
         },
-      },
-      data: {
-        status: "PROCESSING",
-        attempts: {
-          increment: 1,
-        },
-        lastError: null,
-      },
-    });
-
-    try {
-      await materializeWalletTransferMessage(prisma, result.transfer.id, null);
-      await prisma.appOutboxEvent.update({
-        where: { id: result.outboxId },
         data: {
-          status: "PROCESSED",
-          processedAt: new Date(),
+          status: "PROCESSING",
+          attempts: {
+            increment: 1,
+          },
           lastError: null,
         },
       });
-    } catch (error) {
-      await prisma.appOutboxEvent.update({
-        where: { id: result.outboxId },
-        data: {
-          status: "FAILED",
-          lastError: error instanceof Error ? error.message : "Inline wallet materialization failed",
-        },
-      });
-      throw error;
+
+      try {
+        await materializeWalletTransferMessage(prisma, result.transfer.id, null);
+        await prisma.appOutboxEvent.update({
+          where: { id: result.outboxId },
+          data: {
+            status: "PROCESSED",
+            processedAt: new Date(),
+            lastError: null,
+          },
+        });
+      } catch (error) {
+        await prisma.appOutboxEvent.update({
+          where: { id: result.outboxId },
+          data: {
+            status: "FAILED",
+            lastError: error instanceof Error ? error.message : "Inline wallet materialization failed",
+          },
+        });
+        throw error;
+      }
     }
   }
 

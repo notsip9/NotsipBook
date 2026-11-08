@@ -55,6 +55,7 @@ const transferSchema = z.object({
   chatId: z.string().uuid(),
   amount: z.union([z.string(), z.number()]),
   pin: z.string(),
+  clientRequestId: z.string().min(8).max(120).optional(),
 });
 
 const externalDepositSchema = z.object({

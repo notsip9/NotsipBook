@@ -1293,6 +1293,7 @@ model WalletTransfer {
   recipientId       String   @map("recipient_id")
   chatId            String?  @map("chat_id")
   messageId         String?  @unique @map("message_id")
+  clientRequestId   String?  @map("client_request_id")
   amountNotsip      Decimal  @map("amount_notsip") @db.Decimal(18, 2)
   note              String?
   createdAt         DateTime @default(now()) @map("created_at")
@@ -1305,6 +1306,7 @@ model WalletTransfer {
   message         Message?            @relation(fields: [messageId], references: [id], onDelete: SetNull)
   ledgerEntries   WalletLedgerEntry[]
 
+  @@unique([senderId, clientRequestId])
   @@index([senderId, createdAt])
   @@index([recipientId, createdAt])
   @@index([chatId, createdAt])
