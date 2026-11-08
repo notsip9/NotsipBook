@@ -1,0 +1,367 @@
+# NotsipBook Growth Desk — Official Research & Activation Pack
+
+**Last checked:** 8 November 2026 (Kigali).  
+**Stage:** Working, pre-public-launch professional medical-community platform based in Rwanda/Africa.
+
+## Operating guardrails
+
+- Describe NotsipBook as a working, pre-launch platform designed for a verification-gated professional medical community. Do not imply public availability, active users, clinical outcomes, regulatory approval, certifications, data-protection compliance, hospital pilots, or partnerships unless documentary evidence exists.
+- Position it as a professional identity, collaboration, referrals and learning layer—not an electronic medical record or replacement for Rwanda's national health-information systems.
+- Use synthetic accounts and synthetic content in demos. Never collect, upload, display, or publish patient data or identifiable clinical records.
+- All outreach below is a nonbinding draft. No investor, institution, candidate, or ambassador has been contacted. No applications have been submitted.
+- No agent compensation, employment, equity, commission, travel, sponsorship, or partnership terms are promised.
+
+## 1. Funding and accelerator decisions
+
+| Opportunity | Deadline/status | Eligibility and funding type | NotsipBook decision / official route |
+|---|---|---|---|
+| **UNDP timbuktoo HealthTech LaunchPad — Cohort 2** | Rolling applications; Cohort 2 starts December 2026. No hard closing date published. | Pan-African; Africa-based or Africa-market HealthTech; prototype/MVP, committed founding team, defined healthcare problem and scale potential. Up to 12 months' incubation, mentors, ESO matching, investor-readiness and ecosystem access. **Not a guaranteed cash grant or investment.** | **Top immediate accelerator route.** Apply only with founder-confirmed team, registration, problem evidence and product details. [Official call](https://www.undp.org/rwanda/blog/call-applications-pan-african-timbukkoo-launchpad-healthtech-startups) · [Application](https://airtable.com/appYbpSCCV1VosC1M/pagMQfKHj9mIYPFyN/form) |
+| **Hanga Venture Ignite (BRD/RDAP)** | Programme listed ongoing, but the official programme page says **Applications not open**. No current cut-off date. | Direct-to-startup grant facility for Rwanda-registered startups, max 5 years old. Tier 1: total revenue below US$10,000 and ideation-stage concept. Tier 2: MVP and annual revenue no more than US$50,000. One application per startup per call; cannot repeat a grant in the same tier. Official page does not publish current grant amounts. | **High-priority watchlist** if NotsipBook's legal entity is registered in Rwanda and revenue falls within the relevant tier. Registration status must be founder-confirmed. [Official eligibility/status](https://innovaterwanda.rw/en/programs/4) · [RISA facility announcement](https://www.risa.gov.rw/news-detail/opportunity-hanga-venture-ignite-1) |
+| **RISA Hanga Hubs** | Ongoing programme; no next-cohort deadline or participation price published. | Incubation and startup support across seven districts; nine-month pathway from ideation/pre-incubation to six-month incubation; information-desk workshop, application, assessments and selection. No cash grant is promised by the Hubs page. | **Low-cost discovery route to investigate.** Ask RISA/Hanga for the next intake, Kigali access, fees (if any), and whether an already-working MVP is eligible. [Official Hanga Hubs programme](https://www.risa.gov.rw/projects/hanga-hubs) · [Recent RISA update, 30 Oct 2026](https://www.risa.gov.rw/news-detail/risas-show-tell-spotlights-hanga-hubs-where-ideas-become-business-and-scale) |
+| **HealthTech Hub Africa — startup network** | Network application route available; no current 2026/27 accelerator deadline or grant amount verified. | Join as a HTHA startup, partner or mentor. The separate 2025 accelerator call is historical and closed; do not describe it as currently open. | Apply to the network for ecosystem visibility and guidance, not as a guaranteed accelerator/funding application. [Official join/apply page](https://thehealthtech.org/apply/) |
+| **Grand Challenges Canada — Nexa Lighthouse** | Current call closes 17 Nov 2026, 2:00 p.m. ET. | Climate-and-health scale innovations in **Asia and the Pacific only**. | **Not eligible geographically** for a Rwanda-based solution. Do not apply. [Official call](https://www.grandchallenges.ca/portfolio/nexa-lighthouse/) |
+| **CPHIA 2026 exhibitions** | Exhibitor deadline 10 Nov 2026; conference 23–27 Nov in Addis Ababa. | Early-stage startup/youth innovation pricing is available on request. Standard exhibition rate is US$500/m² with a 9m² minimum (US$4,500 standard minimum). Travel and attendance are separate. | **Do not commit without a written subsidised quote or sponsor.** [Official exhibition page](https://cphia.africacdc.org/exhibitions) · [Official FAQ/pricing](https://cphia.africacdc.org/faq) |
+| **WHO Africa Health Data Forum** | 10–12 Nov 2026, Nairobi; in-person. Venue and registration form not yet published on the official event page. | Convening, not a grant or accelerator. No travel support is confirmed. | Monitor for a remote option or sponsored participation; do not incur travel costs on assumption. [Official event](https://hss.afro.who.int/events/) |
+| **MIT Solve 2027 Global Health Challenge** | Closed 6 Nov 2026. | Prototype-stage eligibility had been a good match, but this cycle has ended. | Do not submit late or claim an application was made. Monitor next cycle. [Official challenge](https://solve.mit.edu/challenges/2027-global-health-challenge) |
+| **Hanga PitchFest 2026** | 2026 application deadline was 9 Aug 2026; closed. | National startup competition, separate from the Hanga Venture Ignite grant facility. | Do not treat the closed PitchFest call as an open grant. [Official RISA Hanga Venture Ignite page](https://www.risa.gov.rw/news-detail/opportunity-hanga-venture-ignite-1) |
+
+**Cash-grant conclusion:** No currently open, no-fee cash grant with clearly verified Rwanda/HealthTech eligibility was identified in this refresh. Hanga Venture Ignite is the strongest Rwanda-specific grant to monitor, but its application window is closed. timbuktoo is the strongest currently actionable accelerator, not guaranteed cash.
+
+## 2. Cloud credits and low-cost hosting
+
+### Credits — no application submitted
+
+| Provider | Published offer and conditions | Fit / caution | Official link |
+|---|---|---|---|
+| **Microsoft for Startups** | Up to US$150,000 Azure credits over time, unlocked through verified progress, business verification, service adoption and sustained usage. Privately held for-profit software startup; supported country; not an education/government/consultancy/agency; not Series C or later. | **Priority to assess.** Initial credit path varies; do not budget the maximum as guaranteed. Azure setup requires billing information/payment method; usage after credits can become payable. | [Microsoft for Startups](https://www.microsoft.com/en-us/startups) · [Eligibility and progression](https://learn.microsoft.com/en-us/startups/microsoft-for-startups/overview) |
+| **AWS Activate Founders** | US$1,000 AWS credits for qualifying self-funded/pre-Series B startups under 10 years old, with active AWS account and functioning company website. | **Priority to assess** if company website and AWS account requirements are met. Credits are not cash; AWS decides eligibility. | [Official AWS Activate credits](https://aws.amazon.com/startups/credits/) |
+| **AWS Activate Portfolio** | Up to US$100,000 AWS credits for startups associated with an AWS Activate Provider and with its organisation ID; other eligibility and prior-credit rules apply. | Later route if timbuktoo or another accepted provider supplies a valid Activate Provider ID. Do not use non-official claims of a US$200,000 Portfolio ceiling. | [Official AWS Activate credits](https://aws.amazon.com/startups/credits/) |
+| **Google for Startups Cloud — Start** | Up to US$2,000 credits for a startup founded within the past two years, working MVP, clear business model and plans to seek venture funding. Requires an active website and matching business email/domain. | **Low priority / likely poor fit:** Google's current terms exclude businesses involving regulated industries/sectors and ask unfunded stealth founders to wait until launch. HealthTech classification and pre-launch status need written eligibility confirmation. | [Official programme](https://cloud.google.com/startup) · [Official FAQ](https://cloud.google.com/startup/faq) |
+| **Vercel for Startups** | Up to US$30,000 in credits through approved partner/referral routes and eligibility review. | Requires approved partner affiliation and company evidence; not a direct guaranteed credit. Current connected NotsipBook team is on Hobby, not Pro. | [Official programme](https://vercel.com/startups/credits) |
+
+### Hosting costs (published entry prices; not a full NotsipBook bill)
+
+| Provider | Entry pricing | Operational caveat |
+|---|---:|---|
+| Railway Hobby | US$5/month subscription, includes US$5 usage | Usage above allowance is extra. |
+| Railway Pro | US$20/month subscription, includes US$20 usage | Usage-based RAM, CPU, egress and volume charges remain. |
+| Vercel Pro | US$20/month platform fee, one deploying seat and US$20 usage credit | Additional usage/extra deploying seats can cost more. |
+| DigitalOcean Basic Droplet | US$4/month (512 MiB); US$6 (1 GiB); US$12 (2 GiB); US$24 (4 GiB) | Unmanaged VM; backups, database, Redis, object storage and operations are extra. 512 MiB is not a sensible full-stack production target. |
+| DigitalOcean App Platform | US$5 (512 MiB fixed), US$10 (1 GiB fixed), US$25 (2 GiB); development DB US$7 | Managed app option, but a complete stack costs more. |
+| Fly.io | US$2.19 (256 MiB), US$4.39 (512 MiB), US$8.78 (1 GiB), US$17.55 (2 GiB) shared presets | Storage/egress separate; Africa egress US$0.12/GB. Tiny presets are not a complete production stack. |
+
+Official pricing: [Railway](https://docs.railway.com/pricing/plans) · [Vercel Pro](https://vercel.com/docs/plans/pro-plan) · [Vercel terms](https://vercel.com/legal/terms) · [DigitalOcean Droplets](https://www.digitalocean.com/pricing/droplets) · [DigitalOcean App Platform](https://www.digitalocean.com/pricing/app-platform) · [Fly.io pricing (effective 1 Oct 2026)](https://fly.io/pricing-update/).
+
+**Important current account finding:** The connected Vercel team `notsipbook` is on Hobby. Vercel's terms restrict Hobby to personal/non-commercial use. NotsipBook is intended to be a commercial startup. This is a material terms mismatch to resolve before commercial launch. Pro is published at US$20/month for one deploying seat and includes US$20 monthly usage credit; overages/additional seats can add cost. No upgrade, migration, or payment was made.
+
+**Hosting decision:** Keep the current architecture while reliability work continues. Assess AWS/Microsoft credits first. Do not migrate to a tiny VPS because its headline price is not the cost of a secure, backed-up, monitored API/database/Redis/media stack.
+
+## 3. Rwanda hospital, NGO and strategic partner routes
+
+| Organisation | Verified route and relevance | Guardrail |
+|---|---|---|
+| **National Health Intelligence Center (NHIC)** | [Project intake](https://nhic.moh.gov.rw/project-intake/new) is the formal digital-health project entry route. | Ask whether a professional collaboration/learning platform with no patient-record integration falls within its review scope. This is not an endorsement or pilot award. |
+| **HealthTech Hub Africa (HTHA)** | [Startup/partner network application](https://thehealthtech.org/apply/). Its ecosystem work emphasises system alignment, interoperability, data governance, national ownership and sustainable financing. | Network membership is not an accelerator acceptance or funding award. |
+| **RISA Hanga Hubs** | [Ongoing hub network](https://www.risa.gov.rw/projects/hanga-hubs) supports early-stage tech startups across seven districts with workspace, mentorship and incubation. | No fee or current intake date is published; ask before committing. |
+| **UGHE Innovation Center** | [Official centre](https://ughe.org/innovation-center/). Published partners include Stanford, Kenyatta University, University of Rwanda, HealthTech Hub Africa and Futurize Health. | Propose synthetic-account usability/workflow discovery, not clinical deployment. |
+| **UGHE CTLT** | [Official centre](https://ughe.org/center-for-transformative-learning-technologies-ctlt/). Focuses on health education, workforce learning and technology-enabled training. | Explore professional learning fit; no partnership is confirmed. |
+| **Rwanda Health Informatics Alliance (RHIA)** | [Official site](https://rhia.rw/) and [standards-based digital-health work](https://rhia.rw/designing-and-deployment-of-standards-based-digital-health-solutions/). RHIA works with OpenHIE, HL7/FHIR, health-data governance and workforce capacity. | Ask for technical/governance feedback; no patient-data exchange or integration without formal approval. |
+| **Health Builders** | [Official organisation](https://www.healthbuilders.org/). Rwanda NGO working in primary-care training, technology and health-facility support. Its published work includes cEMR/eBuzima partnerships with MoH, RBC and UNICEF, including CHW and facility digitisation in Bugesera, Rwamagana, Kicukiro, Nyabihu and other districts. [Contact](https://www.healthbuilders.org/contact). | Important differentiation: do not pitch NotsipBook as another EMR/cEMR. Explore only professional collaboration, workforce learning and referral-coordination needs that complement existing systems. |
+| **Rwanda Medical Association (RMA)** | [Official association](https://rma.rw/) represents doctors and specialty societies; [contact](https://rma.rw/contact). | Request clinician workflow discovery, not endorsement. |
+ 
+No NotsipBook hospital pilot, NGO partnership, institutional endorsement, or regulatory approval was verified.
+
+### Recommended pilot sequence
+
+1. Ask NHIC/RHIA for scope and governance guidance.
+2. Conduct clinician/student workflow interviews through UGHE/RMA/HTHA.
+3. Demonstrate only with synthetic profiles and dummy content.
+4. Define a limited professional-collaboration pilot only after institutional approval, security review, written scope, and named accountable sponsor.
+5. Keep patient records and clinical decision-making outside the pilot unless separately approved through the applicable governance process.
+
+## 4. Investor watchlist — not contacted
+
+| Investor | Official thesis / ticket | Fit |
+|---|---|---|
+| **Norrsken Africa Seed** | [Official fund](https://www.norrskenafricaseed.vc/). Pre-seed/seed investments of US$100,000–US$250,000 in scalable African technology ventures; published portfolio includes a Rwanda healthtech company. | Best early-stage fit to assess after problem validation and a clear commercial model. No public deadline identified. |
+| **Africa Health Ventures** | [Official fund/application](https://africahealthventures.com/). Pan-African seed fund focused on high-growth health businesses; explicitly says “scale, not pilots.” | Sector fit is strong; pre-launch/no pilot evidence makes timing premature. Ticket size/deadline not published on its current page. |
+| **Seedstars Africa Ventures** | [Official fund/application](https://www.seedstars.com/funds/africa-ventures/). Initial investments US$250,000–US$2 million. Seeks post-revenue companies with demonstrated growth; no requirement to graduate from its accelerator. | Later-stage route after revenue, demand and growth evidence. |
+| **Launch Africa Ventures** | [Official criteria](https://www.launchafrica.vc/faqs). Its published preference includes approximately US$25,000 net MRR, 10%+ monthly growth and commercial pilots. | Defer until commercial traction. |
+
+No investor has been contacted, and no valuation, round size, equity offer, or investment promise is made.
+
+## 5. Nonbinding outreach drafts — not sent
+
+### A. timbuktoo HealthTech LaunchPad
+
+**Subject:** Cohort 2 eligibility — Rwanda-based, pre-launch HealthTech MVP
+
+Hello timbuktoo HealthTech LaunchPad team,
+
+I am preparing an application for the December 2026 Cohort 2. NotsipBook is a working, pre-public-launch platform being developed as a verification-gated professional community for clinicians, medical students and health organisations.
+
+Its focus is professional identity, collaboration, referral coordination and learning—not replacing electronic medical records or national health-information systems. We are not claiming public-user traction, a hospital pilot, clinical outcomes or regulatory endorsement.
+
+Could you confirm whether a Rwanda-based team with a working MVP but no public launch is eligible for Cohort 2, and what evidence you expect for founding-team commitment, legal status and market validation?
+
+Thank you.
+
+### B. Hanga Venture Ignite / RISA
+
+**Subject:** Hanga Venture Ignite — next call and Tier 2 eligibility inquiry
+
+Hello RISA / Hanga Venture Ignite team,
+
+I am reviewing the Hanga Venture Ignite facility for a Rwanda-based digital-health startup with a working MVP that has not yet launched publicly.
+
+The Innovate Rwanda programme page currently says applications are not open. Could you advise when the next call or cut-off is expected, confirm the current Tier 1 and Tier 2 requirements, and share the official grant amounts and application documents for the next window?
+
+We would also appreciate clarification on the Rwanda legal-registration requirement and the financial statements needed for a pre-launch MVP.
+
+Kind regards.
+
+### C. NHIC — scope and governance inquiry
+
+**Subject:** Scope guidance for a professional medical-community platform
+
+Hello NHIC team,
+
+NotsipBook is being developed as a verification-gated professional collaboration and learning platform for clinicians, medical students and health organisations.
+
+We are not proposing an electronic medical record, patient-record repository, or replacement for national health-information systems. Before considering any institutional demonstration, we would appreciate guidance on whether this type of professional workflow platform falls within NHIC's project-intake scope and what interoperability, data-governance and security review would apply.
+
+Any initial demonstration would use synthetic accounts and non-patient data only.
+
+Thank you for your guidance.
+
+### D. HealthTech Hub Africa
+
+**Subject:** Rwanda HealthTech startup network — NotsipBook
+
+Hello HealthTech Hub Africa team,
+
+I am exploring whether NotsipBook may be a fit for the HTHA startup network. It is a working, pre-launch platform focused on professional verification, clinician collaboration, referrals and medical learning.
+
+We are particularly interested in learning how to align with country-led digital-health infrastructure, interoperability and governance expectations. Could you advise whether the startup network is accepting applications and whether a pre-launch MVP is eligible for consideration?
+
+No public-sector adoption or pilot is being claimed.
+
+Kind regards.
+
+### E. UGHE Innovation Center / CTLT
+
+**Subject:** Exploratory usability discussion — professional medical collaboration
+
+Hello UGHE Innovation Center / CTLT team,
+
+I would welcome an exploratory discussion about whether NotsipBook could be useful as a professional collaboration and learning space for clinicians and medical trainees.
+
+The product is working but not publicly launched. A first review could be limited to synthetic profiles and dummy content, focusing on professional identity, collaboration, learning and referral-coordination workflows. It would not involve patient records, clinical decisions or an assumption of institutional endorsement.
+
+Would your team be open to advising on the appropriate discovery route?
+
+Thank you.
+
+### F. Health Builders
+
+**Subject:** Exploring complementarity with Rwanda's existing digital-health work
+
+Hello Health Builders team,
+
+I have been following Health Builders' work supporting primary-care systems, workforce training and digital tools in Rwanda, including its collaboration around cEMR/eBuzima.
+
+NotsipBook is a working, pre-launch professional collaboration platform. We are not proposing another EMR or patient-record system. I would value a discussion about whether there are unmet professional collaboration, workforce-learning or referral-coordination workflows that could complement existing tools without duplicating them.
+
+Any initial walkthrough would use synthetic accounts and no patient information. This is an exploratory inquiry only, not a pilot proposal or claim of partnership.
+
+Kind regards.
+
+### G. RHIA / Rwanda Medical Association
+
+**Subject:** Request for professional workflow and digital-health feedback
+
+Hello RHIA / RMA team,
+
+NotsipBook is being developed as a verification-gated professional community for clinicians and medical trainees. We are seeking early feedback on professional identity, collaboration, learning and referral-coordination workflows.
+
+We would appreciate guidance on the appropriate way to conduct clinician discovery and, for RHIA, the relevant interoperability and governance considerations. No patient records or clinical data would be used in an initial demonstration.
+
+Thank you.
+
+### H. Norrsken Africa Seed
+
+**Subject:** Pre-seed fit inquiry — NotsipBook, Rwanda
+
+Hello Norrsken Africa Seed team,
+
+NotsipBook is a working, pre-launch professional collaboration platform designed for clinicians, medical students and health organisations. It focuses on professional verification, collaboration, referrals and learning, rather than replacing patient-record systems.
+
+We are not claiming public-user traction, commercial pilots, clinical outcomes or regulatory approval. I am assessing whether the product and current stage could fit your pre-seed thesis, and what evidence you would expect before a formal investment discussion.
+
+If appropriate, I would be glad to share a concise product overview and a synthetic-data demonstration.
+
+Kind regards.
+
+### I. Africa Health Ventures / Seedstars
+
+**Subject:** Early-stage healthtech fit and validation milestones
+
+Hello team,
+
+NotsipBook is a working, pre-launch platform for verified professional medical collaboration and learning in African healthcare communities.
+
+I recognise your investment focus on scalable businesses and, in some cases, post-revenue growth. We are not presenting a pilot or traction claim. I would appreciate guidance on the validation, commercial evidence and scale milestones you would expect before a future funding application.
+
+Thank you for your time.
+
+## 6. Agent / community ambassador expression-of-interest brief
+
+**Purpose:** Identify clinicians, medical students, health informatics professionals and responsible community builders who may help NotsipBook understand professional workflows and, after founder approval, support future awareness.
+
+**Potential activities**
+- Gather non-sensitive feedback on professional collaboration and learning needs.
+- Explain the pre-launch product accurately using approved materials.
+- Introduce interested professionals to an approved founder-led demonstration.
+- Report general product feedback and common questions.
+- Help identify relevant professional associations, academic groups and health organisations.
+
+**Candidate profile**
+- Clear connection to healthcare, medical education, health informatics or responsible community building.
+- Good communication and respectful conduct.
+- No requirement to share patient stories, patient lists, clinical records or private institutional information.
+- Ability to distinguish a product concept from an approved clinical or institutional service.
+
+**Boundaries**
+- This brief is an expression of interest, not an employment offer, appointment, agency agreement or paid role.
+- No compensation, commission, equity, reimbursement or employment is promised.
+- No one may represent NotsipBook as endorsed by a hospital, university, government, regulator or professional association without written authorisation.
+- No recruitment of users by misrepresenting verification, availability, safety or compliance.
+- No collection or transmission of patient data.
+- Any future role, duties, compensation and access must be approved separately by the founder and documented in writing.
+
+**Application questions**
+1. What is your current professional or educational role?
+2. Which country and professional community do you know best?
+3. What interests you about a verification-gated medical-community platform?
+4. Which professional collaboration or learning problems have you observed? Please keep examples general and non-identifying.
+5. Which professional groups or institutions could you responsibly help us understand?
+6. Have you supported a health, education, technology or community initiative before?
+7. What languages can you comfortably use for outreach?
+8. How much time could you realistically contribute to an exploratory activity?
+9. How would you explain that NotsipBook is working but not yet publicly launched?
+10. How would you respond if someone tried to share patient information with you?
+11. Do you have any conflicts of interest or institutional restrictions we should understand?
+
+## 7. Organic YouTube / Instagram / Facebook campaign
+
+**Campaign objective:** Build clear pre-launch understanding and gather general professional workflow feedback—not claim traction or drive clinical use.
+
+### Content pillars
+
+1. **Why a focused professional space:** Explain the distinction between professional networking and general social messaging.
+2. **How verification is intended to work:** Show a synthetic account and a high-level explanation; do not claim universal licence verification or regulatory approval.
+3. **What the platform brings together:** Demonstrate professional collaboration, learning and referral-coordination screens using dummy content.
+4. **Founder build-in-public:** Explain the pre-launch stage, what is being validated and what remains under review.
+5. **Community feedback:** Ask for general workflow suggestions; explicitly prohibit patient information in comments and DMs.
+
+### Captions
+
+**Post 1 — Why NotsipBook exists**
+
+Medical work is collaborative. Clinicians, students and health organisations need ways to connect, learn and coordinate professional work.
+
+NotsipBook is being developed as a verification-gated professional community for the medical field. It is working, but not yet publicly launched.
+
+We are preparing carefully and welcome general feedback from the medical community. Please do not share patient information in comments or messages.
+
+#HealthTech #DigitalHealth #Rwanda #MedicalCommunity
+
+**Post 2 — More than a contact list**
+
+A professional medical community needs more than names in a directory.
+
+NotsipBook is being developed around professional identity, collaboration, referrals and learning in one focused environment.
+
+This is a pre-launch product update, not a claim of hospital adoption or clinical outcomes. We are interested in the workflows that matter most to medical professionals and trainees.
+
+#HealthInnovation #HealthInformatics #MedEd #Rwanda
+
+**Post 3 — Invitation to share workflow feedback**
+
+We are preparing the next stage of NotsipBook.
+
+If you work or study in healthcare, what professional collaboration or learning workflow would you most like to see made easier?
+
+Share general feedback only—never patient names, records, images or identifiable clinical stories. NotsipBook is not yet publicly launched.
+
+#DigitalHealth #ClinicianCommunity #MedicalStudents #HealthTechAfrica
+
+### Short-video script 1 — “Medical work is collaborative” (30–35 seconds)
+
+**Visual:** Founder on camera, followed by simple animated labels: Clinicians / Students / Health organisations / Collaboration.
+
+**Voiceover:**  
+“Medical work does not happen in isolation. Professionals learn from one another, coordinate referrals, share knowledge and build relationships across institutions. Yet many of those interactions happen across disconnected tools. NotsipBook is being developed as a verification-gated professional community focused on medical collaboration and learning. We are working toward a careful public launch. What professional workflow would you most like to improve?”
+
+**On-screen end card:** “NotsipBook — pre-launch. Share general feedback. No patient information.”
+
+### Short-video script 2 — “A look inside the concept” (35–45 seconds)
+
+**Visual:** Screen recording with synthetic accounts only. Show a dummy professional profile, a sample community, a non-clinical learning post and a referral-workflow mock example without patient details.
+
+**Voiceover:**  
+“Here is a look at the kind of professional experience NotsipBook is being built to support. A professional profile, focused communities, learning and collaboration workflows—all designed around a medical-community context. This demonstration uses synthetic accounts and dummy content. It is not a live hospital deployment, and it does not show patient records. We are still validating the right way to bring the platform to its first public users.”
+
+**On-screen end card:** “Working product. Pre-public launch. Synthetic demo.”
+
+### Short-video script 3 — “What we are validating” (30–40 seconds)
+
+**Visual:** Founder speaking; overlay a short list: Identity / Collaboration / Learning / Governance.
+
+**Voiceover:**  
+“Building health technology is not only about writing code. It is about understanding professional workflows, respecting existing health systems and getting governance right. With NotsipBook, we are working to create a focused professional community for clinicians and medical trainees. Before public launch, we want feedback on the workflows, verification expectations and institutional boundaries that matter. If you work in healthcare, tell us what should be considered.”
+
+**On-screen end card:** “NotsipBook — building carefully, with the medical community.”
+
+### Two-week organic cadence (draft only)
+
+| Day | Format | Topic |
+|---|---|---|
+| 1 | Founder video | Why NotsipBook is being built |
+| 3 | Carousel | Professional identity vs general social networking |
+| 5 | Short demo | Synthetic account walkthrough |
+| 8 | Founder note | What pre-launch validation means |
+| 10 | Reel/Short | Collaboration and learning workflows |
+| 12 | Feedback post | Ask one general workflow question |
+| 14 | Recap | What the team is learning; no traction claims |
+
+**Creative and privacy rules**
+- Use synthetic profiles, fictional names and dummy content only.
+- Do not display patient records, screenshots, chat histories, referral details or identifiable health information.
+- Do not use hospital, university, Ministry, NGO or investor logos without written permission.
+- Do not claim clinical outcomes, user counts, institutional adoption, regulatory status or compliance.
+- Do not use testimonials unless written permission and factual substantiation exist.
+- Keep captions explicit that the platform is pre-launch.
+- No paid advertising, boosts or sponsorship spend is authorised.
+
+## 8. Connected publishing account check — 2026-11-08
+
+| Platform | Current connection result | Publishing decision |
+|---|---|---|
+| YouTube via vidIQ | Zero channels connected. vidIQ is authenticated as `danpistondedieu@gmail.com`. | Do not propose scheduling until the intended channel is connected. |
+| Instagram via vidIQ | No Instagram account connected. | No Reel publishing is available through the current connection. |
+| Facebook | No Facebook publishing connector is exposed in the available connected tools. | No Facebook publication route is verified. |
+| Canva | Design tools are available; no connected social publishing account/action was identified. | Canva availability is not proof of social-account access. |
+
+No content was published, scheduled, sent or queued.
+
+## 9. Execution record
+
+- Official sources checked on 8 Nov 2026; deadlines, geography and stage restrictions recorded above.
+- No grant/accelerator application submitted.
+- No investor, hospital, NGO, university, association, candidate or ambassador contacted.
+- No messages sent; no offer, negotiation or binding commitment made.
+- No agent hired or paid; no compensation or equity promised.
+- No ad spend or hosting migration.
+- No connected social account published or scheduled content.
+- No patient data used.
