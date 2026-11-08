@@ -13,6 +13,7 @@ import {
   getWalletStatus,
   getWalletSummary,
   createChatWalletTransfer,
+  creditExternalDeposit,
   setWalletTransferPin,
   unlockWalletSummary,
 } from "./lib/wallet-ledger";
@@ -54,6 +55,14 @@ const transferSchema = z.object({
   chatId: z.string().uuid(),
   amount: z.union([z.string(), z.number()]),
   pin: z.string(),
+});
+
+const externalDepositSchema = z.object({
+  userId: z.string().uuid(),
+  amountNotsip: z.union([z.string(), z.number()]),
+  reference: z.string().min(8).max(120),
+  provider: z.string().min(2).max(40).default("MTN_MOMO"),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 const agentParamsSchema = z.object({
@@ -177,6 +186,11 @@ const routes: FastifyPluginAsync = async (fastify) => {
   fastify.post("/internal/transfers/chat", async (request) => {
     const body = transferSchema.parse(request.body);
     return createChatWalletTransfer(fastify.prisma, body);
+  });
+
+  fastify.post("/internal/momo/credit", async (request) => {
+    const body = externalDepositSchema.parse(request.body);
+    return creditExternalDeposit(fastify.prisma, body);
   });
 
   fastify.get("/internal/agents/:agentId/dashboard", async (request) => {

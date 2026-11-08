@@ -292,3 +292,33 @@ export function reverseAgentWalletOperation(input: {
     },
   );
 }
+
+export function creditWalletForMobileMoney(input: {
+  userId: string;
+  amountNotsip: string | number;
+  reference: string;
+  provider?: string;
+  metadata?: Record<string, unknown>;
+}) {
+  return walletServiceFetch<{
+    credited: boolean;
+    alreadyProcessed: boolean;
+    operationId: string;
+    wallet: {
+      id: string;
+      balanceNotsip: string;
+      balanceNotsipText: string;
+      transferPinConfigured: boolean;
+      transferPinSetAt: string | null;
+    };
+  }>("/internal/momo/credit", {
+    method: "POST",
+    body: JSON.stringify({
+      userId: input.userId,
+      amountNotsip: input.amountNotsip,
+      reference: input.reference,
+      provider: input.provider ?? "MTN_MOMO",
+      metadata: input.metadata,
+    }),
+  });
+}
