@@ -419,3 +419,42 @@ The current [AWS Activate credits page](https://aws.amazon.com/startups/credits/
 4. Treat UNDP-RWA-00425 as procurement for an experienced accelerator operator, not a startup grant.
 5. Continue institutional discovery through NHIC, HTHA, RHIA, UGHE/CTLT and Health Builders; no NotsipBook pilot, endorsement or partnership is confirmed.
 6. Publishing status remains unchanged: zero connected YouTube channels, zero connected Instagram accounts, and no Facebook publishing connector exposed. Nothing has been published or scheduled.
+
+
+## 11. Fresh official opportunity and eligibility refresh — 2026-11-08 13:18 Kigali
+
+### Global Health Accelerator 2026–2027 — Startup Braga, Portugal
+
+- Official programme page: https://www.globalhealthaccelerator.com/
+- Official application: https://startupbrag.acceleratorapp.co/apply/program/global-health-accelerator-2026-2027
+- Applications opened 6 October 2026 and close **23 November 2026 at 23:59 WET** (equivalent to **24 November 2026 at 01:59 Kigali, UTC+2**).
+- Final decisions are scheduled for 30 November 2026; kick-off is 15 December 2026; programme runs December 2026–May 2027; Demo Day is 6 May 2027.
+- Format: five months, seven bootcamps (four in person in Braga and three online), specialist mentoring, startup training, possible industry/partner introductions for pilot or proof-of-concept development, and Demo Day. Pilot introductions and investor/funding connections are possibilities, not guaranteed awards or contracts.
+- **Cost/equity:** the official FAQ says participation is completely cost- and equity-free. No separate application fee is displayed. The page mentions final Demo Day prizes but does not publish prize amounts; do not treat it as a cash grant.
+- **Eligibility:** early-to-mid-stage startups; bootstrapped or seed stage; at least proof-of-concept with evidence of market fit or validation; human-health, bio- or nanotechnology focus. A legal entity is preferred by programme start. The page does not state a country restriction, so Rwanda eligibility should be confirmed with Startup Braga rather than assumed.
+- **Attendance:** 75% bootcamp attendance is required to be eligible for final prizes; C-suite participation is required, with 1–3 additional team members preferred. Four two-day in-person bootcamps are scheduled in Braga (15–16 Dec 2026; 3–4 Feb 2027; 3–4 Mar 2027; 8–9 Apr 2027). Three online bootcamps are scheduled (20–21 Jan, 17–18 Feb, 17–18 Mar 2027).
+- **Travel risk:** the official page does not say that international travel, accommodation, visas or per diem are covered. The programme is fee/equity-free, but it is not necessarily cost-free for an overseas founder.
+- **NotsipBook fit:** conditional, not automatic. A working pre-launch product may meet the PoC stage, but no market-fit evidence is assumed. Apply only if the founder can supply genuine, documented validation (for example, consented non-sensitive workflow interviews or usability feedback), confirm legal-entity status, and realistically meet the attendance/travel requirements. If those conditions cannot be met, request clarification or skip this cycle.
+- Contact for eligibility/travel clarification: info@startupbraga.com. No message has been sent and no application has been submitted.
+
+### NHIC — low-cost institutional discovery route
+
+The current [NHIC homepage](https://nhic.moh.gov.rw/) exposes a **Request a Visit** route alongside its formal [digital-health innovation intake](https://nhic.moh.gov.rw/project-intake/new). This provides a sensible first discovery step: request a guided visit and ask whether a non-clinical professional collaboration/learning platform belongs in the Ministry's project-review scope. A visit is not a pilot, endorsement, approval, data-access permission or invitation to integrate. No patient or private health data is needed for this discussion. The public site lists nhic@moh.gov.rw as a contact address; no message has been sent.
+
+### Cloud-credit and hosting corrections
+
+- Microsoft for Startups currently describes **up to US$200 immediate starter credits**, with larger milestones unlocked through verification and sustained Azure use. Its current guide lists US$5,000 after business verification, US$25,000 after 5+ Azure workloads are used for about 60 days, US$50,000 after 7+ workloads for about 60 days, and up to US$150,000 after 10+ workloads plus roughly US$3,000/month of Azure usage for about 60 days. These are earned milestones, not an upfront US$150,000 award. Business verification requires a registered legal entity; Azure setup requires payment information and can convert to pay-as-you-go after credits are exhausted or expire. Confirm the current offer in the portal before activating anything. Sources: https://learn.microsoft.com/en-us/startups/standard-benefits/getting-started-microsoft-for-startups and https://learn.microsoft.com/en-us/microsoft-for-startups/application/
+- Fly.io's current pricing page describes the smallest always-on shared-cpu-1x machine as US$2.19/month at 256 MB RAM, US$3.69 at 512 MB, US$6.70 at 1 GB and US$13.39 at 2 GB in its lowest-priced regions. A small web app plus Managed Postgres is estimated at about US$44/month; Africa public egress is US$0.12/GB. Regional machine pricing varies. These are not comparable to a complete, monitored NotsipBook stack. Source: https://fly.io/docs/about/pricing/
+- DigitalOcean's current Basic Droplet table lists US$4/month for 512 MiB, US$6 for 1 GiB, US$12 for 2 GiB and US$24 for 4 GiB. The 512 MiB tier is not a realistic full-stack production target. Source: https://www.digitalocean.com/pricing/droplets
+- Railway currently lists Free at US$0 with US$1 included resource credit, Hobby at US$5 with US$5 included resource usage, and Pro at US$20 with US$20 included resource usage; usage above the included amount is extra. Source: https://docs.railway.com/pricing/plans
+- Vercel Hobby remains a material commercial-terms mismatch: its terms restrict Hobby to personal/non-commercial use, and Hobby/trial Pro content may be used for model training. No upgrade or migration was made. Source: https://vercel.com/legal/terms
+
+### Funding exclusions and current decision
+
+- UNICEF Climate Ventures 2026 closed on 17 May 2026 and specifically sought open-source frontier technology at the climate/children's-health intersection; it is not a current opportunity and is not a clear fit for NotsipBook as presently described. Source: https://www.unicef.org/innovation/call-for-application-climate-and-health-2026
+- No newly verified open cash grant with clear Rwanda/pre-launch HealthTech fit was found in this pass. timbuktoo remains the strongest Pan-African rolling incubation route (no guaranteed cash). Global Health Accelerator is a second no-fee/equity-free accelerator candidate, conditional on documented validation and feasible travel/attendance. Hanga Venture Ignite remains not open.
+- Investor watchlist remains Norrsken Africa Seed, Africa Health Ventures and later-stage Seedstars/Launch Africa; no new investor fit or public deadline was verified in this pass. No investor was contacted.
+
+### Current execution guardrails
+
+No application, investor/institutional outreach, candidate contact, publication, scheduling, paid promotion, hosting migration, billing change or production modification occurred. Use synthetic accounts and dummy content only. No patient data was used.
