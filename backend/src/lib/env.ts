@@ -129,6 +129,7 @@ const envSchema = z
     SOCKET_REDIS_ENABLED: booleanFromEnv,
     WALLET_SERVICE_URL: z.string().url().default("http://127.0.0.1:4100"),
     INTERNAL_SERVICE_TOKEN: z.string().min(16).default("dev-notsipbook-internal-token"),
+    PLATFORM_TREASURY_USER_ID: optionalString,
     QUEUE_PREFIX: z.string().default("notsipbook"),
     MEDIA_JOB_CONCURRENCY: z.coerce.number().int().positive().default(2),
     GENERAL_JOB_CONCURRENCY: z.coerce.number().int().positive().default(4),
