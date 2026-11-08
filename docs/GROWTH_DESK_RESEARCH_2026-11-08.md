@@ -366,3 +366,56 @@ No content was published, scheduled, sent or queued.
 - No ad spend or hosting migration.
 - No connected social account published or scheduled content.
 - No patient data used.
+
+
+## 10. Fresh official-source delta — 2026-11-08 12:57 Kigali
+
+### Additional Rwanda ecosystem procurement route (not startup grant funding)
+
+**UNDP-RWA-00425 — Design and Delivery of a Pan-African Startup Acceleration Programme**
+- Official notice: [UN Global Marketplace notice 320455](https://www.ungm.org/Public/Notice/320455).
+- Published 29 October 2026; submission deadline **20 November 2026, 06:30 GMT-4 (12:30 Kigali)**.
+- This is a **firm-level procurement/RFP**, not a grant or startup accelerator application. UNDP seeks qualified firms, consortia or joint ventures with proven startup-acceleration, venture-investment and investor-engagement delivery capacity across African markets.
+- Scope includes recruiting 120 ventures across Kenya, Nigeria and Rwanda; three country academies; a five-week virtual accelerator; investor/corporate demo days; AI build sprints; and a three-week Silicon Valley immersion. The assignment is approximately 33 weeks.
+- Supplier registration in UNDP Quantum is stated as free. Technical and financial proposals are separate; the contract is lump-sum by accepted deliverable with no advance payment.
+- **NotsipBook fit: low as a solo bidder.** Only consider a role as a technology/platform component if an experienced lead bidder independently seeks such a partner and the founder approves. No bid, consortium approach or contact has been made.
+
+### Hanga Venture Ignite — eligibility clarification
+
+The live [Innovate Rwanda programme page](https://innovaterwanda.rw/en/programs/4) labels the facility “Ongoing” but its application control explicitly says **“Applications not open”** and “No cohort is currently accepting applications.” No current cut-off date or grant amount is displayed.
+- Applicant must be a Rwanda-registered legal entity, operating for no more than five years from registration, and apply as the sole implementing entity.
+- Tier 1 is for ideation-stage startups with total revenue below US$10,000; the page says a fully developed product is not required.
+- Tier 2 requires an MVP and initial revenue, with annual revenue no more than US$50,000.
+- A startup cannot apply more than once in the same call or receive another grant in the same tier after already receiving one.
+- **Fit remains uncertain:** a working MVP with no revenue may not cleanly fit either tier. Confirm legal registration, revenue evidence and the next call before investing time. Do not infer a grant amount from third-party listings.
+
+### Hanga Hubs — current programme shape and eligibility caution
+
+RISA's [Hanga Hubs page](https://www.risa.gov.rw/projects/hanga-hubs) lists the programme as ongoing across seven districts and describes a nine-month, full-time pathway (ideation, pre-incubation and incubation). The page does not publish a current intake deadline, fee schedule or direct cash award. Its eligibility text is internally inconsistent: the general ideation section says youth over 18, while the detailed ideal-candidate section adds higher-learning-institution status, age/residence conditions for selected districts. Confirm the current cohort's actual criteria and whether any flexible schedule is possible before applying.
+- RISA's [30 October 2026 update](https://www.risa.gov.rw/news-detail/risas-show-tell-spotlights-hanga-hubs-where-ideas-become-business-and-scale) reports 192 startups supported across the four EU-funded hubs and six startups receiving exposure at external technology events. This is programme-level reporting, not NotsipBook traction or a guaranteed benefit.
+
+### AWS developer-tool credits — Kiro Startup Credits
+
+[Official Kiro for Startups page](https://kiro.dev/startups/) and [7 April 2026 announcement](https://kiro.dev/blog/bringing-back-startup-credits/):
+- Eligible early-stage through Series A startups in most AWS-billing-supported countries may apply on a rolling basis for up to **one year of Kiro Pro+**.
+- Packages cover up to 2, 10 or 30 users. This is **developer-tool credit, not AWS infrastructure/cloud hosting credit and not cash**.
+- Eligibility requires an official business email matching the startup's domain and an AWS account using a matching email; credits are redeemed through AWS IAM Identity Center. Rwanda is not listed among the excluded regions, but approval is not guaranteed.
+- Startups with active AWS Activate credits are ineligible for this Kiro promotion. The Kiro FAQ says an accepted Kiro participant may subsequently apply for AWS Activate if it meets that programme's separate criteria. Conversely, AWS Activate credits can be used for Kiro.
+- Exceeding the selected user tier or upgrading beyond Pro+ can incur charges. The company-domain email and AWS-account requirements are material checks for NotsipBook; do not create an AWS account or activate paid services solely to pursue the offer without a cost/terms review.
+
+### AWS Activate tier clarification
+
+The current [AWS Activate credits page](https://aws.amazon.com/startups/credits/) and [official application guide](https://aws.amazon.com/aws-startups/learn/applying-for-aws-activate-credits-a-step-by-step-guide/) distinguish:
+- Founders: starts at US$1,000; selected self-funded startups may qualify for up to US$5,000.
+- Portfolio: up to US$200,000 for a qualifying provider-backed startup with an Activate Provider Org ID.
+- Current eligibility includes pre-Series B, founded within the last 10 years, a fully functioning company website and a Paid Tier AWS account; applicants must be new to Activate credits or request more than previously received.
+- Credits offset eligible AWS charges only. They do not reduce Railway or Vercel bills. Do not migrate NotsipBook's current stack just to use credits.
+
+### Current desk decision
+
+1. Keep timbuktoo HealthTech LaunchPad Cohort 2 as the main no-fee accelerator application route; its rolling call offers incubation and investor-readiness support, **not guaranteed cash**.
+2. Monitor Hanga Venture Ignite for the next cut-off, but confirm the legal-entity and revenue-stage mismatch first.
+3. Assess Kiro before AWS Activate only if the company-domain email and AWS account requirements can be met and the tool is useful; otherwise do not create a billing commitment.
+4. Treat UNDP-RWA-00425 as procurement for an experienced accelerator operator, not a startup grant.
+5. Continue institutional discovery through NHIC, HTHA, RHIA, UGHE/CTLT and Health Builders; no NotsipBook pilot, endorsement or partnership is confirmed.
+6. Publishing status remains unchanged: zero connected YouTube channels, zero connected Instagram accounts, and no Facebook publishing connector exposed. Nothing has been published or scheduled.
