@@ -1,21 +1,38 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-11-07 (live QA run 13:44–13:53 UTC).
+Last updated: 2026-11-08 (live provider review 07:52–07:56 UTC).
 
-> **Current authoritative evidence:** [Production QA Status — 2026-11-07](operations/QA_STATUS_2026-11-07.md). The sections below are retained as history; where they conflict with the QA report, the QA report and live probes win.
+> **Current authoritative evidence:** This summary supersedes the 2026-11-07 snapshot. Vercel and GitHub were read directly; canonical HTTP routes were fetched through the connected Vercel account. Railway administrative reads and Gmail searches require interactive authorization and were unavailable in this run.
 
-## Current state — 2026-11-07
+## Current state — 2026-11-08
 
-- Source of truth: `notsip9/NotsipBook`, `main` at `72bd685ef1d155a9e96d2a28357d8699a2ff6bd0`; PR #35 (`fix/realtime` Socket.IO proxy) is open.
-- Main CI run [42378041249](https://github.com/notsip9/NotsipBook/actions/runs/42378041249) is **green**: 74/74 tests, validation, production dependency audit, production build. Local suite after the socket fix: 77/77.
-- Canonical `https://notsipbook.vercel.app` is live on the new Vercel project. `/login` and `/welcome` serve `width=device-width, initial-scale=1`; accessibility issue #31 is closed.
-- Anonymous `/api/v1/auth/session` returns one STUN entry and **zero** TURN authentication fields. The anonymous disclosure is not reproducible on the canonical route.
-- Live social QA passed: registration/login/session, feed, text post, like/comment, friends, follows, private chat, message read, direct-API realtime typing, media upload, notifications, search, reels and updates feeds.
-- **Wallet is down in production:** every wallet endpoint returns HTTP 503 `WALLET_UNAVAILABLE` (#36). Balance, PIN, transfers, the 0.1% fee, and ledger invariants remain unverified live.
-- **Realtime proxy defect:** Vercel answered `/socket.io/` with a 308, breaking WebSocket upgrades. PR #35 removes the redirect and rewrites the handshake with the trailing slash Railway requires; verified locally for polling and WebSocket. Pending merge/deploy verification.
-- **Operations authorization passed:** a normal `USER` sees empty permissions; dashboard, users, system-health, audit-logs and support return 403; `/admin` and `/operations` redirect.
-- **Recruitment surface is not implemented.** Only verification applications and wallet-agent operations exist.
-- **Still blocked for release gate #26:** TURN rotation evidence, authenticated two-device calls, direct Railway API/Postgres/Redis/log/metrics reads, the 169/6,909 5xx baseline, and media-volume/ENOENT integrity.
+- **Source:** private repository `notsip9/NotsipBook`, branch `main` at `8a7fbb7c5cc8296a72ba58f1e41e0eea307190b9` (`fix(docker): copy start scripts from build context`).
+- **CI:** main push run [42393190291](https://github.com/notsip9/NotsipBook/actions/runs/42393190291) passed dependency installation, Prisma generation/migrations, unit tests, source validation, production dependency audit, and production build. The previous seven-advisory audit failure on commit `e0a10c0` is historical for this candidate; the current main candidate's audit and build pass.
+- **Vercel production:** new project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` has READY production deployment `dpl_2wrWKyj7ng9FTXXph27DLWXjcWMU` on the exact current `main` SHA. Its canonical alias is `notsipbook.vercel.app`, verified and assigned to that deployment. The project summary still reports `live:false` despite the READY production target and verified alias; treat this as a provider-metadata inconsistency, not proof that the alias is inactive.
+- **Old Vercel project:** `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq` still exists and its latest deployment remains READY. Its exact project-domain inventory is empty, although the project summary retains a stale canonical-domain entry. Do not delete it until the remaining release gates pass and the founder confirms.
+- **Canonical HTTP:** root and login returned HTTP 200. Both HTML responses use viewport `width=device-width, initial-scale=1`, so normal mobile zoom is allowed. `/api/health`, `/api/v1/platform/runtime`, and anonymous `/api/v1/auth/session` returned HTTP 200.
+- **Proxied API health:** API status `ok`; PostgreSQL `ready`; Redis `ready` with a successful `SET` probe; TURN is configured. This is health reported through the Vercel proxy, not independent Railway verification.
+- **Anonymous WebRTC:** fresh unauthenticated session reports `authenticated:false` and one ICE entry containing only `urls`; zero entries contain `username`, `credential`, or `credentialType`. Source helper `backend/src/lib/webrtc.ts` excludes TURN/TURNS entries for anonymous sessions. Evidence that previously exposed TURN material has been rotated/revoked is still missing; authenticated ICE and two-device calls remain untested. Keep [issue #26](https://github.com/notsip9/NotsipBook/issues/26) open.
+- **Release-gate governance:** GitHub reports `main` as unprotected, with branch protection disabled and no required status checks. The rulesets endpoint returned 403 with a plan restriction. The current production deployment followed a successful CI run, but future Vercel production deployments are not structurally guaranteed to wait for the audit/build checks. Do not bypass the audit; establish an enforceable release gate before relying on unattended promotions.
+- **Vercel observability:** selected 24-hour runtime-error query returned no clusters; selected 30-minute production error/warning/fatal log query returned no entries. These limited Vercel observations do not establish backend error-free operation.
+- **Railway:** GitHub's Railway API deployment status check for the current commit is SUCCESS. Direct Railway project/environment inventory, API service description, resource metrics, HTTP request/error-rate/latency metrics, logs, and tracing reads all returned `User input required` in this non-interactive run, including direct calls using the service ID surfaced by the GitHub check. PostgreSQL/Redis direct status, current 5xx rate, p95/p99 latency, runtime logs, and volume integrity remain unverified.
+- **Historical reliability:** the 2026-10-13 baseline of 169/6,909 5xx (2.45%) is not a current metric and remains unresolved as a recovery claim. The missing reel-media `ENOENT` incident remains open. No media rows, files, objects, volumes, or production data were deleted or modified.
+- **Media source review:** current `backend/src/modules/storage/routes.ts` contains streaming and byte-range handling plus controlled missing-object/ENOENT handling; `tests/media/range-requests.test.ts` exists. This is source/test evidence only; durable storage integrity, existing missing-object recovery, upload timing, publication, playback, and range seeking have not been verified in production. Keep [issue #6](https://github.com/notsip9/NotsipBook/issues/6) open.
+- **Feature flags:** platform runtime reports the listed posts, reels, statuses, messaging, attachments, voice messages, voice/video calls, registration, wallet, communities, media, and operations modules enabled. Flags are not end-to-end workflow proof; authenticated publishing, uploads/playback, voice persistence, wallet flows, and two-device calls were not exercised in this run.
+- **Accessibility:** canonical root/login viewport now permits zoom; [issue #31](https://github.com/notsip9/NotsipBook/issues/31) is closed.
+- **Support:** Gmail inbox searches required interactive authorization. No complaints were reviewed and no customer replies were drafted or sent.
+- **Decision:** the new Vercel production deployment serves the canonical hostname and matches current `main`. Keep the old Vercel project intact until direct Railway checks, current 5xx/latency, media storage integrity, TURN rotation evidence, authenticated calls, and critical posts/reels/media/voice workflows pass.
+
+### Next actions
+
+1. Restore interactive Railway authorization; inspect the API, PostgreSQL, Redis, deployment logs, HTTP error rate/latency, and mounted media volume read-only.
+2. Obtain provider evidence of TURN credential rotation/revocation, then verify authenticated ICE configuration and real two-device calls.
+3. Establish an enforceable audit/build release gate for private `main`; the branch currently has no required checks. Do not weaken or bypass `pnpm audit --prod`.
+4. Run authenticated posts, reels, uploads, playback/range, voice, and wallet-readiness smoke tests using approved disposable test identities; do not use real patient/user data or real-money transfers.
+5. Reconcile Vercel's `live:false` project summary with the READY production deployment and verified canonical alias.
+6. Retain the old Vercel project until all gates pass; only then provide the founder's deletion-confirmation link.
+
+This is a point-in-time review, not continuous monitoring.
 
 ## Historical status (2026-10-28 and earlier)
 
