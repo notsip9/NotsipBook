@@ -21,7 +21,7 @@ import {
   VolumeX,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { buildPublicReelUrl } from "@/lib/public-share-url"
+import { buildPublicReelUrl, getFeedDeepLinkUrl } from "@/lib/public-share-url"
 import { ApiError, apiFetch } from "@/lib/api/client"
 import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { getApiResourceCache, mutateApiResourceCachesMatching, setApiResourceCache, useApiResource } from "@/hooks/use-api-resource"
@@ -140,12 +140,16 @@ function getReelUrl(reelId: string) {
   return buildPublicReelUrl(reelId)
 }
 
+function getReelChatUrl(reel: Reel) {
+  return reel.visibility === "PUBLIC" ? getReelUrl(reel.id) : getFeedDeepLinkUrl("r", reel.id)
+}
+
 function buildSharedReelMessage(reel: Reel) {
   const caption = reel.caption.trim()
   return [
     `Shared a reel from @${reel.user.username}`,
     caption ? `"${caption.slice(0, 180)}${caption.length > 180 ? "..." : ""}"` : null,
-    getReelUrl(reel.id),
+    getReelChatUrl(reel),
   ]
     .filter(Boolean)
     .join("\n")
