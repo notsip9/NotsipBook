@@ -155,26 +155,6 @@ export async function buildApp() {
       "MAINTENANCE_MODE",
     );
   });
-  await app.register(swagger, {
-    openapi: {
-      info: {
-        title: "NotsipBook API",
-        version: "1.0.0",
-      },
-    },
-  });
-  await app.register(swaggerUi, {
-    routePrefix: "/docs",
-  });
-  console.log("[railway-startup] app: ensuring media bucket");
-  await ensureMediaBucket();
-  console.log("[railway-startup] app: media bucket ready");
-  await app.register(authPlugin);
-  await app.register(socketPlugin);
-  console.log("[railway-startup] app: registering modules");
-  await registerModules(app);
-  console.log("[railway-startup] app: modules registered");
-
   app.setErrorHandler((error, request, reply) => {
     if (
       typeof error === "object" &&
@@ -231,6 +211,25 @@ export async function buildApp() {
       message: "Something went wrong.",
     });
   });
+  await app.register(swagger, {
+    openapi: {
+      info: {
+        title: "NotsipBook API",
+        version: "1.0.0",
+      },
+    },
+  });
+  await app.register(swaggerUi, {
+    routePrefix: "/docs",
+  });
+  console.log("[railway-startup] app: ensuring media bucket");
+  await ensureMediaBucket();
+  console.log("[railway-startup] app: media bucket ready");
+  await app.register(authPlugin);
+  await app.register(socketPlugin);
+  console.log("[railway-startup] app: registering modules");
+  await registerModules(app);
+  console.log("[railway-startup] app: modules registered");
 
   app.addHook("onClose", async () => {
     await closeQueues();
