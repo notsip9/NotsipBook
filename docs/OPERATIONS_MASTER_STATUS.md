@@ -389,3 +389,55 @@ No production configuration, deployment, database, wallet, payment, media, volum
 4. Review the public recruitment form and remove unnecessary applicant fields before further promotion.
 5. Confirm Vercel commercial-use plan suitability; do not spend or upgrade without approval.
 6. Preserve the old Vercel project until the new deployment passes the complete release checklist.
+
+
+---
+
+## Growth operations refresh — 2026-11-09 12:16 Africa/Kigali
+
+### Current opportunity decisions
+- **Startup Braga Global Health Accelerator:** open until 23 Nov 2026, 23:59 WET (24 Nov, 01:59 Kigali); five-month hybrid, cost/equity-free, but requires proof of concept plus evidence of market fit/validation, C-suite presence and 75% attendance for final-prize eligibility. Four bootcamps are in Braga; travel/accommodation support is not stated. Assess eligibility and travel before applying.
+- **timbuktoo HealthTech LaunchPad:** rolling applications considered for December 2026 Cohort 2; MVP, committed founding team and defined African healthcare problem; up to 12 months incubation, no guaranteed cash grant/investment.
+- **Hult Prize 2026/27:** possible only if 2–4 currently enrolled degree-seeking students form an eligible team (all 18 by 28 Feb 2027); open application deadline 28 Feb 2027. US$1m winner prize is milestone-based seed funding and may involve a warrant; not an unconditional grant.
+- **CPHIA 2026 exhibition:** 10 Nov deadline; standard 9 sqm booth minimum US$4,500; early-stage pricing on request. Do not spend without written discounted/sponsored quote.
+- **UNICEF Femtech Ventures 2.0:** 11 Nov deadline, up to US$100k equity-free, but requires an open-source frontier-tech solution, initial testing, measurable public real-time data and a specific women/girls health use case; not a fit for current NotsipBook proposition.
+- MIT Solve 2027 closed 6 Nov; no application submitted. New Africa Fund AFI is officially closed. D-Prize is open to 15 Nov/6 Dec extension but funds distribution of proven poverty interventions and is not a fit for this professional-network product.
+
+### Current cloud/hosting decisions
+- AWS Activate: Founders up to US$5k (starts at US$1k); Portfolio up to US$200k with Activate Provider organisation ID; pre-Series B, founded under 10 years, paid AWS account.
+- Microsoft startup credits progress from US$200 to US$150k only with business verification and sustained paid Azure workload milestones; do not create unnecessary spend.
+- Google Cloud pre-funded Start advertises US$2k/12 months for qualifying <24-month digital-native startups with MVP, clear business model, active website and matching domain email; unfunded stealth founders are told to wait until launch. Higher tiers up to US$350k require qualifying investment. Current official page does not state a blanket regulated-healthcare exclusion; correct older note.
+- Cloudflare Tier 3 advertises US$10k for bootstrapped/self-funded startups under US$1m raised, but general criteria also list funding within 12 months, live public website/social presence, for-profit status and matching business email. Clarify the conflict before applying.
+- Railway official plans: Free $0/$1 monthly resource credit; Hobby $5 minimum/$5 usage; Pro $20 minimum/$20 usage. DigitalOcean starts $4/512 MiB; Fly.io starts $2.19/256 MiB, but a small web app plus Managed Postgres is about $44/month and African egress is $0.12/GB.
+- **No credits, migration, upgrade or spend initiated.** Direct Railway plan/usage/log/backup reads still require interactive authorization.
+
+### Fresh connected Vercel read — 9 Nov 2026
+- Selected the notsip9@gmail.com Vercel connection, matching the repository's existing project owner. Team notsipbook is on **Hobby**.
+- Project notsipbook (prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r) reports live=false and its latest deployment pointer is dpl_7rVer7Ecd6YLYYj731HHMCKvxv1v READY with target=null (preview). This metadata is inconsistent with the actual production deployment record below.
+- Production deployment dpl_9oNyEs67iAHHavTy28Ty5eR912fg is READY, target production, main commit 8b364a6070c8b47f75b4b8e01dcca88e3ac1d2c9; alias notsipbook.vercel.app is verified on the new project.
+- Vercel billing charges read returned costs_not_found; this is **not** evidence of zero spend.
+- Hobby terms restrict use to personal/non-commercial and include model-training/sharing terms for Hobby/trial Pro content. Do not use for commercial launch or confidential health data without an appropriate reviewed arrangement. No plan change or data migration occurred.
+
+### Repository/CI evidence
+- Main commit 8b364a6070c8b47f75b4b8e01dcca88e3ac1d2c9 has successful Vercel and Railway provider status checks. A successful provider status is not a substitute for direct Railway service/volume/backup/log inspection.
+- Existing documentation PR #40 head 765cabcc83c852af3f636f5be599c55efbb37055 CI run #291 completed **success**; Vercel check success. PR #40 remains open, draft and mergeable before this refresh.
+- PR #44 (MTN_MOMO_ENABLED explicit gate) remains draft/unmerged; CI run #285 passed all 17 steps including audit/build. Do not merge or enable live collections until the production flag is inspected and the intended value is approved.
+- Issue #45 remains open: missing PLATFORM_TREASURY_USER_ID could allow a platform fee debit without treasury credit/ledger entry. Production variable state remains unknown. No real-money test or transfer.
+- Issue #36 is closed after the read-only zero-balance wallet check, but PIN, funded transfer and balanced-ledger behavior remain unverified. Media issue #6 remains open; authenticated WebSocket/messaging/calls, upload/range/playback, large-video and missing-media recovery remain unverified.
+- Direct Railway reads still require interactive authorization. Current wallet-service configuration, Railway volume use, backups, logs, metrics and actual bill remain unverified.
+
+### Publishing check — 9 Nov 2026
+- vidIQ YouTube connection (danpistondedieu@gmail.com): zero channels.
+- vidIQ Instagram connections: zero accounts.
+- No Facebook publishing connector and no YouTube publishing action exposed. Instagram Reel publishing exists but requires a connected account and explicit approval of exact creative/caption.
+- No publication or scheduling occurred.
+
+### Next actions
+1. Assess Startup Braga validation evidence and travel feasibility; prepare timbuktoo Cohort 2.
+2. Treat Hult Prize as conditional on an eligible student team; do not pursue UNICEF Femtech or D-Prize for the current product.
+3. Ask NHIC whether a non-EMR professional collaboration layer belongs in its project-review scope; request a guided visit before any pilot proposal.
+4. Keep CPHIA only as a pricing inquiry unless a written startup discount/sponsorship makes it affordable.
+5. Restore Railway read access; resolve treasury fee behavior with founder/finance; complete wallet, authenticated call, media and backup/restore checks.
+6. Resolve Vercel Hobby commercial-use suitability before commercial launch. Keep old project intact and do not change domains or production infrastructure.
+
+No external applications, messages, candidate contacts, offers, hiring, payments, advertising, publication, domain changes, hosting migration or production changes were made in this review.
