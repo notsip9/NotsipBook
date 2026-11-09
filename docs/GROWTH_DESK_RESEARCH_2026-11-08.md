@@ -913,7 +913,7 @@ Credits are conditional non-cash benefits, can expire, and may require a payment
 | Railway Hobby | $5/month minimum, includes $5 resource usage | Side projects/personal use; overages are additional. |
 | Railway Pro | $20/month minimum, includes $20 resource usage | Positioned for production apps/teams; actual cost depends on always-on RAM/CPU, storage and egress. |
 | DigitalOcean | $4/month (512 MiB); $6 (1 GiB); $12 (2 GiB) | Self-managed; entry instance is too small to represent the whole NotsipBook stack. |
-| Fly.io | $2.19/month (256 MiB); $3.69 (512 MiB); $6.70 (1 GiB) | Storage and egress extra; official example for a small web app plus Managed Postgres is about $44/month; Africa egress $0.12/GB. |
+| Fly.io | $2.19/month (256 MiB); $4.39 (512 MiB); $8.78 (1 GiB) | Storage and egress extra; Africa egress $0.12/GB; price a real stack with the current calculator before comparing. |
 | Vercel Pro | $20/month, includes $20 monthly usage credit | Does not cover Railway API/database, media storage, TURN or all usage. |
 
 Official pricing: [Railway](https://docs.railway.com/pricing/plans) · [DigitalOcean](https://www.digitalocean.com/pricing/droplets) · [Fly.io](https://fly.io/docs/about/pricing/) · [Vercel Pro](https://vercel.com/docs/plans/pro-plan).
@@ -993,3 +993,7 @@ The official D-Prize homepage confirms that the competition is live and advertis
 
 ### Google Cloud eligibility correction — 9 Nov 2026
 The current Google for Startups Cloud FAQ explicitly says it cannot accept businesses involving any regulated industry or sector (see official FAQ). NotsipBook should not apply without written clarification that a professional identity/collaboration platform is outside this exclusion. It also requires an active website describing company, team and product plus a matching company-domain email; unfunded stealth founders are told to wait until product launch. This corrects an earlier over-broad note that no healthcare-related exclusion was stated.
+
+
+### Fly.io pricing correction — 9 Nov 2026
+The current Fly.io pricing page (effective 1 Oct 2026) lists shared-cpu-1x 256 MB at US$2.19/month, shared-cpu-2x 512 MB at US$4.39/month, and shared-cpu-4x 1 GB at US$8.78/month. Africa public egress is US$0.12/GB and provisioned volumes are US$0.15/GB-month. Earlier 512 MB/1 GB figures and the unverified Managed Postgres example should not be reused.
