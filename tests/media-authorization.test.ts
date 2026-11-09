@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { MediaPurpose, PrivacyLevel, UserRole, type PrismaClient } from "@prisma/client";
-import { canAccessMediaObject } from "../backend/src/lib/media-authorization";
+import { canAccessMediaObject, canAccessMediaObjectAnonymously } from "../backend/src/lib/media-authorization";
 
 const baseMedia = {
   id: "media-1",
@@ -187,6 +187,75 @@ describe("media object authorization", () => {
     assert.deepEqual(
       where.OR[1].mediaItems.some.mediaUrl.in,
       where.OR[0].mediaUrl.in,
+    );
+  });
+
+  it("lets anonymous visitors load media attached to a public post", async () => {
+    let capturedWhere: Record<string, unknown> | null = null;
+    const publicPostPrisma = {
+      post: {
+        findFirst: async (args: { where: Record<string, unknown> }) => {
+          capturedWhere = args.where;
+          return { id: "post-1" };
+        },
+      },
+    } as unknown as PrismaClient;
+    const missingPostPrisma = {
+      post: {
+        findFirst: async () => null,
+      },
+    } as unknown as PrismaClient;
+
+    assert.equal(
+      await canAccessMediaObjectAnonymously(publicPostPrisma, { media: baseMedia }),
+      true,
+    );
+    assert.equal(
+      await canAccessMediaObjectAnonymously(missingPostPrisma, { media: baseMedia }),
+      false,
+    );
+
+    const where = capturedWhere as {
+      isArchived: boolean;
+      visibility: string;
+      user: { status: string };
+      OR: Array<Record<string, unknown>>;
+    };
+    assert.equal(where.isArchived, false);
+    assert.equal(where.visibility, "PUBLIC");
+    assert.equal(where.user.status, "ACTIVE");
+    assert.ok(Array.isArray(where.OR));
+  });
+
+  it("lets anonymous visitors load public reel video but not private or unrelated media", async () => {
+    const publicReelPrisma = {
+      reel: {
+        findFirst: async () => ({ id: "reel-1" }),
+      },
+    } as unknown as PrismaClient;
+    const privateReelPrisma = {
+      reel: {
+        findFirst: async () => null,
+      },
+    } as unknown as PrismaClient;
+
+    assert.equal(
+      await canAccessMediaObjectAnonymously(publicReelPrisma, {
+        media: { ...baseMedia, purpose: MediaPurpose.REEL },
+      }),
+      true,
+    );
+    assert.equal(
+      await canAccessMediaObjectAnonymously(privateReelPrisma, {
+        media: { ...baseMedia, purpose: MediaPurpose.REEL },
+      }),
+      false,
+    );
+    assert.equal(
+      await canAccessMediaObjectAnonymously(privateReelPrisma, {
+        media: { ...baseMedia, purpose: MediaPurpose.CHAT },
+      }),
+      false,
     );
   });
 });

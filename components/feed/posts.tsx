@@ -109,10 +109,10 @@ function formatPostTimestamp(value: string) {
 
 function getPostUrl(postId: string) {
   if (typeof window === "undefined") {
-    return `#post-${postId}`
+    return `/p/${postId}`
   }
 
-  return `${window.location.origin}${window.location.pathname}#post-${postId}`
+  return `${window.location.origin}/p/${postId}`
 }
 
 function buildSharedPostMessage(post: Post) {
@@ -141,6 +141,7 @@ function getChatTargetLabel(chat: ChatTarget) {
 function PostCard({
   post,
   highlighted,
+  autoScrollEnabled,
   onPostUpdated,
   onPostDeleted,
   onOpenProfile,
@@ -148,6 +149,7 @@ function PostCard({
 }: {
   post: Post
   highlighted: boolean
+  autoScrollEnabled: boolean
   onPostUpdated: (post: Post) => void
   onPostDeleted: (postId: string) => void
   onOpenProfile: (userId: string) => void
@@ -221,6 +223,29 @@ function PostCard({
     releaseSharedFeedPlayback(post.id, videoRef.current)
     setIsVideoPlaying(false)
   }, [post.id])
+
+  const handleVideoEnded = useCallback(() => {
+    if (!autoScrollEnabled) {
+      return
+    }
+
+    const card = ref.current
+    if (!card) {
+      return
+    }
+
+    const rect = card.getBoundingClientRect()
+    const viewportHeight = window.innerHeight
+    const visibleHeight = Math.min(rect.bottom, viewportHeight) - Math.max(rect.top, 0)
+    if (visibleHeight < Math.min(rect.height, viewportHeight) * 0.55) {
+      return
+    }
+
+    const nextCard = card.nextElementSibling
+    if (nextCard instanceof HTMLElement) {
+      nextCard.scrollIntoView({ behavior: "smooth", block: "start" })
+    }
+  }, [autoScrollEnabled])
 
   useEffect(() => {
     if (!highlighted || !ref.current) {
@@ -399,6 +424,11 @@ function PostCard({
   }
 
   async function handleShare() {
+    if (post.visibility !== "PUBLIC") {
+      toast.info("Only public posts can be shared outside NotsipBook.")
+      return
+    }
+
     const url = getPostUrl(post.id)
 
     try {
@@ -564,6 +594,11 @@ function PostCard({
   }
 
   async function handleCopyLink() {
+    if (post.visibility !== "PUBLIC") {
+      toast.info("Only public posts can be shared outside NotsipBook.")
+      return
+    }
+
     try {
       await navigator.clipboard.writeText(getPostUrl(post.id))
       toast.success("Post link copied.")
@@ -700,7 +735,7 @@ function PostCard({
             )}
 
             <div
-              className="relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden md:max-h-[44rem]"
+              className="relative flex aspect-[4/5] max-h-[70dvh] w-full items-center justify-center overflow-hidden md:max-h-[44rem]"
               style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
               onPointerUp={handleMediaPointerUp}
               onContextMenu={(event) => event.preventDefault()}
@@ -711,7 +746,7 @@ function PostCard({
                   src={resolvedActiveMediaUrl ?? undefined}
                   poster={resolvedActiveThumbnailUrl ?? undefined}
                   className="h-full w-full object-contain"
-                  loop
+                  loop={!autoScrollEnabled}
                   playsInline
                   autoPlay
                   controlsList="nodownload noplaybackrate noremoteplayback"
@@ -721,6 +756,7 @@ function PostCard({
                   style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
                   onContextMenu={(event) => event.preventDefault()}
                   onDragStart={(event) => event.preventDefault()}
+                  onEnded={handleVideoEnded}
                 />
               ) : (
                 <img
@@ -1014,7 +1050,7 @@ function PostCard({
   )
 }
 
-export function Posts() {
+export function Posts({ autoScrollEnabled }: { autoScrollEnabled: boolean }) {
   const { focusedPostId, clearFocusedPost, openUserPreview } = useAppShell()
   const { data, setData, refresh } = useApiResource<{ items: Post[] }>("/posts/feed?limit=12")
   const posts = data?.items ?? []
@@ -1082,6 +1118,7 @@ export function Posts() {
             key={post.id}
             post={post}
             highlighted={focusedPostId === post.id}
+            autoScrollEnabled={autoScrollEnabled}
             onPostUpdated={handlePostUpdated}
             onPostDeleted={handlePostDeleted}
             onOpenProfile={openUserPreview}

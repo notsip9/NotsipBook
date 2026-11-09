@@ -52,6 +52,7 @@ interface Reel {
   thumbnailUrl: string | null
   caption: string
   music: string | null
+  visibility: "PUBLIC" | "FRIENDS_ONLY" | "PRIVATE"
   views: number
   shareCount: number
   likesCount: number
@@ -136,10 +137,10 @@ function formatNumber(num: number) {
 
 function getReelUrl(reelId: string) {
   if (typeof window === "undefined") {
-    return `#reel-${reelId}`
+    return `/r/${reelId}`
   }
 
-  return `${window.location.origin}${window.location.pathname}#reel-${reelId}`
+  return `${window.location.origin}/r/${reelId}`
 }
 
 function buildSharedReelMessage(reel: Reel) {
@@ -207,6 +208,7 @@ function ReelCard({
   reel,
   highlighted,
   shouldMountVideo,
+  autoScrollEnabled,
   onReelUpdated,
   onReelDeleted,
   onAuthorFollowStateChange,
@@ -216,6 +218,7 @@ function ReelCard({
   reel: Reel
   highlighted: boolean
   shouldMountVideo: boolean
+  autoScrollEnabled: boolean
   onReelUpdated: (reel: Reel) => void
   onReelDeleted: (reelId: string) => void
   onAuthorFollowStateChange: (authorId: string, isFollowing: boolean) => void
@@ -286,6 +289,29 @@ function ReelCard({
     releaseSharedFeedPlayback(reel.id, videoRef.current)
     setIsPlaying(false)
   }, [reel.id])
+
+  const handleVideoEnded = useCallback(() => {
+    if (!autoScrollEnabled) {
+      return
+    }
+
+    const slide = ref.current?.closest<HTMLElement>("[data-reel-slide]")
+    if (!slide) {
+      return
+    }
+
+    const rect = slide.getBoundingClientRect()
+    const viewportHeight = window.innerHeight
+    const visibleHeight = Math.min(rect.bottom, viewportHeight) - Math.max(rect.top, 0)
+    if (visibleHeight < Math.min(rect.height, viewportHeight) * 0.55) {
+      return
+    }
+
+    const nextSlide = slide.nextElementSibling
+    if (nextSlide instanceof HTMLElement && nextSlide.id.startsWith("reel-")) {
+      nextSlide.scrollIntoView({ behavior: "smooth", block: "start" })
+    }
+  }, [autoScrollEnabled])
 
   useEffect(() => {
     if (!shouldMountVideo) {
@@ -517,6 +543,11 @@ function ReelCard({
   }
 
   async function handleShare() {
+    if (reel.visibility !== "PUBLIC") {
+      toast.info("Only public reels can be shared outside NotsipBook.")
+      return
+    }
+
     const url = getReelUrl(reel.id)
 
     try {
@@ -628,6 +659,11 @@ function ReelCard({
   }
 
   async function handleCopyLink() {
+    if (reel.visibility !== "PUBLIC") {
+      toast.info("Only public reels can be shared outside NotsipBook.")
+      return
+    }
+
     try {
       await navigator.clipboard.writeText(getReelUrl(reel.id))
       toast.success("Reel link copied.")
@@ -766,7 +802,7 @@ function ReelCard({
               src={resolvedVideoUrl ?? undefined}
               poster={resolvedThumbnailUrl ?? undefined}
               className="h-full w-full object-contain"
-              loop
+              loop={!autoScrollEnabled}
               playsInline
               autoPlay
               controlsList="nodownload noplaybackrate noremoteplayback"
@@ -776,6 +812,7 @@ function ReelCard({
               style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
               onContextMenu={(event) => event.preventDefault()}
               onDragStart={(event) => event.preventDefault()}
+              onEnded={handleVideoEnded}
             />
           ) : resolvedThumbnailUrl ? (
             <img
@@ -1143,7 +1180,7 @@ function ReelCard({
   )
 }
 
-export function Reels() {
+export function Reels({ autoScrollEnabled }: { autoScrollEnabled: boolean }) {
   const { openUserPreview, focusedReelId, clearFocusedReel } = useAppShell()
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const entrySequenceRef = useRef(0)
@@ -1564,20 +1601,22 @@ export function Reels() {
   return (
     <div
       ref={scrollRef}
-      className="flex-1 snap-y snap-mandatory overflow-y-auto bg-background px-0 py-0 md:px-6 md:py-6"
+      className="flex-1 snap-y snap-mandatory overflow-y-auto overscroll-contain bg-background px-0 md:px-6"
       onScroll={handleScroll}
     >
       {displayEntries.map((entry, index) => (
         <div
           key={entry.key}
           id={`reel-${entry.reel.id}`}
-          className="flex h-[calc(100vh-7.5rem)] snap-start items-center justify-center px-3 py-3 md:h-[calc(100vh-10rem)]"
+          data-reel-slide
+          className="flex h-full w-full snap-start snap-always items-center justify-center px-0 py-2 md:px-1 md:py-3"
         >
           <div className="h-full w-full max-w-[72rem]">
             <ReelCard
               reel={entry.reel}
               highlighted={focusedReelId === entry.reel.id}
               shouldMountVideo={Math.abs(index - activeEntryIndex) <= 1}
+              autoScrollEnabled={autoScrollEnabled}
               onReelUpdated={handleReelUpdated}
               onReelDeleted={handleReelDeleted}
               onAuthorFollowStateChange={patchAuthorFollowState}
