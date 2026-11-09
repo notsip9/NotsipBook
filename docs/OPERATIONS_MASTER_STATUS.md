@@ -307,3 +307,60 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - Only after those gates pass, promote the verified Vercel candidate, move `notsipbook.vercel.app`, repeat canonical-host smoke tests, and then provide the old-project deletion confirmation link for founder action.
 - No production deployment, credentials, data, media, volumes, or domain assignments were changed in this run. No continuous monitoring is claimed.
 
+
+
+## Weekly engineering, operations, product and growth review — 2026-11-09 08:11 UTC (10:11 Kigali)
+
+### Vercel production and canonical domain — verified
+- Connected Vercel identity selected for the new project: `notsip9@gmail.com`; team slug `notsipbook`. Team metadata did not return a plan field. A previous provider review recorded Hobby; confirm the live plan in the dashboard before commercial use.
+- New project `notsipbook` (`prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r`) has latest production deployment `dpl_9oNyEs67iAHHavTy28Ty5eR912fg`, READY, target `production`, created 2026-11-08T19:21:47.362Z. Deployment source is `main` commit `8b364a6070c8b47f75b4b8e01dcca88e3ac1d2c9` (`fix(wallet): add PLATFORM_FEE ledger entry type (#43)`).
+- The new project's domain inventory returns `notsipbook.vercel.app` as `verified: true`. The old project still exists in the previous Vercel account, but its current project-domain inventory is empty. **Canonical ownership has moved to the new project; the old project has not been deleted.**
+- Project metadata still reports `live: false` even though its latest deployment is READY with `target: production` and the canonical domain is verified. Treat this as a provider metadata discrepancy; do not use `live` alone as the release signal.
+- Canonical `/api/health` returned HTTP 200 with API `ok`, database `ready`, Redis `ready` (SET probe), and WebRTC TURN configured. Canonical `/welcome` and `/login` both returned HTTP 200.
+- Anonymous `GET /api/v1/auth/session` returned HTTP 200 and `authenticated: false`. It contained one ICE-server entry with URL(s) only; zero entries contained `username`, `credential`, or `credentialType`. The anonymous ICE-auth exposure reported on 28 October was **not reproduced on the canonical host on 9 November**. Keep issue [#26](https://github.com/notsip9/NotsipBook/issues/26) open until authenticated ICE setup, two-device calls, and the full release/security checks are verified.
+- The current `/welcome` and `/login` HTML uses `width=device-width, initial-scale=1`; no `maximum-scale=1` or `user-scalable=no` restriction was present in the inspected viewport meta. This verifies the viewport declaration only, not a complete accessibility audit.
+- Vercel runtime-error aggregation returned no error clusters in the selected seven-day window; a 30-minute error/warning/fatal runtime-log query returned no entries. These are bounded observations, not proof of zero errors. A 24-hour runtime-log query is outside the Hobby retention window (one hour).
+- Vercel billing returned `costs_not_found`; no actual bill or usage total was established.
+
+### GitHub, CI and deployments
+- Latest `main` commit is `8b364a6070c8b47f75b4b8e01dcca88e3ac1d2c9`. Merged PRs: #41 (recruitment + MTN MoMo Collections), #42 (chat-transfer idempotency and 0.1% treasury fee), and #43 (PLATFORM_FEE ledger enum). The current Vercel production deployment is built from this commit.
+- Current main's GitHub combined status reports Vercel and Railway provider checks as success. The last fully inspected GitHub Actions run, #42393190291, passed all 12 substantive steps including Prisma generation/migrations, unit tests, source validation, production dependency audit, and production build; that run predates the final #42/#43 wallet commits. No GitHub Actions workflow run was returned for the exact current main SHA, so do not claim the latest wallet commits have a fresh full audit/test/build result.
+- Draft PR #44, `fix(payments): require explicit MTN MoMo enable flag`, adds a pure configuration guard and focused tests. CI run #42586270766 was still in progress at this check; Vercel preview status was pending. PR #44 is not merged or deployed.
+- Existing documentation PRs #39 and #40 remain draft. This update is on PR #40's branch so the current master-status and growth-desk changes remain together; do not merge overlapping status edits from #39 and #40 without reconciling them.
+
+### Railway, media, messaging and authentication
+- Direct Railway project/environment/service/deployment/log/metrics/staged-change reads returned `User input required` in this non-interactive run. No direct current Railway deployment SHA, API/Postgres/Redis service state, request error rate, latency, volume usage, backup schedule, or Railway bill is claimed.
+- The canonical API health endpoint is reachable through the Vercel proxy and reports database and Redis ready. This is not a substitute for Railway administrative inspection or authenticated workflow tests.
+- PR #35's Socket.IO proxy trailing-slash correction is in the merged main history. No two-device messaging, reconnect, voice-message, or call test was completed in this run.
+- Login UI and anonymous session were checked; authenticated login, refresh, logout, admin provisioning, and session revocation were not exercised.
+- Media storage integrity, missing reel object recovery, large-video upload/playback, range requests, and storage costs remain unverified because Railway reads and a real upload test were unavailable.
+- Repository backup scripts exist, but scheduled-backup configuration and a successful restore test remain unverified.
+
+### Wallet and mobile-money release safety — urgent
+- Main now calculates a 0.1% chat-transfer fee (`PLATFORM_FEE_BPS = 10`) and debits `amount + fee`. The treasury wallet credit and `PLATFORM_FEE` ledger entry are written only when `PLATFORM_TREASURY_USER_ID` is present. The env schema declares this variable optional. If it is absent, the code path still debits the fee but does not credit a treasury wallet or create a corresponding fee ledger entry. Railway variable presence could not be checked; whether this condition is active in production is unknown. **Verify the variable and accounting ledger before allowing wallet transfers; do not run a real-money test.** Any decision to disable fees or transfers requires founder/finance approval.
+- `MTN_MOMO_ENABLED` defaults to false in the env schema and `.env.example`, but main's `MomoCollectionsAdapter.isConfigured()` checks only the three provider credentials and does not use the flag. Draft PR #44 makes the declared flag an explicit fail-closed requirement. Verify Railway's intended flag value before merging; no payment request or deposit was made.
+- `.env.example` defaults to MTN sandbox and `MTN_MOMO_ENABLED=false`. Integration documentation distinguishes EUR global-sandbox currency from RWF for Rwanda production. No production payment credentials were read, and no MTN sandbox or live transaction was initiated.
+
+### Recruitment and applicant-data guardrail
+- Canonical public `GET /api/v1/careers/jobs` returned six published contract roles. Public pay-model text includes commission, revenue share, and fixed compensation only when financially sustainable; the page also says no guaranteed earnings. These are live postings, not just draft seed data. No posting was changed and no application was submitted.
+- The public careers form accepts name, email, country, skills, experience summary, portfolio/LinkedIn URLs, resume URL, voice-note URL, and preferred languages. Do not reuse this form for a community-ambassador expression of interest without a published privacy notice, clear purpose, access controls, retention/deletion process, and founder-approved terms. The separate ambassador brief must not promise employment, pay, commission, or equity and should collect only minimal contact/interest information.
+
+### Growth pipeline and next actions
+- Open/near-term: Startup Braga Global Health Accelerator closes 23 November 2026 at 23:59 WET (24 November 01:59 Kigali); timbuktoo HealthTech LaunchPad is rolling for December 2026 Cohort 2; EF Hult Prize 2026/27 is open to 2–4 currently enrolled degree-seeking students (all at least 18 by 28 February 2027), with open-application submissions due 28 February 2027 23:59 GMT. D-Prize's regular deadline is 15 November (extension 6 December) but is a poor fit because it funds new organizations distributing proven poverty interventions rather than a professional-network platform.
+- Closed: 100x Impact's 2 November 2026 cycle and MIT Solve 2027 Global Health Challenge's 6 November 2026 deadline. UNHCR Refugee-led Innovation Fund remains externally closed; no 2026 call was verified. Inkomoko offers tailored advisory, market access and affordable capital for entrepreneurs in displaced communities; it is not a grant or a commitment to lend.
+- Strategic discovery: NHIC's project-intake/visit route; UGHE Innovation Center; HealthTech Hub Africa (growth-stage thematic and impact criteria); Medtronic LABS' Rwanda digital-care ecosystem. No partnership or pilot is claimed.
+- Investor watchlist: Africa Health Ventures (seed-stage, scale rather than pilots); Launch Africa (prefers B2B/B2B2C, commercial pilots and typically at least US$25k net MRR with 10%+ monthly growth); Novastar (large-scale inclusive African businesses, with health portfolio exposure). NotsipBook's pre-public-launch status makes immediate investor outreach premature.
+- Cloud credits are non-cash and conditional: Cloudflare Tier 3 advertises US$10k for bootstrapped/self-funded startups under US$1m raised; AWS Activate Founders US$1k / Portfolio up to US$100k; Google for Startups Cloud offers stage-based credits up to US$350k; Microsoft describes an initial US$200 with earned milestones up to US$150k; Vercel for Startups up to US$30k with approved-partner, stage/timing and matching-domain requirements. No credit application, migration or paid upgrade was made.
+- Detailed official-source pipeline, eligibility, tailored outreach drafts (not sent), three-week organic content calendar, video scripts/captions/creative briefs, and ambassador EOI/form questions are in `docs/GROWTH_DESK_RESEARCH_2026-11-08.md` on this branch.
+- Publishing account check on 9 November: vidIQ returned zero authorized YouTube channels and zero connected Instagram accounts; no Facebook publishing connector was available. No posts were published or scheduled.
+
+### Immediate next actions
+1. Restore non-interactive Railway read access; verify active deployment, API/Postgres/Redis, logs, HTTP metrics, volume usage, backup schedule, and bill.
+2. Verify presence/value-state (never print values) of `PLATFORM_TREASURY_USER_ID` and `MTN_MOMO_ENABLED`; resolve treasury accounting before any wallet transfer. Review PR #44 after CI and only merge once the intended production flag is confirmed.
+3. Keep MTN MoMo disabled until the feature flag, callback security, production currency/merchant configuration, reconciliation, and approval are verified. No real-money tests.
+4. Review the six published contract roles and decide whether their compensation language is approved; keep ambassador EOI separate and minimal.
+5. Run authenticated login/session, messaging/reconnect, voice, two-device call, upload/playback/range, and mobile accessibility smoke tests using synthetic data.
+6. Verify backup/restore and storage usage/costs. Only after the full release checklist passes should the old Vercel project be considered for retirement; it remains intact.
+7. Prioritize Startup Braga eligibility/travel validation and timbuktoo; prepare Hult only if the team meets its student eligibility. No external outreach or applications without approval.
+
+No production configuration, deployment, database, wallet, payment, media, volume, billing plan, social post, external message, or application was changed in this review. This is a point-in-time review, not continuous monitoring.
