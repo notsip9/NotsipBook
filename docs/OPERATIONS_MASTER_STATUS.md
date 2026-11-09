@@ -401,7 +401,7 @@ No production configuration, deployment, database, wallet, payment, media, volum
 - **Hult Prize 2026/27:** possible only if 2–4 currently enrolled degree-seeking students form an eligible team (all 18 by 28 Feb 2027); open application deadline 28 Feb 2027. US$1m winner prize is milestone-based seed funding and may involve a warrant; not an unconditional grant.
 - **CPHIA 2026 exhibition:** 10 Nov deadline; standard 9 sqm booth minimum US$4,500; early-stage pricing on request. Do not spend without written discounted/sponsored quote.
 - **UNICEF Femtech Ventures 2.0:** 11 Nov deadline, up to US$100k equity-free, but requires an open-source frontier-tech solution, initial testing, measurable public real-time data and a specific women/girls health use case; not a fit for current NotsipBook proposition.
-- MIT Solve 2027 closed 6 Nov; no application submitted. New Africa Fund AFI is officially closed. D-Prize is open to 15 Nov/6 Dec extension but funds distribution of proven poverty interventions and is not a fit for this professional-network product.
+- MIT Solve 2027 closed 6 Nov; no application submitted. New Africa Fund AFI is officially closed. D-Prize's official page confirms the 2026 competition is live and offers up to US$20k for distribution of proven poverty interventions, but the current deadline was not exposed on the official page reviewed; secondary listings state 15 Nov/6 Dec registered extension. It is not a fit for this professional-network product.
 
 ### Current cloud/hosting decisions
 - AWS Activate: Founders up to US$5k (starts at US$1k); Portfolio up to US$200k with Activate Provider organisation ID; pre-Series B, founded under 10 years, paid AWS account.
