@@ -364,3 +364,28 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 7. Prioritize Startup Braga eligibility/travel validation and timbuktoo; prepare Hult only if the team meets its student eligibility. No external outreach or applications without approval.
 
 No production configuration, deployment, database, wallet, payment, media, volume, billing plan, social post, external message, or application was changed in this review. This is a point-in-time review, not continuous monitoring.
+
+
+---
+
+## Weekly review — 2026-11-09 (Africa/Kigali)
+
+**Current state supersedes the 2026-11-08 snapshot below.** Detailed evidence is in [QA_STATUS_2026-11-09.md](operations/QA_STATUS_2026-11-09.md).
+
+- **Canonical domain:** `notsipbook.vercel.app` is now verified on the new Vercel project and aliases its READY production deployment from main `8b364a6`. The old project has no domain assigned but remains intact. Do not delete it until authenticated workflows, media, messaging/calls, backup/restore and rollback checks pass.
+- **Basic production health:** canonical root/login, API health, anonymous session, platform runtime and Socket.IO polling handshake returned HTTP 200. API reports database and Redis ready. Anonymous ICE response contains STUN only, with no authentication fields. This does not prove authenticated login or calls.
+- **Build/CI:** Vercel production build succeeded. Current main has successful Vercel and Railway provider status checks. PR #44’s 17-step CI run passed tests, production dependency audit and build; PR #44 remains draft and adds the explicit MTN MoMo enable flag.
+- **Financial blocker:** issue #45 remains open. The platform fee may be debited without a treasury ledger credit if treasury configuration is absent. Production configuration is not visible in this run; founder/finance must choose fail-closed versus keeping fees disabled. No payments were tested or initiated.
+- **Media and calls:** issue #6 remains open; no fresh upload/large-video/range-stream test. Socket.IO polling works, but actual WebSocket, authenticated messaging, voice and two-device calls remain untested.
+- **Operations access:** direct Railway reads required interactive authorization. Current volume use, logs/metrics, backup schedule/restore, service revision and bill remain unverified. Vercel billing returned `costs_not_found`, not a zero-cost confirmation.
+- **Plan and recruitment:** Vercel account is Hobby; commercial-use suitability must be resolved before a commercial launch. Production careers API exposes six published roles and a form with optional resume/voice-note URLs; do not promote/collect more applications until the founder reviews data minimization and privacy controls.
+- **Support/publishing:** Gmail support search required interactive authorization; no complaints were reviewed. vidIQ has zero YouTube channels and zero Instagram accounts; no Facebook publishing connector is available. No posts or external messages were sent.
+- **Growth:** updated official opportunity pipeline, tailored outreach drafts, 10–28 November organic content calendar, three short-video scripts and ambassador guardrails are in [GROWTH_DESK_RESEARCH_2026-11-08.md](../GROWTH_DESK_RESEARCH_2026-11-08.md).
+
+### Next actions
+1. Restore Railway read access and verify live service, database, Redis, metrics, volumes, backups and cost.
+2. Resolve the treasury-fee behavior with the founder/finance owner; review PR #44 and confirm the production MoMo flag before any collections.
+3. Test authenticated login/admin, WebSocket/messaging/calls, media upload/playback/range and wallet flows using synthetic accounts only.
+4. Review the public recruitment form and remove unnecessary applicant fields before further promotion.
+5. Confirm Vercel commercial-use plan suitability; do not spend or upgrade without approval.
+6. Preserve the old Vercel project until the new deployment passes the complete release checklist.
