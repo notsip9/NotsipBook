@@ -869,3 +869,119 @@ All items below are drafts for YouTube Shorts, Instagram Reels and Facebook Reel
 The ambassador brief and minimal question set already in this document remain **draft only**. It is not an employment offer, paid sales role, commission agreement or equity offer. Do not promise employment, payment, commission or equity. Keep any future EOI to preferred name, contact email, role category, languages, relevant experience, general interest, approximate availability and consent to be contacted. Do not collect government IDs, health information, bank/payment details, passwords, patient data or confidential institutional records.
 
 **Important current-product finding:** The production careers API already returns six published contract roles, and the public application form includes optional resume and voice-note URL fields. Those links can contain unnecessary personal information. Do not promote or accept more applications until the founder has reviewed role wording, data minimization, access, purpose, retention and an appropriate privacy notice. No applicant records were inspected, and no roles or forms were changed in this review.
+
+
+---
+
+## Daily growth desk refresh — 2026-11-09 (Africa/Kigali)
+
+This section supersedes earlier opportunity-status claims where noted. Official pages were checked on 9 November 2026. All applications and outreach remain founder-controlled and unsubmitted/unsent.
+
+### Open and near-term opportunities
+
+| Route | Current official terms | NotsipBook decision |
+|---|---|---|
+| [Global Health Accelerator — Startup Braga](https://globalhealthaccelerator.com/) | Deadline **23 Nov 2026, 23:59 WET** (24 Nov, 01:59 Kigali). Five-month hybrid programme, Dec 2026–May 2027; seven bootcamps (four in Braga, three online); explicitly **cost- and equity-free**. Early/mid-stage, bootstrapped or seed-stage; at least proof of concept and evidence of market fit/validation; legal incorporation preferred by programme start. C-suite presence required; 75% attendance needed to qualify for final Demo Day prizes. Prize amounts and travel/accommodation support are not published. | **Priority to assess.** Prototype alone may not satisfy the separate market-fit/validation criterion. Confirm evidence and four Portugal trips before applying. No application fee is displayed. [Application](https://startupbrag.acceleratorapp.co/apply/program/global-health-accelerator-2026-2027). |
+| [UNDP timbuktoo HealthTech LaunchPad](https://www.undp.org/rwanda/blog/call-applications-pan-african-timbukkoo-launchpad-healthtech-startups) | Rolling applications; submissions after Cohort 1 are considered for **Cohort 2 (December 2026)** onward. Africa-based or Africa-market HealthTech; prototype/MVP, committed founding team, defined healthcare challenge and scalability. Up to 12 months of incubation, mentors and investment-readiness support. | **Highest Africa-focused accelerator priority.** No grant or investment is guaranteed. [Application](https://airtable.com/appYbpSCCV1VosC1M/pagMQfKHj9mIYPFyN/form). |
+| [EF Hult Prize 2026/27](https://www.hultprize.org/register) | Open student startup competition; **2–4 team members**, each currently enrolled in a degree-seeking programme and at least 18 by 28 Feb 2027. Open-application submission deadline **28 Feb 2027, 23:59 GMT**; four-minute English pitch video and pitch deck. Global winner receives **US$1m seed funding**, paid against milestones; award terms may include a nominal warrant. | **Conditional route:** relevant only if a genuinely eligible 2–4-person student team represents the venture and the team confirms existing-startup eligibility. This is not an unconditional equity-free grant. [Submission guidance](https://ask.hultprize.org/getting-started-with-your-application/completing-your-application) · [Prize funding terms](https://ask.hultprize.org/how-to-access-your-funds/hult-prize-grant-requirements). |
+| [CPHIA 2026 exhibition](https://cphia.africacdc.org/faq) | Exhibition application deadline **10 Nov 2026**. Standard rate is US$500/sqm with a 9 sqm minimum (**US$4,500**); early-stage startup/youth innovation pricing is available only on request. | **Do not book at standard price.** A pricing inquiry is worthwhile only if a discounted or sponsored startup rate is confirmed in writing. Travel and accommodation are separate. |
+| [UNICEF Femtech Ventures 2.0](https://www.unicefventurefund.org/call/funding-femtech-solutions-second-edition) | Deadline **11 Nov 2026**; selected companies receive up to **US$100,000 equity-free** and 12 months of technical mentorship. Requires a private for-profit company registered in a UNICEF programme country, functional prototype with initial testing, an open-source frontier-tech solution (or commitment to open-source it), measurable public real-time data, and a solution addressing women’s/girls’ health, wellbeing or SRHR. | **Not a fit for the current NotsipBook proposition.** Do not reframe a general medical-professional network as femtech. Reconsider only if a real, existing women’s/girls-health use case independently meets every criterion. |
+| [New Africa Fund — Africa Fundraising Incubator](https://www.newafricafund.org/afigrants) | Official page says applications are **closed**. Future programme includes training, up to US$5,000 matching funds and 12 months free fiscal sponsorship; requires African-registered organisation and registration/audit or five months’ financial statements. No unsolicited applications. | Monitor newsletter for a future call only if the applicant entity and nonprofit/organisational structure qualify. |
+| [D-Prize](https://d-prize.org/) | Round 1 regular deadline **15 Nov 2026**, extension to **6 Dec 2026**; up to US$20,000 to launch a new organisation distributing a proven poverty intervention. | **Not a fit:** NotsipBook is a professional network product, not a last-mile distribution organisation for an existing evidence-based poverty intervention. |
+| [MEST AI Startup Program](https://meltwater.org/mest-ai-startup-program/) | Current page says applications are live, but its published 2027 timeline says applications closed **20 Jul 2026**. It is fully sponsored, residential in Accra, requires 7 months full-time training plus possible 4-month incubation; applicants need software/AI experience, age 21–35 and East/West African citizenship. Existing businesses with an existing team are not accepted into the training model. | **Do not treat as open** until MEST resolves the conflicting dates in writing; its existing-business/team restriction also makes it a poor fit. |
+
+**Closed/corrected:** MIT Solve 2027 Global Health Challenge closed 6 Nov 2026; no NotsipBook application was submitted. The New Africa Fund page explicitly says its AFI programme is closed; older aggregator listings should not be used as evidence of an open grant.
+
+### Cloud credits — corrected eligibility
+
+| Provider | Official offer and gates | Decision |
+|---|---|---|
+| [AWS Activate](https://aws.amazon.com/startups/credits/) | Founders: up to **US$5,000**, starting at US$1,000, for qualifying self-funded startups. Portfolio: up to **US$200,000** with an Activate Provider organisation ID. General gates include pre-Series B, founded within 10 years, and a paid-tier AWS account. | Good self-funded route to assess; do not migrate solely for credits. |
+| [Microsoft for Startups](https://learn.microsoft.com/en-us/startups/standard-benefits/unlock-more-benefits) | Milestones: US$200 initial; US$5,000 after legal-business verification; US$25,000 with 5+ active Azure workloads for 60 days; US$50,000 with 7+; US$150,000 with 10+ and roughly US$3,000/month usage for 60 days. | Do not create unnecessary paid workloads just to unlock credits. Business verification and actual workload need are prerequisites. |
+| [Google for Startups Cloud](https://cloud.google.com/startup) | Pre-funded Start tier advertises **US$2,000/12 months** for a digital-native startup with working MVP, clear business model, founded within 24 months and no prior paid GCP credits; requires active website and matching company-domain email. Unfunded stealth founders are told to wait until launch. Higher tiers up to US$350,000 require qualifying pre-seed–Series A funding and company-age criteria. | Potential Start-tier route only once website, entity age, business email and launch visibility requirements are met. **Correction:** current official criteria do not publish a blanket exclusion for regulated healthcare companies; prior blanket-exclusion wording should be disregarded. |
+| [Cloudflare for Startups](https://www.cloudflare.com/startups/) | Tier 3 advertises **US$10,000** for bootstrapped/self-funded startups under US$1m raised. However, general eligibility also lists funding within the last 12 months, live public website, public social presence, for-profit status, matching business email and first-time applicant. | Public criteria conflict for an unfunded stealth/pre-launch startup. Ask Cloudflare to clarify before applying; do not assume eligibility. |
+| [Vercel Startups](https://vercel.com/startups/credits) | Up to US$30,000; partner referral/affiliation and matching company-domain requirements apply. | Lower priority until an approved partner route exists. |
+| [Fly.io Startups](https://fly.io/startups/) | Up to US$15,000 for qualifying early-stage companies with VC/accelerator backing. | Not currently a bootstrapped route. |
+
+Credits are conditional non-cash benefits, can expire, and may require a payment method or ongoing paid usage. No application, migration, paid workload, or spend was initiated.
+
+### Low-cost hosting — current official prices
+
+| Provider | Published entry price | Material caveat |
+|---|---:|---|
+| Railway Free | $0; $1 monthly resource credit | Experimentation only; direct NotsipBook Railway usage/plan could not be read in this run. |
+| Railway Hobby | $5/month minimum, includes $5 resource usage | Side projects/personal use; overages are additional. |
+| Railway Pro | $20/month minimum, includes $20 resource usage | Positioned for production apps/teams; actual cost depends on always-on RAM/CPU, storage and egress. |
+| DigitalOcean | $4/month (512 MiB); $6 (1 GiB); $12 (2 GiB) | Self-managed; entry instance is too small to represent the whole NotsipBook stack. |
+| Fly.io | $2.19/month (256 MiB); $3.69 (512 MiB); $6.70 (1 GiB) | Storage and egress extra; official example for a small web app plus Managed Postgres is about $44/month; Africa egress $0.12/GB. |
+| Vercel Pro | $20/month, includes $20 monthly usage credit | Does not cover Railway API/database, media storage, TURN or all usage. |
+
+Official pricing: [Railway](https://docs.railway.com/pricing/plans) · [DigitalOcean](https://www.digitalocean.com/pricing/droplets) · [Fly.io](https://fly.io/docs/about/pricing/) · [Vercel Pro](https://vercel.com/docs/plans/pro-plan).
+
+**Vercel-specific risk:** connected NotsipBook team is on Hobby. Vercel’s Terms last updated 19 Oct 2026 restrict Hobby to personal/non-commercial use and include AI-model-training/sharing provisions for Hobby/trial Pro content. Paid Pro is US$20/month and opted out of model training by default, but it does not itself establish health-data compliance. Vercel also says not to host HIPAA-protected information without prior written approval. No upgrade or data migration was made.
+
+### Institutional pilot and partner pipeline
+
+- **NHIC / Rwanda Ministry of Health:** [guided visit and official intake](https://nhic.moh.gov.rw/) · [new digital-health project intake](https://nhic.moh.gov.rw/project-intake/new). NHIC says new systems, upgrades and integrations are reviewed for national alignment, technical feasibility, architecture, data ownership and standards. Ask first whether a professional identity/collaboration layer that is not an EMR and does not ingest patient records falls within its scope. A visit or submission is not approval or a pilot.
+- **HealthTech Hub Africa:** [join startup/partner network](https://thehealthtech.org/apply/). A network expression of interest is available; no current 2026 accelerator cohort deadline was verified. The detailed 2025 accelerator criteria required African registration, post-revenue/seed stage, at least one year operating and at least two full-time team members, so do not imply the current pre-revenue product automatically qualifies.
+- **UGHE Innovation Center:** [official route](https://ughe.org/innovation-center/). Supports student innovation, implementation and partnerships; existing relationships include Stanford, University of Rwanda, Kenyatta University, HTHA and others. A synthetic-data usability/research discussion is more realistic than claiming a clinical pilot.
+- **UGHE CTLT:** [official route](https://ughe.org/center-for-transformative-learning-technologies-ctlt/). Potential professional-learning discovery partner.
+- **RHIA / Rwanda Medical Association / Health Builders:** retain as exploratory routes for interoperability, clinician workflow and ecosystem feedback. No NotsipBook partnership is confirmed.
+
+### Investor watchlist
+
+- [Norrsken Africa Seed](https://www.norrskenafricaseed.vc/): pre-seed/seed, US$100k–US$250k, Sub-Saharan Africa; official Norrsken ecosystem page identifies the fund as Africa pre-seed/seed and the fund site shows a Rwanda healthtech investment. Most plausible early-stage investor to assess after evidence of demand.
+- [Africa Health Ventures](https://africahealthventures.com/): Pan-African seed healthcare fund; explicitly says “scale, not pilots”. Wait for credible validation and a scalable business case.
+- [Seedstars Africa Ventures](https://www.seedstars.com/funds/africa-ventures/): US$250k–US$2m initial investments; looks for strong demand and post-revenue companies with demonstrated growth. Later-stage fit.
+- [Novastar Ventures](https://www.novastarventures.com/): watchlist only; portfolio includes African health businesses such as mPharma and Penda Medical Centres. No public early-stage ticket/eligibility fit for NotsipBook was verified.
+
+No investor or partner was contacted.
+
+### New nonbinding outreach drafts
+
+**Startup Braga — eligibility and logistics inquiry (draft only)**
+
+> Subject: Global Health Accelerator — eligibility and travel-support clarification
+>
+> Hello Startup Braga team,
+>
+> I am assessing the Global Health Accelerator for NotsipBook, a Rwanda-based, working but not-yet-publicly-launched professional community platform for the medical field. Before applying, could you clarify whether a digital professional-collaboration product at prototype/MVP stage can fit the programme, what evidence you accept for “market fit or validation”, and whether any travel or accommodation support is available for the four in-person Braga bootcamps?
+>
+> We would also appreciate confirmation that a Rwanda-based applicant can participate and whether a legal entity must already exist at application or only by programme start.
+>
+> This is an eligibility inquiry only, not a commitment to participate.
+>
+> Regards,  
+> NotsipBook team
+
+**CPHIA — startup exhibition rate inquiry (draft only)**
+
+> Subject: Early-stage startup exhibition pricing — CPHIA 2026
+>
+> Hello CPHIA Secretariat,
+>
+> We are assessing whether NotsipBook, a Rwanda-based pre-launch medical-professional community platform, could participate in the early-stage startup or youth innovation exhibition category. Could you share the applicable rate, minimum space, what is included, and whether any sponsored or reduced-cost spaces remain before the 10 November deadline?
+>
+> We will not reserve space until the full cost and terms are clear.
+>
+> Regards,  
+> NotsipBook team
+
+Existing investor/institutional drafts, ambassador brief and 11 application questions, and the 10–28 November organic calendar with three video scripts remain in the sections above. All are drafts only.
+
+### Publishing-account check — 9 Nov 2026
+
+- vidIQ YouTube account authenticated as danpistondedieu@gmail.com: **zero connected channels**.
+- Instagram connected accounts: **zero**.
+- No Facebook publishing connector and no YouTube publishing action were exposed in the available connected tools; vidIQ offers Instagram Reel publishing only after explicit approval.
+- No posts were published or scheduled. Do not propose a publication date until the intended accounts are connected and the exact creative/caption is approved.
+
+---
+
+## 10. Operating guardrails
+
+- No applications, investor messages, institutional emails, candidate contacts or partner proposals have been sent.
+- No offers, negotiations, hiring, compensation promises, advertising spend, subscriptions or hosting changes are authorised.
+- Never claim NotsipBook has hospital adoption, clinical outcomes, user counts, regulatory approval, certification or partnerships without evidence.
+- Demonstrations and feedback sessions must use synthetic accounts/content only. No patient information or confidential clinician communications.
+- The careers API currently exposes six published contract roles; keep ambassador EOI separate and do not promote additional application collection until purpose, privacy notice, access and retention are reviewed.
