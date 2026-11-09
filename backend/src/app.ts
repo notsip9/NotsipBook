@@ -24,6 +24,15 @@ import { verifyAccessToken } from "./lib/security";
 import { getActiveSessionUser } from "./lib/sessions";
 import { serializeRequestForLogs } from "./lib/request-log-redaction";
 
+function isZodValidationError(error: unknown): error is ZodError {
+  return (
+    error instanceof ZodError ||
+    (typeof error === "object" &&
+      error !== null &&
+      (error as { name?: unknown }).name === "ZodError")
+  );
+}
+
 export async function buildApp() {
   const app = Fastify({
     trustProxy: true,
@@ -195,7 +204,7 @@ export async function buildApp() {
       }
     }
 
-    if (error instanceof ZodError) {
+    if (isZodValidationError(error)) {
       reply.status(400).send({
         error: "VALIDATION_ERROR",
         requestId: request.id,

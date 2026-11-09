@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input"
 import { Bookmark, ChevronLeft, ChevronRight, Heart, Loader2, MessageCircle, MoreHorizontal, Repeat2, Send, Share2, Trash2, Volume2, VolumeX } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { buildPublicPostUrl } from "@/lib/public-share-url"
 import { ApiError, apiFetch } from "@/lib/api/client"
 import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { mutateApiResourceCachesMatching, useApiResource } from "@/hooks/use-api-resource"
@@ -108,11 +109,7 @@ function formatPostTimestamp(value: string) {
 }
 
 function getPostUrl(postId: string) {
-  if (typeof window === "undefined") {
-    return `/p/${postId}`
-  }
-
-  return `${window.location.origin}/p/${postId}`
+  return buildPublicPostUrl(postId)
 }
 
 function buildSharedPostMessage(post: Post) {

@@ -21,6 +21,7 @@ import {
   VolumeX,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { buildPublicReelUrl } from "@/lib/public-share-url"
 import { ApiError, apiFetch } from "@/lib/api/client"
 import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { getApiResourceCache, mutateApiResourceCachesMatching, setApiResourceCache, useApiResource } from "@/hooks/use-api-resource"
@@ -136,11 +137,7 @@ function formatNumber(num: number) {
 }
 
 function getReelUrl(reelId: string) {
-  if (typeof window === "undefined") {
-    return `/r/${reelId}`
-  }
-
-  return `${window.location.origin}/r/${reelId}`
+  return buildPublicReelUrl(reelId)
 }
 
 function buildSharedReelMessage(reel: Reel) {
