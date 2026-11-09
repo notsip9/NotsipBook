@@ -652,3 +652,220 @@ Prioritize Startup Braga eligibility/travel validation and timbuktoo's rolling C
 - **WHO AFRO/TDR 2026–27 Impact Grants:** up to US$15,000 for implementation research in African institutions, including digital-health/health-system strengthening; the deadline was 15 September 2026 at 17:00 CEST. Eligibility required a PI and most of the research team to be institution-based in the African Region, a scoped implementation-research project, relevant institutional acknowledgement/authorization, and ethics approval before funding. This is closed and is not a general startup operating grant. Official source: https://www.afro.who.int/call-for-applications-joint-who-afro-tdr-impact-grants-2026-2027
 - **WHO-hosted IPSN Catalytic Grant Fund 2026/27:** awards of US$50,000–250,000 for up to 12 months, but the concept-note deadline was 14 May 2026. Lead applicant must be an IPSN member organization in an LMIC and the work must address pathogen genomic surveillance or wastewater/environmental surveillance. It is closed and out of scope for NotsipBook's current professional-community product. Official source: https://www.who.int/news-room/articles-detail/catalytic-grant-fund-application-cycle-2026-2027 and RFP: https://cdn.who.int/media/docs/default-source/ipsn/request-for-proposals-international-pathogen-surveillance-network-catalytic-grant-fund.pdf
 - **Africa CDC Youth Digital Health Champions:** the public call found was the 2025 cycle, closed 14 September 2025. It offered visibility, peer networking and policy-engagement opportunities, not guaranteed startup funding. No 2026 application window was verified. Official source: https://youth.africacdc.org/call-for-applications-youth-digital-health-champions/
+
+
+---
+
+# Fresh opportunity, partnership and organic-growth review — 2026-11-09
+**Research status:** Official-source review, drafts only. No applications or messages sent.
+
+## 1. Current opportunities with a plausible route
+
+### Startup Braga — Global Health Accelerator 2026/27
+- **Deadline:** 23 November 2026, 23:59 WET.
+- **Eligibility:** Early/mid-stage startup; legal incorporation preferred by programme start; bootstrapped or seed stage; at least proof-of-concept with evidence of market fit or validation; human-health, digital-health, bio- or nanotechnology focus.
+- **Support type:** Five-month hybrid accelerator, specialist mentoring, pilot/POC development opportunities, partner/investor exposure. Programme is explicitly cost- and equity-free; it does not promise a cash grant.
+- **Format constraint:** Four in-person bootcamps in Braga, Portugal and three online; 75% attendance and C-suite presence required for Demo Day prize eligibility. No travel/accommodation stipend is stated on the official page.
+- **NotsipBook fit:** Conditional. A non-clinical healthcare-workforce/community use case may fit digital health, but the application needs evidence of a validated problem and a clear market path. Travel cost and non-EU applicant eligibility must be confirmed before committing.
+- **Next step:** Send the draft fit/travel question below; prepare a short evidence-backed one-pager only if eligibility and travel are practical.
+- **Official source:** https://globalhealthaccelerator.pt/
+
+### UNDP timbuktoo HealthTech LaunchPad
+- **Status/deadline:** Rolling applications. Cohort 2 is planned for December 2026; later cohorts are planned for March and June 2027.
+- **Eligibility:** Pan-African HealthTech startups with a prototype/MVP, committed founding team, clearly defined healthcare/value-chain challenge, and potential to grow and scale.
+- **Support type:** Up to 12 months of structured incubation through an accredited Entrepreneurship Support Organisation, mentors, digital platform and pan-African network. No guaranteed cash grant or investment is stated.
+- **NotsipBook fit:** Strongest accelerator fit if the team can substantiate a narrow healthcare-workforce problem and MVP readiness without claiming unmeasured clinical impact.
+- **Next step:** Complete the application truthfully and ask the programme about Rwanda matching, team commitment expectations, and the appropriate first user segment.
+- **Official source:** https://www.undp.org/rwanda/blog/call-applications-pan-african-timbuktoo-launchpad-healthtech-startups
+
+### EF Hult Prize 2026/27 — student-founder route
+- **Deadline:** 28 February 2027, 23:59 GMT.
+- **Eligibility:** Teams of 2–4; every member must be currently enrolled in a degree-seeking university/college programme and at least 18 by 28 February 2027. The startup must address an SDG. The official application guide requests a four-minute English pitch video and PDF pitch deck.
+- **Funding type:** Competitive global startup prize; the competition advertises a US$1 million winning-team prize. This is not guaranteed grant funding.
+- **NotsipBook fit:** Potentially strong for a student-led health/workforce solution if a genuinely committed eligible team can be assembled and the problem/impact case is evidence-backed.
+- **Next step:** Confirm team-member enrolment and age eligibility, register, and prepare the pitch video/deck; do not invent users, revenue, pilots or clinical outcomes.
+- **Official sources:** https://www.hultprize.org/register and https://ask.hultprize.org/getting-started-with-your-application/completing-your-application
+
+### Inkomoko — refugee/displacement-affected founder support
+- **Status/deadline:** No fixed public application deadline or specific startup grant was verified.
+- **Eligibility/fit:** Inkomoko works with entrepreneurs in displaced communities, including women, youth and host communities, and operates in Rwanda. Its public offer includes affordable capital, tailored business advisory and market access. Specific eligibility for a pre-launch software startup is not stated.
+- **Funding type:** Business support and affordable capital; do not treat this as a grant. Clarify whether capital is debt or another instrument and whether advisory support is available without borrowing.
+- **NotsipBook fit:** Strong founder-support conversation because the business is Rwanda-based and the founder has refugee context; entity, business-stage and programme eligibility still need confirmation.
+- **Next step:** Ask for a non-credit advisory eligibility conversation; do not accept financing terms.
+- **Official source:** https://www.inkomoko.com/
+
+## 2. Closed, out-of-scope or watchlist opportunities
+
+- **MIT Solve 2027 Global Health Challenge:** Deadline passed 6 November 2026. The US$10,000 Solver grant and additional prize opportunities are no longer an open application route for this cycle. No application was submitted. Official: https://solve.mit.edu/index.php/challenges/2027-global-health-challenge
+- **100x Impact 2027/28:** Deadline passed 2 November 2026. The programme offered £150,000 catalytic grant funding and a 16-week accelerator, but sought proven models ready to scale. No application was submitted. Official: https://www.100ximpact.org/resources/100x-impact-opens-applications-for-its-next-cohort-of-ventures-ready-to-scale-proven-solutions
+- **Imbuto Foundation iAccelerator Phase 7:** Closed; six winners received RWF 10 million each at the 11 September 2026 awards. Its focus was youth sexual/reproductive health, HIV prevention, menstrual health and mental health, with inclusion of young people with disabilities. No next call was announced. A future cycle is relevant only if a genuine product component aligns with the scope. Official: https://ia.imbutofoundation.org/
+- **Hanga PitchFest 2026:** Application deadline 9 August 2026 has passed; no next call verified. Official programme route: https://hanga.acceleratorapp.co/apply/program/hanga-pitchfest-2026
+- **Villgro Africa / Sanofi Primary Care call:** Deadline 4 December 2026, but it requires a company registered and operating in Uganda, Zambia or Mozambique, a product already in market, mostly paying-customer revenue, annual revenue at/approaching US$500,000 and a local full-time leadership team. The call explicitly excludes software-only companies. NotsipBook is not a fit. Official: https://villgroafrica.org/funding_calls/primary-care-companies-uganda-zambia-mozambique/
+- **Grand Challenges Canada Nexa:** The Africa call closed in August 2026; the currently open Nexa Lighthouse route is for Asia/Pacific countries, not Rwanda. Not eligible for NotsipBook’s Rwanda base.
+- **UNHCR Refugee-led Innovation Fund:** The official fund currently labels external applications closed. It is team-based for an existing organization with multiple community members, collective leadership and an implementation track record; registered and recognized unregistered organizations may apply. An individual founder cannot apply. A community organization such as CURC should be assessed only if it genuinely meets the fund’s refugee-led definition and collective governance criteria; do not represent NotsipBook as an eligible organization without evidence. Official: https://www.unhcr.org/innovation/refugee-led-innovation-fund/
+- **Global Innovation Fund:** Its current official funding page does not show an open application route. Do not treat it as a live call.
+- **WHO/TDR Impact Grants:** The 2026 deadline has passed; no new open call verified.
+
+## 3. Local pilot and strategic-partner routes
+
+These are discovery routes, not confirmed partners or pilots:
+
+1. **UGHE Innovation Center:** The Center supports innovative ideas, translation into practice, partnerships and student innovation. A low-cost first step is a faculty/Innovation Center conversation and a small non-clinical usability session using synthetic data only. Do not imply UGHE endorsement or a hospital pilot. Contact: innovation_center@ughe.org. Official: https://ughe.org/innovation-centre-2/
+2. **Rwanda Medical Association (RMA):** Its published partnership areas include professional development, research and innovation. Ask whether it would consider a general clinician/student workflow-feedback session; do not request endorsement or patient data. Contact: rmasecretariat@gmail.com. Official: https://rma.rw/partners
+3. **National Health Intelligence Center (NHIC):** Rwanda’s Ministry of Health has a formal digital-innovation intake. Proposals are reviewed for national-priority alignment, technical feasibility and digital-health governance. Use this route only if NotsipBook is proposing a health-system integration or formal digital-health deployment; an initial non-clinical scope question is safer. No grant or pilot funding is stated. Contact: nhic@moh.gov.rw. Official: https://nhic.moh.gov.rw/project-intake/new
+4. **Medtronic LABS / Turambe:** Medtronic LABS reports ongoing work with Rwanda’s Ministry of Health and Rwanda Biomedical Centre on digitally enabled NCD care and coordination across existing systems. This is an established programme, not an invitation to NotsipBook. A non-clinical learning conversation may be useful; do not propose patient-data integration or claim partnership. Official: https://www.medtroniclabs.org/programs/rwanda/
+5. **HealthTech Hub Africa:** Kigali-based hybrid pan-African accelerator and ecosystem connecting startups with government and global-health funders. No current cohort deadline or direct cash grant was verified. Ask about the next cohort and whether professional-workforce infrastructure fits. Official: https://thehealthtech.org/
+6. **CPHIA 2026:** 23–27 November 2026 in Addis Ababa. Public-health policy, innovation, financing and partnership networking; not a grant. Travel cost is not assessed. Official: https://cphia.africacdc.org/
+7. **Norrsken House Kigali — Founder's Friday:** 25 November 2026, 4–10 p.m. A local founder/investor/partner networking event with RSVP and limited space; no funding award. Official: https://events.norrsken.org/founders-friday/
+
+## 4. Investor watchlist — no outreach sent
+
+- **Africa Health Ventures:** Seed-stage, Africa-focused, healthcare-specific fund seeking high-scale health businesses. Best thematic match, but NotsipBook needs validated demand, a clear commercial model and evidence of health-system value before a serious pitch. https://africahealthventures.com/
+- **Seedstars Africa Ventures:** Invests in post-revenue companies with demonstrated growth; initial investments published at US$250,000–US$2 million. Not a fit at pre-public-launch stage. https://www.seedstars.com/funds/africa-ventures/
+- **Launch Africa Ventures:** Early-stage, Africa-based teams; prefers B2B/B2B2C, commercial pilots, at least US$25,000 net MRR and 10%+ month-over-month growth. It says pre-revenue exceptions are rare and case-by-case. Not a current pitch priority. https://www.launchafrica.vc/faqs
+- **Novastar Ventures:** East/West Africa investor with an impact-oriented portfolio; no current open call or published application deadline verified in this review. Watchlist only; no outreach.
+
+## 5. Cloud credits — no applications, migrations or spending
+
+- **AWS Activate:** Self-funded Founders tier starts at US$1,000 and can reach US$5,000; Portfolio tier can reach US$200,000 with an Activate Provider Org ID. Eligibility includes pre-Series B, company founded within 10 years, a paid-tier AWS account, and new-to-credits or a request exceeding previous credits. NotsipBook is not currently on AWS; do not migrate for credits. https://aws.amazon.com/startups/credits/
+- **Google Cloud Start:** US$2,000 in credits for 12 months. Requires a digital-native startup with working MVP, clear business model, plans to seek venture funding, founded within 24 months, and no Google Cloud credits beyond free trial; an 18-character billing account ID and matching business-domain email are required. Confirm company age/email and do not migrate the production stack just for credits. https://cloud.google.com/startup/pre-funded
+- **Cloudflare for Startups:** Tier 3 advertises US$10,000 for bootstrapped/self-funded startups under US$1 million raised, with no minimum funding. A valid payment method is required; overages may be billed automatically and credits expire after the programme term. Confirm all company/website/account criteria before applying. Cloudflare is already part of the stack; do not reconnect or migrate. https://www.cloudflare.com/startups/
+- **Microsoft for Startups:** The standard milestone path starts at US$200 and may unlock up to US$150,000, but the highest tier requires 10+ Azure workloads and approximately US$3,000/month of sustained usage for 60 days. Not a low-cost fit for the current Railway/Vercel architecture. https://learn.microsoft.com/en-us/startups/standard-benefits/unlock-more-benefits
+- **Vercel for Startups:** Up to US$30,000 flexible commitment, but requires an approved startup partner, proof of affiliation, company website and matching domain email, Series A or earlier, application within 12 months of the latest funding round, and a valid payment method. The one-year commitment cannot be postponed; usage after credits/term is billed at standard rates. No partner proof or credit award is verified. https://vercel.com/startups/credits
+- **Railway cost reference:** Volume storage US$0.15/GB-month; service egress US$0.05/GB. Railway Buckets publish US$0.015/GB-month with free bucket egress, although service-to-bucket uploads still incur service egress. These are list prices, not NotsipBook’s measured bill. Do not migrate media before measuring current usage, confirming backups and testing the S3-compatible adapter. https://docs.railway.com/pricing and https://docs.railway.com/storage-buckets/billing
+- **Commercial-use caution:** The Vercel account is on Hobby; official terms restrict Hobby to personal/non-commercial use. Confirm an appropriate plan before commercial launch. No plan change or payment was made. https://vercel.com/docs/limits/fair-use-guidelines
+
+## 6. New outreach drafts — not sent
+
+### Startup Braga — international eligibility and travel support
+**Subject:** Eligibility and travel-support question — Global Health Accelerator 2026/27
+
+Hello Startup Braga team,
+
+I am reviewing the Global Health Accelerator for NotsipBook, a working development build for a verification-gated professional community intended for healthcare professionals and medical students. We are exploring a non-clinical use case around professional collaboration and peer learning; we do not claim clinical outcomes, hospital adoption, or validated product-market fit.
+
+Could you confirm whether a Rwanda-based, non-EU startup can apply, whether the programme expects a registered legal entity before the December start, and whether any travel or accommodation support is available for the four in-person bootcamps in Braga?
+
+We would also appreciate guidance on what evidence of market validation is expected from an early-stage digital-health platform.
+
+Thank you,
+NotsipBook founder
+
+### Inkomoko — advisory eligibility without borrowing
+**Subject:** Eligibility for business advisory support — early-stage technology founder
+
+Hello Inkomoko team,
+
+I am exploring support options for NotsipBook, an early-stage technology product being developed in Rwanda. I would like to understand whether your business advisory and market-linkage services are available to an early-stage software founder, and what eligibility or business-registration requirements apply.
+
+Your public information also mentions affordable capital. At this stage I am seeking to understand the advisory route first, without requesting or accepting financing. Could you clarify whether non-credit business support is available and how refugee-founder eligibility is assessed?
+
+Kind regards,
+NotsipBook founder
+
+### EF Hult Prize — campus team eligibility
+**Subject:** 2026/27 qualifier registration — student team eligibility
+
+Hello Hult Prize team,
+
+We are assessing whether NotsipBook could be presented as a student-led health and well-being venture in the 2026/27 competition. Before registering, could you confirm the required proof of current degree enrolment for each of the 2–4 team members and whether a working but not-yet-publicly-launched product is acceptable at the qualifier stage?
+
+We will present only verified product capabilities and evidence, without claiming unmeasured user traction or clinical outcomes.
+
+Thank you,
+NotsipBook founder
+
+### UGHE Innovation Center — non-clinical feedback session
+**Subject:** Request for guidance on a student-led health innovation feedback session
+
+Hello Innovation Center team,
+
+I am developing NotsipBook, a working development build for a verification-gated professional community intended for healthcare professionals and medical students. I would appreciate guidance on whether the Center has an appropriate route for a small, non-clinical usability/discovery session with interested students or professionals.
+
+The proposed session would use fictional demonstration accounts and synthetic data only. It would not involve patient records, clinical decision-making, or a request for institutional endorsement.
+
+Could you advise on the appropriate process and any faculty or student innovation contact?
+
+Kind regards,
+NotsipBook founder
+
+### Rwanda Medical Association — general workflow feedback
+**Subject:** Nonbinding feedback request — professional communication and peer learning
+
+Hello Rwanda Medical Association team,
+
+NotsipBook is a working development build for a verification-gated professional community intended for healthcare professionals and medical students. We are trying to validate whether a dedicated professional space could help with non-clinical collaboration and peer learning.
+
+Would RMA be open to advising on an appropriate route for general clinician/student feedback? This is not a request for endorsement, a clinical-system integration, or a pilot commitment. No patient information would be collected.
+
+Kind regards,
+NotsipBook founder
+
+### NHIC — scope question before any proposal
+**Subject:** Scope question — non-clinical healthcare-professional community platform
+
+Hello NHIC team,
+
+I am exploring whether NotsipBook, a verification-gated professional community for healthcare professionals and medical students, falls within the scope of the Ministry’s digital-innovation intake.
+
+The current question is limited to non-clinical professional collaboration and peer learning. We are not proposing patient-data ingestion, clinical records integration, diagnostic support, or clinical decision-making.
+
+Could you advise whether this concept should use the formal project-intake process or a different innovation discussion route?
+
+Thank you,
+NotsipBook founder
+
+**Sending rule:** All drafts require founder approval of exact recipient, wording and timing. No external messages were sent.
+
+## 7. Organic content calendar — 10 to 28 November 2026
+
+All items below are drafts for YouTube Shorts, Instagram Reels and Facebook Reels/feed as appropriate. No publishing account is currently authorized: vidIQ reports zero YouTube channels and zero Instagram accounts; no Facebook publishing connector is available. Do not schedule or publish until the intended account is connected and the founder approves each asset.
+
+| Date | Asset | Creative direction | Caption / CTA |
+|---|---|---|---|
+| Tue 10 Nov | Short video: What NotsipBook is | Founder-to-camera or kinetic typography; 20–25 sec; show only fictional UI | “NotsipBook is being developed as a professional community for healthcare professionals and students. We’re preparing carefully before a wider launch. What should a trusted professional community make easier?” CTA: Follow for updates. |
+| Thu 12 Nov | Carousel: Verification is one layer of trust | 5 slides: identity, role context, conduct, privacy, limitations | “Verification can help establish who is participating; it does not guarantee competence or replace professional judgement. Trust also needs clear rules, privacy and accountability.” CTA: Share a general view. |
+| Sat 14 Nov | Founder build note | 30–40 sec founder story; no user testimonials or private screens | “Building for healthcare means listening before making big claims. We’re learning which non-clinical collaboration workflows matter most.” CTA: Follow for updates. |
+| Tue 17 Nov | Short video: Scattered professional conversations | Simple animated icons for chat, learning and community | “Different tools serve different purposes. We’re exploring whether a dedicated professional community can make collaboration easier to organize. This is a problem we’re validating, not a measured impact claim.” CTA: General workflow feedback. |
+| Thu 19 Nov | Carousel: What we will not ask for | 4 slides: no patient records, no clinical screenshots, no passwords, no confidential cases | “You do not need to share patient details or confidential information to help us understand professional workflows. Keep feedback general and non-sensitive.” CTA: Save/share. |
+| Sat 21 Nov | Product walkthrough | 30 sec screen recording with synthetic accounts and fictional content; label as development build | “A look at a NotsipBook development build using fictional data. This is not a public launch announcement; reliability and workflow validation are still in progress.” CTA: Follow for updates. |
+| Tue 24 Nov | Short video: What feedback we need | Founder voiceover; three on-screen questions | “We want to learn about finding relevant peers, peer learning and organizing non-clinical collaboration. What should a first feedback session cover?” CTA: General feedback only. |
+| Thu 26 Nov | FAQ carousel: Is NotsipBook public? | 4 slides: not general launch, not emergency service, not a clinical record system, updates only | “NotsipBook is not being presented as a replacement for hospital systems, emergency services or clinical judgement. We’ll share broader access updates only after the relevant checks.” CTA: Follow for verified updates. |
+| Sat 28 Nov | Community question | Simple poll/graphic with four non-clinical workflow options | “If a professional healthcare community could make one non-clinical workflow easier, which would matter most: finding peers, peer learning, professional communities, or organizing collaboration?” CTA: Vote/reply without patient details. |
+
+### Three short-video scripts and creative briefs
+
+**Video A — “What NotsipBook is” (20–25 sec)**
+- On-screen hook: “A professional community built around healthcare.”
+- Voiceover: “Healthcare professionals and students learn, collaborate and build communities across many tools. NotsipBook is being developed as a verification-gated professional space for that community. We’re preparing carefully and listening before a wider launch.”
+- Close: “What should a trusted professional community make easier?”
+- Caption: “A development update from NotsipBook. We’re validating the problem and improving reliability before a wider launch. Follow for updates.”
+- Visual brief: 9:16, 1080×1920, clean typography, fictional interface only, accurate subtitles, no patient imagery or institutional logos.
+
+**Video B — “Verification is not competence” (20–30 sec)**
+- On-screen hook: “Verification helps establish identity. It does not replace judgement.”
+- Voiceover: “A trusted professional community needs more than a badge. Clear participation rules, privacy, accountability and responsible communication matter too. Verification is one layer, not a guarantee of competence.”
+- Close: “What trust principle should every professional network follow?”
+- Caption: “Trust is built through more than identity checks. We’re designing and testing the principles behind a professional community.”
+- Visual brief: three animated layers labelled identity, conduct and privacy; high contrast; no fabricated verification statistics.
+
+**Video C — “Listen before launch” (20–30 sec)**
+- On-screen hook: “Before scaling a healthcare product, listen.”
+- Voiceover: “We’re preparing feedback sessions about professional communication, peer learning and community needs. The first step is to understand where a dedicated community would help—and where it would not. Patient information is never needed for this feedback.”
+- Close: “Follow for updates on the next feedback step.”
+- Caption: “We want honest feedback, not endorsements. Please keep comments general and never share patient information or confidential cases.”
+- Visual brief: founder-to-camera or text-led sequence; captions; stable framing; no unconsented faces or screenshots containing private data.
+
+### Production and accessibility checklist
+- 9:16 vertical, 1080×1920; keep text within platform-safe margins.
+- Accurate subtitles and transcript; high contrast, large text, plain language.
+- No flashing transitions; include alt text on static posts.
+- Synthetic demo account only; remove browser tabs, account IDs, tokens and notifications.
+- No patient information, private user details, admin URLs, unapproved logos, fabricated testimonials, user counts, clinical outcomes or partner claims.
+- Pre-launch status must be explicit; no “sign up now” CTA unless an approved public onboarding route exists.
+
+## 8. Ambassador expression of interest — guardrails
+
+The ambassador brief and minimal question set already in this document remain **draft only**. It is not an employment offer, paid sales role, commission agreement or equity offer. Do not promise employment, payment, commission or equity. Keep any future EOI to preferred name, contact email, role category, languages, relevant experience, general interest, approximate availability and consent to be contacted. Do not collect government IDs, health information, bank/payment details, passwords, patient data or confidential institutional records.
+
+**Important current-product finding:** The production careers API already returns six published contract roles, and the public application form includes optional resume and voice-note URL fields. Those links can contain unnecessary personal information. Do not promote or accept more applications until the founder has reviewed role wording, data minimization, access, purpose, retention and an appropriate privacy notice. No applicant records were inspected, and no roles or forms were changed in this review.
