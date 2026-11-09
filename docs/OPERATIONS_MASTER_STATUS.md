@@ -420,7 +420,7 @@ No production configuration, deployment, database, wallet, payment, media, volum
 
 ### Repository/CI evidence
 - Main commit 8b364a6070c8b47f75b4b8e01dcca88e3ac1d2c9 has successful Vercel and Railway provider status checks. A successful provider status is not a substitute for direct Railway service/volume/backup/log inspection.
-- Existing documentation PR #40 head 765cabcc83c852af3f636f5be599c55efbb37055 CI run #291 completed **success**; Vercel check success. PR #40 remains open, draft and mergeable before this refresh.
+- Before this documentation refresh, PR #40 head 765cabcc83c852af3f636f5be599c55efbb37055 CI run #291 completed **success** with Vercel check success. This refresh advanced PR #40 to head 1bbd6185fb4963165d66739f5cac37e6d55bb20e; its new CI run #292 was still **in progress** at the final check. PR #40 remains open, draft and mergeable.
 - PR #44 (MTN_MOMO_ENABLED explicit gate) remains draft/unmerged; CI run #285 passed all 17 steps including audit/build. Do not merge or enable live collections until the production flag is inspected and the intended value is approved.
 - Issue #45 remains open: missing PLATFORM_TREASURY_USER_ID could allow a platform fee debit without treasury credit/ledger entry. Production variable state remains unknown. No real-money test or transfer.
 - Issue #36 is closed after the read-only zero-balance wallet check, but PIN, funded transfer and balanced-ledger behavior remain unverified. Media issue #6 remains open; authenticated WebSocket/messaging/calls, upload/range/playback, large-video and missing-media recovery remain unverified.
