@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input"
 import { Bookmark, ChevronLeft, ChevronRight, Heart, Loader2, MessageCircle, MoreHorizontal, Repeat2, Send, Share2, Trash2, Volume2, VolumeX } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { buildPublicPostUrl } from "@/lib/public-share-url"
+import { buildPublicPostUrl, getFeedDeepLinkUrl } from "@/lib/public-share-url"
 import { ApiError, apiFetch } from "@/lib/api/client"
 import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { mutateApiResourceCachesMatching, useApiResource } from "@/hooks/use-api-resource"
@@ -112,12 +112,16 @@ function getPostUrl(postId: string) {
   return buildPublicPostUrl(postId)
 }
 
+function getPostChatUrl(post: Post) {
+  return post.visibility === "PUBLIC" ? getPostUrl(post.id) : getFeedDeepLinkUrl("p", post.id)
+}
+
 function buildSharedPostMessage(post: Post) {
   const caption = post.caption.trim()
   return [
     `Shared a post from @${post.user.username}`,
     caption ? `"${caption.slice(0, 180)}${caption.length > 180 ? "..." : ""}"` : null,
-    getPostUrl(post.id),
+    getPostChatUrl(post),
   ]
     .filter(Boolean)
     .join("\n")
