@@ -304,3 +304,56 @@ export async function canAccessMediaObject(
       return false;
   }
 }
+
+/**
+ * Public share links must render their media before the visitor has an account.
+ * Only media attached to a PUBLIC post or reel from an active author is exposed.
+ */
+export async function canAccessMediaObjectAnonymously(
+  prisma: PrismaClient,
+  input: {
+    media: AuthorizableMediaObject;
+  },
+) {
+  const urlVariants = getMediaReferenceVariants(input.media);
+  if (urlVariants.length === 0) {
+    return false;
+  }
+
+  switch (input.media.purpose) {
+    case MediaPurpose.POST: {
+      const post = await prisma.post.findFirst({
+        where: {
+          isArchived: false,
+          visibility: "PUBLIC",
+          user: { status: "ACTIVE" },
+          OR: [
+            { mediaUrl: { in: urlVariants } },
+            {
+              mediaItems: {
+                some: {
+                  mediaUrl: { in: urlVariants },
+                },
+              },
+            },
+          ],
+        },
+        select: { id: true },
+      });
+      return Boolean(post);
+    }
+    case MediaPurpose.REEL: {
+      const reel = await prisma.reel.findFirst({
+        where: {
+          visibility: "PUBLIC",
+          user: { status: "ACTIVE" },
+          videoUrl: { in: urlVariants },
+        },
+        select: { id: true },
+      });
+      return Boolean(reel);
+    }
+    default:
+      return false;
+  }
+}

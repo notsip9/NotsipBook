@@ -13,6 +13,7 @@ import moderationRoutes from "./moderation/routes";
 import notificationsRoutes from "./notifications/routes";
 import paymentsRoutes from "./payments/routes";
 import postsRoutes from "./posts/routes";
+import publicContentRoutes from "./public-content/routes";
 import recruitmentRoutes from "./recruitment/routes";
 import reelsRoutes from "./reels/routes";
 import searchRoutes from "./search/routes";
@@ -39,6 +40,7 @@ export default async function registerModules(fastify: FastifyInstance) {
   await fastify.register(messagesRoutes, { prefix: "/v1" });
   await fastify.register(communitiesRoutes, { prefix: "/v1" });
   await fastify.register(postsRoutes, { prefix: "/v1" });
+  await fastify.register(publicContentRoutes, { prefix: "/v1" });
   await fastify.register(reelsRoutes, { prefix: "/v1" });
   await fastify.register(updatesRoutes, { prefix: "/v1" });
   await fastify.register(callsRoutes, { prefix: "/v1" });

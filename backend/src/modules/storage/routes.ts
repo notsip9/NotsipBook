@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import { badRequest, notFound, unauthorized } from "../../lib/errors";
 import { readAccessToken } from "../../lib/cookies";
-import { canAccessMediaObject } from "../../lib/media-authorization";
+import { canAccessMediaObject, canAccessMediaObjectAnonymously } from "../../lib/media-authorization";
 import { verifyMediaAccessToken } from "../../lib/media-access";
 import { getMediaBucketName, headMediaObject, readMediaObjectStream } from "../../lib/media";
 import { isAccessSessionActive } from "../../lib/sessions";
@@ -150,10 +150,6 @@ const storageRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     const viewerId = await resolveAuthenticatedViewerId(request);
-    if (!viewerId) {
-      throw unauthorized("Media access denied.");
-    }
-
     const mediaId = extractDerivedMediaId(objectKey);
     const media = await fastify.prisma.mediaObject.findFirst({
       where: {
@@ -174,7 +170,12 @@ const storageRoutes: FastifyPluginAsync = async (fastify) => {
       },
     });
 
-    if (!media || !(await canAccessMediaObject(fastify.prisma, { viewerId, media }))) {
+    const canAccess = media
+      ? viewerId
+        ? await canAccessMediaObject(fastify.prisma, { viewerId, media })
+        : await canAccessMediaObjectAnonymously(fastify.prisma, { media })
+      : false;
+    if (!media || !canAccess) {
       throw unauthorized("Media access denied.");
     }
 
