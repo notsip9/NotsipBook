@@ -18,9 +18,9 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { MediaPurpose } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { mkdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, relative, resolve } from "node:path";
-import { PassThrough, Transform } from "node:stream";
+import { PassThrough, Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { getMediaUploadCorsRule } from "./cors";
 import { env } from "./env";
@@ -213,6 +213,90 @@ export function buildPublicMediaUrl(objectKey: string) {
   return `${mediaPublicBaseUrl}/${objectKey}`;
 }
 
+export const MEDIA_UPLOAD_CHUNK_SIZE_BYTES = 4 * 1024 * 1024;
+
+const CHUNK_UPLOAD_ROOT = ".uploads";
+
+function resolveChunkUploadDirectory(uploadId: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(uploadId)) {
+    throw badRequest("Invalid upload identifier.");
+  }
+
+  return resolveLocalObjectPath(`${CHUNK_UPLOAD_ROOT}/${uploadId}`);
+}
+
+export async function writeMediaUploadChunk(uploadId: string, index: number, body: Buffer) {
+  if (!Number.isInteger(index) || index < 0) {
+    throw badRequest("Invalid upload part.");
+  }
+
+  const directory = resolveChunkUploadDirectory(uploadId);
+  await mkdir(directory, { recursive: true });
+  const targetPath = resolveLocalObjectPath(`${CHUNK_UPLOAD_ROOT}/${uploadId}/${index}.part`);
+  const temporaryPath = `${targetPath}.tmp`;
+  await writeFile(temporaryPath, body);
+  await rename(temporaryPath, targetPath);
+}
+
+export async function listMediaUploadChunks(uploadId: string) {
+  const directory = resolveChunkUploadDirectory(uploadId);
+
+  try {
+    const entries = await readdir(directory);
+    return entries
+      .filter((entry) => /^\d+\.part$/.test(entry))
+      .map((entry) => Number.parseInt(entry, 10))
+      .filter((index) => Number.isInteger(index))
+      .sort((left, right) => left - right);
+  } catch {
+    return [];
+  }
+}
+
+export async function removeMediaUploadChunks(uploadId: string) {
+  await rm(resolveChunkUploadDirectory(uploadId), { recursive: true, force: true });
+}
+
+export async function assembleMediaUploadChunks(params: {
+  uploadId: string;
+  ownerId: string;
+  purpose: MediaPurpose;
+  filename: string;
+  contentType: string;
+  objectKey: string;
+  totalChunks: number;
+}) {
+  const chunkPaths: string[] = [];
+
+  for (let index = 0; index < params.totalChunks; index += 1) {
+    const chunkPath = resolveLocalObjectPath(`${CHUNK_UPLOAD_ROOT}/${params.uploadId}/${index}.part`);
+    const details = await stat(chunkPath).catch(() => null);
+    if (!details || !details.isFile()) {
+      throw badRequest(`Upload part ${index + 1} is missing. Please retry the upload.`);
+    }
+    chunkPaths.push(chunkPath);
+  }
+
+  const stream = Readable.from(
+    (async function* readChunks() {
+      for (const chunkPath of chunkPaths) {
+        for await (const chunk of createReadStream(chunkPath)) {
+          yield chunk;
+        }
+      }
+    })(),
+  );
+
+  return uploadMediaStream({
+    ownerId: params.ownerId,
+    purpose: params.purpose,
+    filename: params.filename,
+    contentType: params.contentType,
+    objectKey: params.objectKey,
+    stream,
+  });
+}
+
 export async function createPresignedUpload(params: {
   ownerId: string;
   purpose: MediaPurpose;
@@ -288,8 +372,9 @@ export async function uploadMediaStream(params: {
   filename: string;
   contentType: string;
   stream: NodeJS.ReadableStream;
+  objectKey?: string;
 }) {
-  const objectKey = buildObjectKey(params.ownerId, params.purpose, params.filename);
+  const objectKey = params.objectKey ?? buildObjectKey(params.ownerId, params.purpose, params.filename);
   const byteCounter = new ByteCountingTransform();
 
   if (!useS3Storage) {

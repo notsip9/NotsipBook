@@ -7,11 +7,6 @@ function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 }
 
-function safeNextPath(request: NextRequest) {
-  const nextPath = request.nextUrl.searchParams.get("next");
-  return nextPath?.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/";
-}
-
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -35,10 +30,9 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (hasSession && (pathname === "/login" || pathname === "/register")) {
-    return NextResponse.redirect(new URL(safeNextPath(request), request.url));
-  }
-
+  // Never bounce /login or /register based on cookie presence alone. A stale or
+  // expired token would otherwise redirect the visitor straight back to the page
+  // they came from, making the auth buttons appear broken.
   return NextResponse.next();
 }
 
