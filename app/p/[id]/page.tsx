@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { PublicPostView, PublicUnavailable } from "@/components/public/public-share-view";
+import { notFound } from "next/navigation";
+import { PublicPostView } from "@/components/public/public-share-view";
 import { fetchPublicPost, getPublicSiteOrigin, toAbsolutePublicUrl } from "@/lib/public-share";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +52,7 @@ export default async function PublicPostPage({ params }: PageProps) {
   const post = await fetchPublicPost(id);
 
   if (!post) {
-    return <PublicUnavailable kind="post" />;
+    notFound();
   }
 
   return <PublicPostView post={post} />;

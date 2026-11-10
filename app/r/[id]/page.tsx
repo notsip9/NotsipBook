@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { PublicReelView, PublicUnavailable } from "@/components/public/public-share-view";
+import { notFound } from "next/navigation";
+import { PublicReelView } from "@/components/public/public-share-view";
 import { fetchPublicReel, getPublicSiteOrigin, toAbsolutePublicUrl } from "@/lib/public-share";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +52,7 @@ export default async function PublicReelPage({ params }: PageProps) {
   const reel = await fetchPublicReel(id);
 
   if (!reel) {
-    return <PublicUnavailable kind="reel" />;
+    notFound();
   }
 
   return <PublicReelView reel={reel} />;
