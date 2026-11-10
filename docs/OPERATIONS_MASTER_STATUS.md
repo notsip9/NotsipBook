@@ -501,3 +501,14 @@ No external applications, messages, candidate contacts, offers, hiring, payments
 
 No production configuration, credentials, database, media, volumes, billing plan, domains, external messages, applications, agent hiring/payment, advertisements or social publishing were changed in this review.
 
+---
+
+## Vercel healthcare-data terms clarification — 2026-11-10
+
+- The last connected plan check (9 Nov) recorded the NotsipBook Vercel team on Hobby; the current team API read did not return a plan, so re-confirm before launch.
+- Vercel's Terms of Service last updated 19 Oct 2026 restrict Hobby to personal/non-commercial use. Hobby/trial Pro content may be used for AI model training and shared with third parties for that purpose.
+- Vercel's terms prohibit hosting HIPAA-protected health information without prior written approval. The Pro plan lists a US$350/month HIPAA BAA add-on; neither a paid plan nor BAA alone establishes compliance.
+- No patient data is intended for the current product scope, no patient data was used in this review, and no plan upgrade or production change was made.
+
+Official sources: https://vercel.com/legal/terms and https://vercel.com/docs/plans/pro-plan
+
