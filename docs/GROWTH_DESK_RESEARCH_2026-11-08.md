@@ -1133,3 +1133,11 @@ The 10–28 Nov organic calendar and three short-video scripts remain draft-only
 
 - The official exhibition page marks the 10 Nov 2026 application deadline as completed. Standard space is US$500/m² with a 9m² minimum (US$4,500); early-stage startup/shared formats are priced on request. No application, quote request or payment was made. [Official exhibitions](https://cphia.africacdc.org/exhibitions).
 
+### NHIC credential-source alignment — 2026-11-10
+
+The current NHIC public page describes a Workforce, Licensing & Equivalency portfolio that includes HWMS and Rwanda Health Council Connect (RHCC), covering the professional credential lifecycle. It also states that new digital-health systems, upgrades and integrations are submitted through the Ministry/NHIC review process for alignment, technical feasibility and standards review.
+
+**Product/partner implication:** NotsipBook must not claim to issue, certify or officially verify a clinician's licence, and must not imply that its verification gate replaces HWMS/RHCC or the Rwanda health-professional regulator. The safe discovery question is whether NotsipBook can act as a complementary professional-community access layer, using only authorised source-of-truth verification methods if approved. Any integration or data exchange would require explicit scope, governance and security review. An initial discussion/demo should use synthetic profiles and no patient or credential-document data.
+
+Sources: [NHIC overview](https://nhic.moh.gov.rw/) · [NHIC digital-health project intake](https://nhic.moh.gov.rw/project-intake/new).
+
