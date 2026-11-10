@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Heart, MessageCircle, Play, Share2 } from "lucide-react";
 import { AdaptiveVideo } from "@/components/media/adaptive-video";
+import { useAuth } from "@/components/providers/auth-provider";
 import type { PublicPost, PublicReel } from "@/lib/public-share";
 
 function formatCount(value: number) {
@@ -17,30 +18,62 @@ function formatCount(value: number) {
 }
 
 function PublicTopBar({ loginNext }: { loginNext: string }) {
+  const { user } = useAuth();
+
   return (
     <header className="flex items-center justify-between gap-3 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
       <Link href="/" className="text-lg font-black tracking-tight text-white">
         NotsipBook
       </Link>
       <div className="flex items-center gap-2">
-        <Link
-          href={`/login?next=${encodeURIComponent(loginNext)}`}
-          className="rounded-full border border-white/25 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/10"
-        >
-          Log in
-        </Link>
-        <Link
-          href={`/register?next=${encodeURIComponent(loginNext)}`}
-          className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black transition hover:bg-white/90"
-        >
-          Sign up
-        </Link>
+        {user ? (
+          <Link
+            href="/"
+            className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black transition hover:bg-white/90"
+          >
+            Open NotsipBook
+          </Link>
+        ) : (
+          <>
+            <Link
+              href={`/login?next=${encodeURIComponent(loginNext)}`}
+              className="rounded-full border border-white/25 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/10"
+            >
+              Log in
+            </Link>
+            <Link
+              href={`/register?next=${encodeURIComponent(loginNext)}`}
+              className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-black transition hover:bg-white/90"
+            >
+              Sign up
+            </Link>
+          </>
+        )}
       </div>
     </header>
   );
 }
 
 function PublicCta({ path }: { path: string }) {
+  const { user } = useAuth();
+
+  if (user) {
+    return (
+      <div className="rounded-[1.5rem] border border-white/12 bg-white/[0.06] p-4 text-center">
+        <div className="text-sm font-semibold text-white">You are signed in as @{user.username}</div>
+        <p className="mt-1 text-xs leading-relaxed text-white/60">
+          Head back to your feed to keep scrolling, follow creators, and share your own posts and reels.
+        </p>
+        <Link
+          href="/"
+          className="mt-3 block rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90"
+        >
+          Open NotsipBook
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-[1.5rem] border border-white/12 bg-white/[0.06] p-4 text-center">
       <div className="text-sm font-semibold text-white">Want to see more like this?</div>

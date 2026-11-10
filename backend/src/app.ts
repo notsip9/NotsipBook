@@ -72,6 +72,13 @@ export async function buildApp() {
       files: 1,
     },
   });
+  app.addContentTypeParser(
+    "application/octet-stream",
+    { parseAs: "buffer", bodyLimit: 8 * 1024 * 1024 },
+    (_request, body, done) => {
+      done(null, body);
+    },
+  );
   await app.register(rateLimit, {
     global: true,
     max: env.RATE_LIMIT_MAX,

@@ -498,6 +498,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
   const [transferPinSetup, setTransferPinSetup] = useState("");
   const [transferPinConfirm, setTransferPinConfirm] = useState("");
   const [sendingTransfer, setSendingTransfer] = useState(false);
+  const transferClientRequestIdRef = useRef<string | null>(null);
   const [presenceLabelClock, setPresenceLabelClock] = useState(0);
   const resolvedViewerMediaUrl = useMediaAccessUrl(viewerMediaUrl);
   const resolvedProfilePreviewUrl = useMediaAccessUrl(profilePreviewUrl);
@@ -634,6 +635,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
     setTransferPinSetup("");
     setTransferPinConfirm("");
     setSendingTransfer(false);
+    transferClientRequestIdRef.current = null;
   }, [sendMoneyOpen]);
 
   const getUserSnapshot = useCallback((userId: string) => {
@@ -2336,6 +2338,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
       return;
     }
 
+    transferClientRequestIdRef.current ??= crypto.randomUUID();
     setSendMoneyStep("pin");
   }
 
@@ -2356,6 +2359,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
     }
 
     setSendingTransfer(true);
+    const clientRequestId = (transferClientRequestIdRef.current ??= crypto.randomUUID());
     try {
       const payload = await apiFetch<{
         wallet: WalletSummaryPayload["wallet"];
@@ -2367,6 +2371,9 @@ export function ChatRoom({ chatId }: { chatId: string }) {
         message: ChatMessage | null;
       }>("/wallet/transfers/chat", {
         method: "POST",
+        headers: {
+          "Idempotency-Key": clientRequestId,
+        },
         body: {
           chatId,
           amount: transferAmount,
@@ -2382,6 +2389,7 @@ export function ChatRoom({ chatId }: { chatId: string }) {
         handleIncomingMessage(payload.message);
       }
       setSendMoneyOpen(false);
+      transferClientRequestIdRef.current = null;
       toast.success(`Payment completed: ${payload.transfer.amountNotsip} NB to @${otherMember.user.username}. FT Id ${payload.transfer.reference}.`);
       void refreshWallet();
     } catch (error) {
@@ -4505,7 +4513,10 @@ export function ChatRoom({ chatId }: { chatId: string }) {
                   step="0.01"
                   placeholder="0.00"
                   value={transferAmount}
-                  onChange={(event) => setTransferAmount(event.target.value)}
+                  onChange={(event) => {
+                    transferClientRequestIdRef.current = null;
+                    setTransferAmount(event.target.value);
+                  }}
                 />
               </div>
 

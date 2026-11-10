@@ -24,6 +24,8 @@ const IMAGE_UPLOAD_RULES: Record<UploadPurpose, { maxDimension: number; quality:
 }
 const LOSSLESS_IMAGE_TYPES = new Set(["image/gif", "image/svg+xml"])
 const PRESIGNED_UPLOAD_MIN_BYTES = 2 * 1024 * 1024
+const CHUNKED_UPLOAD_THRESHOLD_BYTES = 5 * 1024 * 1024
+const CHUNKED_UPLOAD_ATTEMPTS = 3
 const MEDIA_PROCESSING_WAIT_MS = 12_000
 const MEDIA_PROCESSING_POLL_MS = 800
 const UPLOAD_CAPABILITIES_TTL_MS = 5 * 60_000
@@ -45,10 +47,12 @@ export type MediaUploadStage =
   | "requesting_upload"
   | "uploading"
   | "uploading_to_storage"
+  | "uploading_chunk"
   | "finalizing"
   | "uploaded"
   | "processing"
   | "retrying_direct"
+  | "retrying_upload"
   | "ready"
 
 type UploadCapabilities = {
@@ -96,7 +100,7 @@ function getDefaultUploadFailureMessage(file: File, purpose: UploadPurpose) {
 function reportUploadFailure(
   error: unknown,
   input: {
-    stage: "direct" | "presigned" | "cleanup"
+    stage: "direct" | "presigned" | "chunked" | "cleanup"
     purpose: UploadPurpose
     file: File
     recovered: boolean
@@ -126,6 +130,122 @@ function isRecoverablePresignedFailure(error: unknown) {
   }
 
   return false
+}
+
+function isRetryableUploadError(error: unknown) {
+  if (error instanceof PresignedStorageUploadError) {
+    return error.status === 408 || error.status === 429 || error.status >= 500
+  }
+
+  if (error instanceof ApiError) {
+    return (
+      error.status === 0 ||
+      error.status === 408 ||
+      error.status === 429 ||
+      error.status >= 500
+    )
+  }
+
+  return isNetworkConnectionError(error)
+}
+
+async function retryUploadTask<T>(
+  task: () => Promise<T>,
+  options: UploadMediaOptions,
+  attempts = 3,
+) {
+  let lastError: unknown
+
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      return await task()
+    } catch (error) {
+      lastError = error
+      if (attempt === attempts - 1 || !isRetryableUploadError(error)) {
+        throw error
+      }
+
+      emitUploadStage(options, "retrying_upload")
+      await new Promise((resolve) => {
+        window.setTimeout(resolve, 700 * 2 ** attempt)
+      })
+    }
+  }
+
+  throw lastError
+}
+
+async function uploadViaChunkedStorage(
+  file: File,
+  purpose: UploadPurpose,
+  options: UploadMediaOptions,
+) {
+  let reservedMediaId: string | null = null
+
+  try {
+    emitUploadStage(options, "requesting_upload")
+    const init = await apiFetch<{
+      media: UploadedMedia
+      chunkSizeBytes: number
+      totalChunks: number
+    }>("/media/uploads", {
+      method: "POST",
+      body: {
+        filename: file.name,
+        contentType: getEffectiveFileType(file),
+        sizeBytes: file.size,
+        purpose,
+      },
+    })
+    reservedMediaId = init.media.id
+
+    const chunkSizeBytes =
+      init.chunkSizeBytes > 0 ? init.chunkSizeBytes : Math.max(file.size, 1)
+    const totalChunks = Math.max(1, init.totalChunks)
+
+    for (let index = 0; index < totalChunks; index += 1) {
+      const start = index * chunkSizeBytes
+      const end = Math.min(file.size, start + chunkSizeBytes)
+      const chunk = file.slice(start, end)
+
+      emitUploadStage(options, index === 0 ? "uploading_to_storage" : "uploading_chunk")
+      await retryUploadTask(
+        () =>
+          apiFetch(`/media/uploads/${init.media.id}/chunks/${index}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/octet-stream",
+            },
+            body: chunk,
+          }),
+        options,
+        CHUNKED_UPLOAD_ATTEMPTS,
+      )
+    }
+
+    emitUploadStage(options, "finalizing")
+    const completed = await retryUploadTask(
+      () =>
+        apiFetch<{ media: UploadedMedia }>(`/media/uploads/${init.media.id}/complete`, {
+          method: "POST",
+        }),
+      options,
+      2,
+    )
+    reservedMediaId = null
+    return completed.media
+  } catch (error) {
+    if (reservedMediaId) {
+      await apiFetch("/media", {
+        method: "DELETE",
+        body: {
+          mediaId: reservedMediaId,
+        },
+      }).catch(() => undefined)
+    }
+
+    throw error
+  }
 }
 
 function normalizeFinalUploadError(
@@ -319,6 +439,8 @@ export function getMediaUploadStageLabel(stage: MediaUploadStage) {
       return "Uploading media..."
     case "uploading_to_storage":
       return "Uploading securely..."
+    case "uploading_chunk":
+      return "Uploading in parts..."
     case "finalizing":
       return "Finishing the upload..."
     case "uploaded":
@@ -327,6 +449,8 @@ export function getMediaUploadStageLabel(stage: MediaUploadStage) {
       return "Preparing playback..."
     case "retrying_direct":
       return "Trying another upload method..."
+    case "retrying_upload":
+      return "Connection hiccup. Retrying..."
     case "ready":
       return "Media ready."
   }
@@ -354,16 +478,19 @@ export async function uploadMediaFileWithDetails(file: File, purpose: UploadPurp
   const uploadViaApi = async () => {
     directAttempted = true
     emitUploadStage(options, "uploading")
-    const body = new FormData()
-    body.append("purpose", purpose)
-    body.append("file", preparedFile)
 
-    const payload = await apiFetch<{ media: UploadedMedia }>("/media/upload", {
-      method: "POST",
-      body,
-    })
+    return retryUploadTask(async () => {
+      const body = new FormData()
+      body.append("purpose", purpose)
+      body.append("file", preparedFile)
 
-    return payload.media
+      const payload = await apiFetch<{ media: UploadedMedia }>("/media/upload", {
+        method: "POST",
+        body,
+      })
+
+      return payload.media
+    }, options, 2)
   }
 
   const uploadViaPresignedStorage = async () => {
@@ -386,16 +513,18 @@ export async function uploadMediaFileWithDetails(file: File, purpose: UploadPurp
       reservedMediaId = presigned.media.id
 
       emitUploadStage(options, "uploading_to_storage")
-      const response = await fetch(presigned.uploadUrl, {
-        method: "PUT",
-        headers: {
-          "content-type": getEffectiveFileType(preparedFile),
-        },
-        body: preparedFile,
-      })
-      if (!response.ok) {
-        throw new PresignedStorageUploadError(response.status)
-      }
+      await retryUploadTask(async () => {
+        const response = await fetch(presigned.uploadUrl, {
+          method: "PUT",
+          headers: {
+            "content-type": getEffectiveFileType(preparedFile),
+          },
+          body: preparedFile,
+        })
+        if (!response.ok) {
+          throw new PresignedStorageUploadError(response.status)
+        }
+      }, options, 3)
 
       emitUploadStage(options, "finalizing")
       const completed = await apiFetch<{ media: UploadedMedia }>("/media/complete", {
@@ -472,6 +601,26 @@ export async function uploadMediaFileWithDetails(file: File, purpose: UploadPurp
 
     emitUploadStage(options, "ready")
     return result(media.publicUrl)
+  }
+
+  if (preparedFile.size > CHUNKED_UPLOAD_THRESHOLD_BYTES) {
+    try {
+      return await resolveBestMediaUrl(await uploadViaChunkedStorage(preparedFile, purpose, options))
+    } catch (error) {
+      const chunkedEndpointUnsupported =
+        error instanceof ApiError && [404, 405, 501].includes(error.status)
+
+      reportUploadFailure(error, {
+        stage: "chunked",
+        purpose,
+        file: preparedFile,
+        recovered: chunkedEndpointUnsupported,
+      })
+
+      if (!chunkedEndpointUnsupported) {
+        throw normalizeFinalUploadError(error, preparedFile, purpose, options)
+      }
+    }
   }
 
   if (!canUsePresigned) {

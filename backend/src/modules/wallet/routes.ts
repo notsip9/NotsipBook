@@ -26,6 +26,17 @@ const unlockSchema = z.object({
   pin: z.string(),
 });
 
+function readIdempotencyKey(request: { headers: Record<string, string | string[] | undefined> }) {
+  const raw = request.headers["idempotency-key"];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (typeof value !== "string") {
+    return undefined;
+  }
+
+  const trimmed = value.trim().slice(0, 120);
+  return trimmed.length >= 8 ? trimmed : undefined;
+}
+
 const walletPinRateLimit = {
   max: 10,
   timeWindow: "1 minute",
@@ -109,10 +120,7 @@ const walletRoutes: FastifyPluginAsync = async (fastify) => {
         chatId: body.chatId,
         amount: body.amount,
         pin: body.pin,
-        clientRequestId:
-          typeof request.headers["idempotency-key"] === "string"
-            ? request.headers["idempotency-key"].trim().slice(0, 120)
-            : null,
+        clientRequestId: readIdempotencyKey(request),
       });
 
       const materialized = await materializeWalletTransferMessage(fastify.prisma, result.transfer.id, fastify.io);
