@@ -1,10 +1,26 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-11-08 13:18 Kigali (growth opportunity refresh and read-only project review).
+Last updated: 2026-11-10 09:59 Kigali (live production inspection and QA refresh).
 
-> **Current authoritative evidence:** [Production QA Status — 2026-11-08](operations/QA_STATUS_2026-11-08.md). This snapshot supersedes the 2026-11-07 top-state. Older sections below are retained as historical evidence; use the dated QA reports and live provider observations where they conflict.
+> **Current authoritative evidence:** [Production QA Status — 2026-11-10](operations/QA_STATUS_2026-11-10.md). The 10 November snapshot supersedes prior top-state summaries; older dated sections are retained as historical evidence.
 
-## Current state — 2026-11-08
+## Current state — 2026-11-10
+
+- **Authoritative live snapshot:** [Production QA Status — 2026-11-10](operations/QA_STATUS_2026-11-10.md). This section supersedes the 8 November snapshot; older dated sections remain historical.
+- Source of truth: private `notsip9/NotsipBook`, `main` at `f3e0977656013dc3165712ee645c4382eb31ca36`. New Vercel production deployment [dpl_5S9fPNaxiwjiZne1ZDmZ2fqGT8te](https://vercel.com/notsipbook/notsipbook/5S9fPNaxiwjiZne1ZDmZ2fqGT8te) is READY on that exact SHA.
+- Canonical `notsipbook.vercel.app` is verified on the new Vercel project and exact deployment alias inventory. The old Vercel project remains present, but its exact domain inventory is empty and exact canonical-domain lookup returns not found. Do not delete it before all release gates pass and founder confirmation.
+- Canonical HTTP checks: root, registration, manifest, `/api/health`, platform runtime, anonymous session, and Socket.IO polling handshake returned 200. Invalid public post/reel share IDs returned 404 as expected. Mobile viewport allows browser zoom.
+- `/api/health` reports API `ok`, PostgreSQL `ready`, Redis `ready` with `SET` probe, and TURN configured. Anonymous session returns one STUN entry only and no TURN authentication fields. Authenticated ICE, TURN rotation/revocation, and real two-device calls remain unverified.
+- Current-main CI run [42774222072](https://github.com/notsip9/NotsipBook/actions/runs/42774222072) passed install, Prisma generation, migrations, unit tests, source validation, production dependency audit, and production build. Keep issue #26 open for the remaining security/call evidence.
+- **Production release-control gap:** Vercel deployment became READY at 07:18:33 UTC, before exact-main CI completed at 07:21:13 UTC. GitHub branch API reports `main.protected=false`; branch-protection read returned 403 and ruleset read returned 403 due plan restriction. Current audit passed, but successful audit/build are not demonstrably required before production promotion. Do not bypass the audit.
+- Vercel runtime-error aggregation returned no errors in the last 24 hours; warning/error/fatal runtime logs returned no entries in the last 30 minutes. These limited Vercel windows do not establish zero backend errors.
+- Direct Railway identity, environment/service status, metrics, HTTP request/5xx/latency data, and logs all require interactive input in this scheduled non-interactive run. The proxied health result is not a substitute for direct Railway verification. Current 5xx rate, p95/p99, API/PostgreSQL/Redis direct state, and media-volume integrity remain unverified.
+- Historical 2026-10-13 baseline of 169/6,909 5xx (2.45%) remains unresolved. Media issue #6 remains open: reel-media `ENOENT`, durable object integrity, authenticated upload/playback/range seeking, and large-video performance were not verified. No media rows, files, objects, volumes, or production data were changed.
+- Runtime reports posts, reels, statuses, messaging, voice, calls, wallet, communities, and operations enabled. This is feature-flag evidence, not authenticated end-to-end verification. Wallet issue #36 was closed after earlier disposable-account root/status checks returned 200; PIN, funded transfer, fee, and ledger invariants remain unverified.
+- Vercel billing query for 1–10 November returned `costs_not_found`; this is unavailable cost evidence, not zero spend. Railway costs are unavailable. Gmail support access required interactive authorization; no complaints or customer replies were handled.
+- No production configuration, credentials, database records, media, volumes, billing, or external customer communications were changed in this inspection.
+
+## Prior state — 2026-11-08 (historical)
 
 - Source of truth: `notsip9/NotsipBook`, `main` at `8a7fbb7c5cc8296a72ba58f1e41e0eea307190b9`.
 - Exact-main GitHub Actions run [42393190291](https://github.com/notsip9/NotsipBook/actions/runs/42393190291) completed successfully: `Validate, Test, Build` passed, including production dependency audit and production build. Commit statuses for this SHA report Vercel and Railway API success.
