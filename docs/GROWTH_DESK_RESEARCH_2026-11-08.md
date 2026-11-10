@@ -997,3 +997,124 @@ The current Google for Startups Cloud FAQ explicitly says it cannot accept busin
 
 ### Fly.io pricing correction — 9 Nov 2026
 The current Fly.io pricing page (effective 1 Oct 2026) lists shared-cpu-1x 256 MB at US$2.19/month, shared-cpu-2x 512 MB at US$4.39/month, and shared-cpu-4x 1 GB at US$8.78/month. Africa public egress is US$0.12/GB and provisioned volumes are US$0.15/GB-month. Earlier 512 MB/1 GB figures and the unverified Managed Postgres example should not be reused.
+
+---
+
+## Growth operations refresh — 2026-11-10 11:56 Africa/Kigali
+
+### Current opportunity decisions and corrections
+
+| Opportunity | Verified status, eligibility and funding type | NotsipBook decision |
+|---|---|---|
+| **Startup Braga — Global Health Accelerator 2026/27** | Applications close **23 Nov 2026, 23:59 WET** (24 Nov, 01:59 Kigali). Programme runs Dec 2026–May 2027; four in-person bootcamps in Braga and three online. Official FAQ says participation is cost- and equity-free. Early/mid-stage, bootstrapped or seed-stage startups; at least proof of concept plus evidence of market fit/validation; preferably incorporated by programme start. C-suite presence required; 75% bootcamp attendance is required to be eligible for final Demo Day prizes. Final prize amount and travel/accommodation support are not published. | **Top deadline.** Product functionality alone is not market validation. Apply only if the founder can document real discovery/validation evidence, confirm Rwanda eligibility and legal-entity timing, and realistically attend four Braga bootcamps. No application submitted. [Programme](https://www.globalhealthaccelerator.com/) · [Application](https://startupbrag.acceleratorapp.co/apply/program/global-health-accelerator-2026-2027) |
+| **UNDP timbuktoo HealthTech LaunchPad — Cohort 2** | Rolling applications; Cohort 2 starts December 2026. Cohort 1 is closed; new applications are being considered for Cohort 2 onward. Pan-African; working prototype/MVP, committed founding team, defined healthcare problem and scale potential. Up to 12 months of incubation (three-month core curriculum, then self-paced progression), matched to an accredited ESO; virtual/cross-border support where no local ESO is available. Hybrid format. Travel is not automatically covered. No guaranteed grant, investment or accelerator place; no application fee is displayed. | **Best Africa-focused route.** Confirm founding-team commitment, product status, legal entity and actual problem evidence before submission. [Official call](https://www.undp.org/rwanda/blog/call-applications-pan-african-timbukkoo-launchpad-healthtech-startups) · [Application](https://airtable.com/appYbpSCCV1VosC1M/pagMQfKHj9mIYPFyN/form) |
+| **Africa Health-Tech Accelerator 2026** | The programme website still displays an “Apply Now” link, but the actual application route says **“Sorry, the application has been closed.”** Published timeline shows the open call ran April–June and the accelerator runs August–December 2026. The site describes a six-month programme, minimum two founders, MVP, 80% session attendance, seed funding and “equity-free/funded” support, but no grant amount is published. | **Not currently open.** Do not apply through the stale homepage banner; monitor only for a future cycle. [Programme](https://accelerator.africahealthexcon.com/) · [Closed application status](https://accelerator.africahealthexcon.com/apply) |
+| **Hanga Venture Ignite (RISA/RDAP)** | Official Innovate Rwanda page says **Applications not open**. Rwanda-registered startup required, generally under five years old. Tier 1: total revenue under US$10,000 and ideation-stage concept; no fully developed product required. Tier 2: initial revenue and annual revenue not above US$50,000, plus MVP. Current grant amounts and next call date are not published. | **Watchlist, not actionable now.** A working pre-revenue MVP sits between the published tier descriptions; ask RISA for a written stage-fit clarification before a future call. [Official programme/status](https://innovaterwanda.rw/en/programs/4) |
+| **RISA Hanga Hubs** | Ongoing support across seven districts; the published curriculum is a nine-month, full-time programme. No current intake date or participation fee is published. | Possible local incubation/mentorship route, but time and location may be impractical alongside medical studies. Ask about flexible participation and costs before applying. [Official programme](https://www.risa.gov.rw/projects/hanga-hubs) |
+| **UNICEF Femtech Ventures 2.0** | Deadline **11 Nov 2026**; up to **US$100,000 equity-free** plus 12 months' technical mentorship. Requires a private for-profit company registered in a UNICEF programme country, open-source frontier-tech solution, functional prototype and initial testing, and measurable public real-time data. The call is specifically for health, wellbeing and sexual/reproductive-health outcomes for women and girls. | **Not a fit for the current NotsipBook proposition.** Do not artificially reposition the product or commit to open-sourcing the platform just to pursue this call. [Official call](https://www.unicefventurefund.org/call/funding-femtech-solutions-second-edition) |
+| **CPHIA 2026 exhibition** | Exhibitor deadline listed as **10 Nov 2026**. Standard booth is US$500/m² with a 9m² minimum (US$4,500); early-stage pricing is available on request. Travel and attendance are separate. | **Do not book or pay.** No written subsidised quote or sponsor support has been obtained. [Official exhibitions](https://cphia.africacdc.org/exhibitions) · [FAQ/pricing](https://cphia.africacdc.org/faq) |
+| **MIT Solve 2027 Global Health Challenge** | Closed 6 Nov 2026. | No application submitted; monitor next cycle only. [Official challenge](https://solve.mit.edu/challenges/2027-global-health-challenge) |
+| **EF Hult Prize 2026/27** | Current registration material describes teams of 2–4 currently enrolled students and an age threshold of 18 by 28 Feb 2027. The official help/terms material still contains stale cycle dates; a reliable 2026/27 submission deadline was not verified. The US$1m top prize is milestone-based seed funding, not an unconditional grant; current terms should be confirmed because prior competition terms included a warrant. | Conditional only if a fully eligible student team exists. Do not present 28 Feb 2027 as the application deadline or promise equity-free funding. [Official registration](https://www.hultprize.org/register) · [Competition guidance](https://ask.hultprize.org/getting-started-with-your-application/completing-your-application) |
+
+**Cash-grant conclusion:** No open, no-fee direct cash grant with clearly verified eligibility for NotsipBook's current pre-launch professional-community model was identified in this refresh. Startup Braga is cost/equity-free acceleration with unspecified final prizes; timbuktoo is incubation and investment-readiness support, not guaranteed cash. UNICEF Femtech is a real near-term equity-free award but does not fit the current product use case.
+
+### Cloud-credit corrections — 10 Nov
+
+| Provider | Current official offer and eligibility | Decision / link |
+|---|---|---|
+| **AWS Activate** | Founders: up to US$5,000, starting at US$1,000, for bootstrapped/self-funded startups. Portfolio: up to US$200,000 with an Activate Provider organisation ID. Current eligibility: pre-Series B, founded within 10 years, AWS account on Paid Tier, and new to Activate credits or requesting more than previously received. | **Priority to assess.** Credits are not cash; account usage beyond credits is billable. [Official credits/application](https://aws.amazon.com/startups/credits/) |
+| **Microsoft for Startups** | Up to US$150,000 in Azure credits over time. Current FAQ describes credits available after approval, up to US$5,000 through business verification, then additional credits unlocked by sustained Azure service adoption/usage. A startup can apply while already using another cloud; no full migration is required. | **Priority to assess.** Do not create unnecessary Azure workloads merely to unlock credits. [Official programme](https://www.microsoft.com/en-us/startups) |
+| **Google for Startups Cloud** | **Correction to the prior note:** the current official FAQ reviewed on 10 Nov does not state a general regulated-industry exclusion. Start tier is for digital-native startups with a working MVP, clear business model and plans to seek venture funding soon; the application requires an 18-character billing account ID and matching public website/business-email/billing domains. The FAQ directs stealth founders to contact support. | Do not state that HealthTech is categorically excluded. Ask Google support about the pre-launch/public-domain requirement and health-sector fit before applying. [Official FAQ](https://cloud.google.com/startup/faq) |
+| **Cloudflare for Startups** | Tier 3 advertises US$10,000 for bootstrapped/self-funded startups under US$1m raised. However, the same page's general eligibility checklist also says funded within the last 12 months, public website, active public social presence, first-time applicant, for-profit and domain-matching business email. | **Clarify the apparent conflict** before spending time on an application. [Official programme](https://www.cloudflare.com/startups/) |
+| **Vercel for Startups** | Up to US$30,000 in Flexible Commitment Amount and Enterprise-tier access. Current public page offers an interest form asking for name, work email, company size, website, country and how Vercel can help; it does not publish a guaranteed award or detailed eligibility checklist. | Ask the startup team for eligibility; do not assume approval or a partner referral is mandatory. [Official programme](https://vercel.com/startups) |
+| **Fly.io for Startups** | Up to US$15,000 usage credits. Official FAQ requires Seed or Series A backing by a VC firm or accelerator; Fly may verify the backing. Credits expire after one year. | **Not a current bootstrapped route** unless qualifying backing is obtained. [Official programme](https://fly.io/startups/) |
+| **DigitalOcean Startups** | DigitalOcean's legal page says the old Hatch programme is no longer active and has been replaced by DigitalOcean Startups. The public welcome kit lists partner perks and support benefits (including up to 15 months of Standard support and third-party discounts), but does not publish a direct compute-credit award on that page. | Do not apply to outdated Hatch terms or budget historical US$100k Hatch credits. Treat Startups as a perks/support route, not a guaranteed hosting grant. [Current Startups welcome kit](https://www.digitalocean.com/startups/welcome-kit) · [Hatch discontinued notice](https://www.digitalocean.com/legal/hatch-terms-of-service) |
+| **Oracle Startup Growth Engine** | Announced 15 Oct 2026 for high-growth, venture-backed technology companies. Eligible companies may receive one-year no-cost OPN membership, OCI credits or technical/business assessments, engineering guidance and go-to-market support; no credit amount or open application deadline is published. | **Later-stage watchlist**, not an immediate fit for an unfunded pre-launch team. [Official announcement](https://www.oracle.com/pl/news/announcement/oracle-expands-oracle-partner-network-with-startup-growth-engine-2026-10-15/) |
+
+### Low-cost hosting — current published entry prices
+
+| Provider | Entry price | Important limitation |
+|---|---:|---|
+| Railway Hobby | US$5/month, includes US$5 usage | Extra resource consumption is billed. |
+| Railway Pro | US$20/month, includes US$20 usage | CPU/RAM/egress/volume use can exceed allowance. |
+| Vercel Pro | US$20/month, includes US$20 usage credit and one deploying seat | Extra seats/usage can add cost. |
+| DigitalOcean Droplet | US$4/month (512 MiB); US$6 (1 GiB); US$12 (2 GiB); US$24 (4 GiB) | Self-managed; backups, database, Redis, object storage and operations are extra. |
+| Fly.io shared CPU | US$2.19/month (256 MiB); US$4.39 (512 MiB); US$8.78 (1 GiB) | Storage/egress separate; Africa egress US$0.12/GB; managed Postgres starts at US$38/month. |
+
+Official prices: [Railway](https://docs.railway.com/pricing/plans) · [Vercel Pro](https://vercel.com/docs/plans/pro-plan) · [DigitalOcean Droplets](https://www.digitalocean.com/pricing/droplets) · [Fly.io pricing](https://fly.io/pricing/).
+
+**Hosting decision:** Do not migrate NotsipBook to a tiny VPS because of a headline price. The product needs API, PostgreSQL, Redis, durable media, backups, observability and reliable uploads; a 256–512 MiB VM is not a complete production stack. Preserve the current architecture while reliability work continues.
+
+**Vercel terms:** The last connected account-plan check (9 Nov) recorded the NotsipBook team on Hobby; this run re-confirmed project ownership/deployments but the team API did not return a plan. Vercel's 19 Oct 2026 terms restrict Hobby to personal/non-commercial use and allow Hobby/trial Pro content to be used for AI model training and shared with third parties for that purpose. Vercel's terms also prohibit hosting HIPAA-protected health information without prior written approval. No upgrade or migration was made. [Official terms](https://vercel.com/legal/terms).
+
+### Institutional and technical partner update
+
+- **NHIC:** [guided-visit route](https://nhic.moh.gov.rw/) and [formal project intake](https://nhic.moh.gov.rw/project-intake/new). Ask whether a non-EMR professional collaboration/learning layer falls within its review scope; do not propose patient-record integration.
+- **HTHA Standards and Interoperability Lab (SIL):** HELINA-led and hosted by HealthTech Hub Africa; supports HL7 FHIR, IHE and OpenHIE standards training, a regional sandbox and technical validation. [Official SIL](https://thehealthtech.org/sil/). Ask whether a non-EMR professional platform with no patient-data exchange is within scope before proposing a sandbox test.
+- **RHIA:** national digital-health informatics professional body; supports OpenHIE, HL7/FHIR, governance and workforce capacity. [Official organisation](https://rhia.rw/about-us/).
+- **UGHE Innovation Center / CTLT:** potential academic usability and professional-learning discovery routes. Use synthetic accounts and fictional content only. [Innovation Center](https://ughe.org/innovation-center/) · [CTLT](https://ughe.org/center-for-transformative-learning-technologies-ctlt/).
+- **Rwanda Medical Association:** possible clinician workflow discovery route, not an endorsement. [Official site](https://rma.rw/).
+- **Health Builders:** has existing Rwanda primary-care/cEMR/eBuzima work; explore only complementary professional collaboration or workforce-learning needs, not another EMR. [Official site](https://www.healthbuilders.org/).
+
+No NotsipBook-specific hospital pilot, NGO partnership, institutional endorsement, regulatory approval or clinical outcome was verified.
+
+### Investor pipeline — no contact made
+
+- **Norrsken Africa Seed:** pre-seed/seed, US$100k–US$250k; strongest stage-fit investor to assess after problem validation and a clear commercial model. [Official fund](https://www.norrskenafricaseed.vc/).
+- **Africa Health Ventures:** Pan-African healthcare seed fund; explicitly prioritises scale, not pilots. The current pre-launch stage is premature for a formal investment ask. [Official fund/application](https://africahealthventures.com/).
+- **Seedstars Africa Ventures:** US$250k–US$2m initial investments; better after revenue and demonstrated growth. [Official fund](https://www.seedstars.com/funds/africa-ventures/).
+- **Launch Africa:** later-stage watchlist; its published preference includes approximately US$25k net MRR, 10%+ monthly growth and commercial pilots. [Official criteria](https://www.launchafrica.vc/faqs).
+
+### New nonbinding outreach drafts — not sent
+
+**HTHA Standards and Interoperability Lab — scope inquiry**
+
+Subject: Scope question — non-EMR professional collaboration platform
+
+Hello HTHA/SIL team,
+
+NotsipBook is a working, pre-launch professional community for clinicians, medical students and health organisations. Its current focus is professional identity, collaboration, referral coordination and learning; it is not being presented as an EMR or patient-record exchange system.
+
+We are interested in understanding whether the SIL's standards training or Community of Practice could be relevant to a professional platform that may not currently exchange clinical records. Could you advise whether a non-EMR use case is within scope and what technical evidence would be expected before any sandbox discussion?
+
+Any initial demonstration would use synthetic profiles and fictional content only.
+
+Thank you.
+
+**RISA Hanga Hubs — flexible participation inquiry**
+
+Subject: Hanga Hubs — current intake, time commitment and participation cost
+
+Hello RISA/Hanga Hubs team,
+
+I am reviewing whether Hanga Hubs could be appropriate support for NotsipBook, a working, pre-launch technology product being developed in Rwanda.
+
+The public programme description refers to a nine-month full-time curriculum across seven district hubs. Could you confirm whether a current or upcoming intake is accepting external MVP-stage startups, whether part-time/remote participation is possible, and whether any participation fees or other costs apply?
+
+I would also appreciate guidance on geographic eligibility and whether a working pre-revenue MVP can enter at the appropriate stage.
+
+Kind regards.
+
+**Startup Braga — follow-up clarification**
+
+Subject: Rwanda eligibility and market-validation evidence — Global Health Accelerator 2026/27
+
+Hello Startup Braga team,
+
+NotsipBook is a working, pre-public-launch professional community platform for clinicians, medical students and health organisations. We are assessing the Global Health Accelerator and want to avoid overstating validation.
+
+Could you confirm whether a Rwanda-based startup is eligible, what documentary evidence is sufficient for the market-fit/validation requirement, and whether any travel or accommodation support is available for the four in-person bootcamps in Braga?
+
+Thank you.
+
+All drafts remain nonbinding and require founder approval of recipient, exact wording and timing. No messages were sent.
+
+### Recruitment and campaign status
+
+The existing ambassador expression-of-interest brief and 11 application questions remain draft-only. No employment, compensation, commission, equity or access is promised. Do not collect IDs, health data, bank details, passwords, CVs, voice notes or patient information at the EOI stage. The public careers form's optional resume/voice-note URL fields still require founder review before further promotion.
+
+The 10–28 Nov organic calendar and three short-video scripts remain draft-only. Use synthetic accounts, clearly label development-build footage, avoid patient information, institutional logos, unverified metrics, testimonials or claims, and state that NotsipBook is pre-launch.
+
+**Publishing check — 10 Nov 2026:** vidIQ returned zero connected YouTube channels and zero Instagram accounts. No Facebook publishing connector is available. No content was published or scheduled.
+
+
