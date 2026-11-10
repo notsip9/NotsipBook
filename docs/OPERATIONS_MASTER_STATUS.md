@@ -457,3 +457,47 @@ No production configuration, deployment, database, wallet, payment, media, volum
 6. Resolve Vercel Hobby commercial-use suitability before commercial launch. Keep old project intact and do not change domains or production infrastructure.
 
 No external applications, messages, candidate contacts, offers, hiring, payments, advertising, publication, domain changes, hosting migration or production changes were made in this review.
+
+---
+
+## Daily growth and operations review — 2026-11-10 11:56 Africa/Kigali
+
+### Current source and deployment
+
+- Latest main commit: `8974ceaeaa4fdf3993b57c030ce490793e5809c3` (PR #51).
+- PR #51 is merged. It adds 4 MB resumable chunks for uploads over 5 MB, retry handling for recoverable direct/presigned upload steps, idempotency keys for chat transfers, stops forwarding a null client request ID, and prevents login/register redirects based on cookie presence alone.
+- Latest Vercel production deployment: `dpl_7Uns9Moz98XD7CpRzT2fnEVfHgh7`, state READY, target production, source SHA matches current main `8974ceae`.
+- Exact deployment alias inventory includes `notsipbook.vercel.app`; project domain inventory also includes the canonical domain. The current production deployment is therefore verified on the new project.
+- Vercel project metadata still reports `live:false` even though its latest deployment is READY/production and the canonical alias is attached. Treat the exact deployment and alias records as serving evidence; do not treat the `live` metadata field alone as an outage.
+- Vercel runtime-error aggregation returned no runtime errors for the last 24 hours. This does not prove zero backend errors or complete application health.
+- GitHub combined statuses for current main show Vercel success and Railway API success. The workflow-runs lookup returned no GitHub Actions run for exact SHA `8974ceae`; do not claim a full GitHub Actions audit/build pass on this commit. The last explicitly confirmed full CI run was on the preceding main candidate `f3e0977`.
+
+### Open product, security and financial blockers
+
+- **Issue #26 — production security release gate remains open.** Anonymous session sanitisation and dependency audit/build were previously checked on an earlier candidate; authenticated calling and a real two-device call remain unverified. No new authenticated call was run in this review.
+- **Issue #6 — media latency and durable storage remains open.** PR #51 improves chunked upload/retry paths, but no fresh end-to-end upload, publish, playback, byte-range, durable-object or large-video latency test was run. Preserve all existing media.
+- **Issue #45 — treasury configuration remains open.** If `PLATFORM_TREASURY_USER_ID` is absent, code may debit the 0.1% platform fee without a treasury credit/ledger entry. Production variable state remains unknown. No wallet transfer or real-money test was performed.
+- **PR #44 — MTN MoMo explicit enable flag remains open/draft/unmerged.** Do not enable collections until production flag/credentials, callback security and reconciliation are verified and approved. No MTN request or real-money test was performed.
+- **Railway direct read-only inspection remains blocked** by an interactive-input requirement. Current service config, environment variables, CPU/RAM/disk/network metrics, HTTP error rates, deploy/runtime logs, volumes, backups and actual bill remain unverified.
+- Vercel billing returned `costs_not_found`; this is unavailable billing evidence, not proof of zero spend.
+- Last connected plan read (9 Nov) recorded the NotsipBook Vercel team on Hobby; the current team metadata read did not return plan details. Reconfirm before any commercial launch. Vercel Hobby terms restrict use to personal/non-commercial activity.
+
+### Connected publishing accounts
+
+- vidIQ YouTube connection: zero channels.
+- vidIQ Instagram connection: zero accounts.
+- No Facebook publishing connector is exposed.
+- No content was published or scheduled.
+
+### Next actions
+
+1. Assess Startup Braga's market-validation evidence, Rwanda eligibility, legal-entity timing and four in-person travel requirements before its 23 Nov deadline; prepare timbuktoo Cohort 2 in parallel.
+2. Ask NHIC for scope/guided-visit guidance and HTHA SIL whether a non-EMR professional platform is within its standards/sandbox scope.
+3. Correct the Vercel Hobby commercial-use mismatch before any commercial launch; no plan change without founder approval.
+4. Restore authorized Railway reads; inspect service, database, Redis, storage, backups, metrics and costs read-only.
+5. Complete authenticated login/session, two-device calls, media upload/playback/range, voice and wallet tests using synthetic accounts only.
+6. Resolve issue #45 and review PR #44 with founder/finance approval before any payment enablement.
+7. Keep the old Vercel project intact until the full release gate passes and the founder confirms retirement.
+
+No production configuration, credentials, database, media, volumes, billing plan, domains, external messages, applications, agent hiring/payment, advertisements or social publishing were changed in this review.
+
