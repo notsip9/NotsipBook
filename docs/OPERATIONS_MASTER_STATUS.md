@@ -1,5 +1,28 @@
 # NotsipBook Operations Master Status
 
+Last updated: 2026-11-11.
+
+## Current state — 2026-11-11
+
+- Main is 8974ceaeaa4fdf3993b57c030ce490793e5809c3. PR #51 added resumable uploads, retry handling, transfer idempotency and auth CTA fixes.
+- Vercel production deployment dpl_7Uns9Moz98XD7CpRzT2fnEVfHgh7 is READY on exact main SHA 8974ceae. Canonical notsipbook.vercel.app is verified on the new project and present in its production alias inventory. Old project remains, but its exact domain inventory is empty; do not delete without founder confirmation.
+- New-project metadata still reports live:false and points to a preview as latestDeployment, while the deployment list confirms a READY production target. Treat this as a provider metadata discrepancy.
+- Vercel team metadata did not expose the plan; prior snapshot recorded Hobby. Re-check plan and billing before commercial use. No upgrade or migration was made.
+- Combined main status reports Vercel success and Railway API success. Workflow-runs lookup returned no Actions run for exact SHA 8974ceae; do not claim exact-head CI/audit/build completion.
+- Direct Railway status, environment inventory, service list and 24-hour health calls returned "User input required". Direct services, Postgres/Redis, logs, metrics, volumes, backups and Railway billing remain unverified.
+- Open blockers: issue #6 (media integrity/performance); issue #26 (authenticated ICE and two-device calls); issue #45 (treasury fee/ledger configuration); PR #44 (MTN MoMo flag, draft/unmerged); PR #55 (release-gate hardening, open).
+- PR #40 is 46 commits ahead and 9 behind main. Do not merge without reconciliation; a clean refresh is proposed separately.
+- Growth priorities: Global Health Accelerator deadline 23 Nov 2026; timbuktoo HealthTech LaunchPad rolling for December Cohort 2; Hult Prize conditional with a published 10% warrant; Villgro primary-care call excludes Rwanda and software-only products; D-Prize is not a fit.
+- No clearly eligible open direct cash grant was verified for the current stage. AWS Activate and Microsoft for Startups are first credit routes to assess; Cloudflare eligibility is internally inconsistent; Google Cloud's main page excludes regulated sectors and says unfunded stealth founders should wait until launch.
+- NHIC, HTHA SIL, RHIA and UGHE are discovery routes only. No NotsipBook pilot, endorsement or NGO partnership is confirmed.
+- Publishing check (11 Nov): zero connected YouTube channels, zero social accounts and zero scheduled/draft posts; no Facebook publishing connector. Nothing was published.
+- Commercial release remains HOLD. No applications, messages, offers, payments, ads, hosting changes or production modifications occurred.
+- Detailed pack: [Growth Desk Research — 2026-11-11](GROWTH_DESK_RESEARCH_2026-11-11.md).
+
+---
+
+## Prior master status (retained as historical evidence)
+
 Last updated: 2026-11-07 (live QA run 13:44–13:53 UTC).
 
 > **Current authoritative evidence:** [Production QA Status — 2026-11-07](operations/QA_STATUS_2026-11-07.md). The sections below are retained as history; where they conflict with the QA report, the QA report and live probes win.
