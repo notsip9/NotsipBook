@@ -79,3 +79,298 @@ No formal NotsipBook-specific hospital pilot call, approved pilot, endorsement o
 | **Rwanda Medical Association (RMA)** | [Official site](https://rma.rw/) | Clinician discovery about professional identity, communication, referral coordination and learning needs. No formal pilot call found. |
 
 **Recommended sequence:** NHIC scope/guided-visit inquiry → HTHA SIL/RHIA governance discussion → UGHE synthetic-data usability discovery → clinician workflow feedback → consider a formally scoped pilot only after security, privacy, governance and institutional approval.
+
+## 6. Investor shortlist
+
+| Investor | Published thesis / terms | Stage assessment |
+|---|---|---|
+| **Norrsken Africa Seed** | Independent African tech fund; pre-seed and seed, **US$100k–US$250k**. Its official portfolio page lists a Rwanda healthtech investment. No public deadline or fee schedule found. | **Best first investor to assess after validation.** [Official fund](https://www.norrskenafricaseed.vc/) |
+| **Africa Health Ventures** | Pan-African healthcare seed fund; explicitly says "scale, not pilots." No public ticket range or deadline displayed on the reviewed page. | Relevant sector, but first assemble evidence of scalable demand and repeatable business model. [For founders](https://africahealthventures.com/) |
+| **Seedstars Africa Ventures** | Early-stage capital **US$250k–US$2m**; official page says it looks for post-revenue companies with demonstrated growth. No accelerator prerequisite. | Later-stage prospect after revenue and growth evidence. [Official fund / apply](https://www.seedstars.com/funds/africa-ventures/) |
+
+No investor was contacted. No fundraising ask, valuation, round size, return promise or binding term is proposed.
+
+## 7. Nonbinding outreach drafts — not sent
+
+### A. Startup Braga — eligibility, validation and travel inquiry
+
+**Subject:** Rwanda-based HealthTech startup — eligibility and participation questions
+
+Hello Global Health Accelerator team,
+
+NotsipBook is a working, pre-public-launch professional community platform being developed for clinicians, medical students and health organisations. Its focus is professional identity, collaboration, communication, referral coordination and learning; it is not an electronic medical record or patient-record system.
+
+We are assessing the 2026–2027 Global Health Accelerator and would appreciate clarification on three points before applying:
+
+1. Are Rwanda-based or other African startups eligible where no country restriction is listed?
+2. What evidence is sufficient for the proof-of-concept and market-validation requirement for a pre-public-launch platform that has not yet claimed commercial pilots or public-user traction?
+3. Are travel, accommodation or participation costs for the four in-person Braga bootcamps ever supported?
+
+We can demonstrate current workflows using synthetic accounts and dummy content only. We do not claim hospital adoption, regulatory endorsement or clinical outcomes.
+
+Thank you for clarifying the programme's fit.
+
+### B. UNDP timbuktoo — Cohort 2 fit inquiry / application narrative
+
+**Subject:** timbuktoo HealthTech LaunchPad — NotsipBook Cohort 2 fit
+
+Hello timbuktoo HealthTech LaunchPad team,
+
+NotsipBook is a working, pre-public-launch platform designed as a verification-gated professional community for clinicians, medical students and health organisations in African healthcare markets.
+
+The product is focused on professional identity, professional communication, collaboration, referral coordination and learning. It is not intended to replace national health-information systems or store patient records as part of the proposed initial discovery work.
+
+We are interested in the December 2026 Cohort 2 pathway and would value guidance on how a professional-community and collaboration platform should define its healthcare challenge and validation evidence for the application.
+
+A demonstration can use synthetic profiles and dummy content only. We will distinguish completed product functionality from any market validation, institutional adoption or outcomes that have not yet been evidenced.
+
+Thank you.
+
+### C. NHIC — guided visit and project-scope inquiry
+
+**Subject:** Request for guidance on professional collaboration platform scope
+
+Hello NHIC team,
+
+We are developing NotsipBook, a pre-public-launch professional community platform for clinicians, medical students and health organisations. We would like to understand whether a professional identity, collaboration and learning layer—without patient-record integration—falls within an appropriate NHIC discovery or project-intake scope.
+
+We do not intend to duplicate national licensing or workforce systems, and we would welcome guidance on authorised credential sources, governance boundaries and the appropriate process for a synthetic-data demonstration or guided visit.
+
+No patient data would be requested or used.
+
+Thank you.
+
+### D. HTHA SIL / RHIA — standards and governance discussion
+
+**Subject:** Exploratory standards discussion — professional identity and collaboration layer
+
+Hello team,
+
+NotsipBook is a working, pre-public-launch professional medical-community platform. We are assessing how a professional identity and collaboration layer should align with Rwanda's digital-health governance and interoperability ecosystem.
+
+We are not claiming HL7 FHIR, IHE or OpenHIE conformance, and the proposed discovery demonstration would use synthetic data only. Could you advise whether a preliminary discussion, community-of-practice session or sandbox-readiness conversation is appropriate for this type of platform?
+
+We would appreciate guidance on identity-source alignment, interoperability boundaries and responsible governance.
+
+Thank you.
+
+### E. UGHE Innovation Center / CTLT — academic discovery
+
+**Subject:** Exploratory usability and professional-learning workflow discussion
+
+Hello UGHE team,
+
+NotsipBook is a working, pre-public-launch professional community platform being developed for clinicians and medical students. We are seeking structured feedback on professional collaboration, learning and communication workflows.
+
+Would the Innovation Center or CTLT consider an exploratory discussion about a supervised usability or need-finding session using synthetic accounts and dummy content? This would not be a clinical deployment or a request to access student, staff or patient records.
+
+Thank you for considering the question.
+
+### F. Norrsken Africa Seed — early-stage fit inquiry
+
+**Subject:** Pre-seed fit inquiry — NotsipBook, Rwanda
+
+Hello Norrsken Africa Seed team,
+
+NotsipBook is a working, pre-public-launch professional collaboration platform designed for clinicians, medical students and health organisations in African healthcare markets.
+
+It focuses on professional identity, collaboration, communication, referral coordination and learning, rather than replacing patient-record systems. We are not claiming public-user traction, revenue, commercial pilots, clinical outcomes or regulatory approval.
+
+I am assessing whether the product category and current stage could fit your pre-seed thesis, and which problem-validation, team, commercial and governance milestones you would expect before a formal investment discussion.
+
+If appropriate, we could share a concise product overview and synthetic-data demonstration.
+
+Kind regards.
+
+### G. Africa Health Ventures — scale-readiness inquiry
+
+**Subject:** HealthTech fit and evidence thresholds — NotsipBook
+
+Hello Africa Health Ventures team,
+
+NotsipBook is a working, pre-public-launch platform for professional medical collaboration and learning in African healthcare communities.
+
+We recognise your stated focus on scalable healthcare businesses rather than pilots. We are not presenting an approved hospital pilot or traction claim. We would appreciate understanding what repeatable demand, commercial model, governance and scale evidence you would expect before a future seed-stage discussion.
+
+Thank you.
+
+### H. Seedstars Africa Ventures — future readiness inquiry
+
+**Subject:** Future investment-readiness milestones — NotsipBook
+
+Hello Seedstars Africa Ventures team,
+
+NotsipBook is a working, pre-public-launch professional community platform for clinicians, medical students and health organisations.
+
+We note your stated preference for post-revenue companies with demonstrated growth. We are not presenting revenue or growth claims. We would appreciate guidance on the commercial and operational evidence you would expect before a future application is appropriate.
+
+Thank you.
+
+## 8. Agent / community ambassador expression-of-interest brief
+
+**Proposed title:** NotsipBook Community Ambassador — Expression of Interest (pre-launch).
+
+**Purpose:** Identify responsible clinicians, medical students, health-informatics professionals and community builders who can help the founder understand professional workflows and, only after approval, support future awareness.
+
+**Potential exploratory activities**
+- Share general, non-sensitive feedback on professional collaboration and learning needs.
+- Explain the pre-launch product accurately using founder-approved materials.
+- Identify relevant professional associations, academic groups and health organisations.
+- Introduce interested professionals to a founder-led synthetic-data demonstration, where approved.
+- Summarise general product questions and feedback.
+
+**Candidate profile**
+- Genuine connection to healthcare, medical education, health informatics or responsible community building.
+- Clear communication and respectful conduct.
+- Ability to distinguish product verification from regulator endorsement or clinical competence.
+- Willingness to protect patient and institutional confidentiality.
+
+**Boundaries**
+- This is an expression of interest, not employment, appointment, agency agreement or paid work.
+- No stipend, salary, commission, equity, reimbursement, travel or employment is promised.
+- No one may represent NotsipBook as endorsed by a hospital, university, government, regulator or professional association without written authorisation.
+- No patient lists, patient stories, clinical records, screenshots, identity documents or confidential institutional information may be collected or shared.
+- Ambassadors may not negotiate, sign agreements, make offers, spend money, promise access or grant verification.
+- Any future role, access, duties and compensation require separate founder approval and written terms.
+
+**Application questions**
+1. What is your current professional or educational role?
+2. Which country and professional community do you know best?
+3. What interests you about a verification-gated medical-community platform?
+4. Which professional collaboration or learning problems have you observed? Keep examples general and non-identifying.
+5. Which professional groups or institutions could you responsibly help us understand?
+6. Have you supported a health, education, technology or community initiative before?
+7. Which languages can you comfortably use for communication?
+8. How much time could you realistically contribute to an exploratory activity?
+9. How would you explain that NotsipBook is working but not publicly launched?
+10. What would you do if someone tried to share patient information with you?
+11. Do you have any conflicts of interest or institutional restrictions we should understand?
+
+Do not promote the existing public careers form for ambassador recruitment until its privacy notice, purpose, data minimisation, access, retention and deletion arrangements have been reviewed for this separate purpose.
+
+## 9. Organic YouTube / Instagram / Facebook campaign
+
+**Objective:** Explain the product's pre-launch purpose and gather general professional workflow feedback. Do not imply adoption, clinical use or impact.
+
+### Content pillars
+1. Why a focused professional space may help medical collaboration.
+2. Professional identity and the limits of platform verification.
+3. Synthetic-data walkthroughs of collaboration, learning and referral-coordination screens.
+4. Founder build-in-public updates that distinguish completed functionality from validation still needed.
+5. General workflow feedback from clinicians and medical students.
+
+### Captions
+
+**YouTube Shorts — What is NotsipBook?**
+
+What if medical professionals had a focused place for professional collaboration and learning?
+
+NotsipBook is a working, pre-public-launch verification-gated professional community for clinicians, medical students and health organisations.
+
+This product update uses synthetic accounts and dummy content. We welcome general feedback; please do not share patient information.
+
+#HealthTech #DigitalHealth #Rwanda #MedicalCommunity
+
+**Instagram — Professional identity**
+
+Trust starts with professional identity, but it does not end there.
+
+NotsipBook is being developed around professional identity, collaboration, communication and learning for the medical community.
+
+It is working, but not yet publicly launched. We welcome thoughtful feedback from clinicians and medical students.
+
+#MedicalCommunity #HealthTech #Africa #DigitalHealth
+
+**Facebook — Build in public**
+
+We are preparing the next stage of NotsipBook, a professional community platform being developed for the medical field.
+
+We welcome general feedback about professional collaboration and learning needs. NotsipBook is not a patient-record system, and comments or messages must not contain patient names, records, images or identifiable clinical stories.
+
+### Short-video scripts
+
+**Video 1 — What is NotsipBook? (20–25 seconds)**
+
+- Hook: “What if medical professionals had a focused place to connect and learn?”
+- Visual: Synthetic profile, sample community and learning screen.
+- Voiceover: “NotsipBook is a working, pre-public-launch professional community being developed for clinicians, medical students and health organisations. It brings professional identity, collaboration and learning into one focused environment.”
+- End card: “NotsipBook — pre-launch. General feedback welcome. No patient data.”
+
+**Video 2 — Verification is not endorsement (25–30 seconds)**
+
+- Hook: “What does professional verification actually mean?”
+- Visual: Synthetic profile and a high-level verification workflow.
+- Voiceover: “Professional identity matters. But platform verification is not a regulator's endorsement, a licence decision or a guarantee of clinical competence. We are building a responsible professional-access model and learning where its boundaries must be.”
+- End card: “Identity matters. Governance matters.”
+
+**Video 3 — Build with the community (25–30 seconds)**
+
+- Hook: “Before a wider launch, we want to listen.”
+- Visual: Founder speaking, then synthetic collaboration and learning screens.
+- Voiceover: “We are building NotsipBook for medical professionals and students. Before a wider launch, we want to understand which professional collaboration and learning workflows matter most. Share general experiences only—never patient information.”
+- End card: “NotsipBook — working product, pre-public launch.”
+
+### Two-week organic cadence (draft only)
+
+| Day | Format | Topic |
+|---|---|---|
+| 1 | Founder short video | Why NotsipBook is being built |
+| 3 | Carousel | Professional identity vs general social networking |
+| 5 | Short demo | Synthetic account walkthrough |
+| 8 | Founder note | What pre-launch validation means |
+| 10 | Reel/Short | Collaboration and learning workflows |
+| 12 | Feedback post | One general workflow question |
+| 14 | Recap | What is being learned, without traction claims |
+
+**Creative/privacy rules**
+- Use synthetic profiles, fictional names and dummy content only.
+- Do not display patient records, screenshots, chats, referrals or identifiable health information.
+- Do not use hospital, university, Ministry, NGO or investor logos without written permission.
+- Do not claim user counts, clinical outcomes, institutional adoption, regulatory status or compliance.
+- No testimonials without permission and substantiation.
+- No paid boosts, ads or sponsorship spend.
+
+## 10. Connected publishing account check — 11 November 2026
+
+| Platform | Live connector result | Decision |
+|---|---|---|
+| YouTube via vidIQ | Zero connected channels. Connector authenticated as a personal account, but no channel was returned. | No channel available for publishing. |
+| Instagram via vidIQ | Zero connected social accounts. | No Reel publishing destination. |
+| Facebook | No Facebook publishing connector/destination exposed. | No verified publishing route. |
+| Scheduled/draft posts | Zero returned across YouTube, Instagram and Facebook. | Nothing is queued or scheduled. |
+
+**Publication status:** No content was published, scheduled, sent or queued. Keep all campaign assets draft-only until the intended accounts are connected and the founder approves exact content.
+
+## 11. Operations evidence and release decision — 11 November 2026
+
+### Verified deployment and domain facts
+- GitHub main is 8974ceaeaa4fdf3993b57c030ce490793e5809c3; PR #51 added resumable chunked uploads for files over 5 MB, retry handling, transfer idempotency and corrected auth CTAs.
+- Vercel production deployment dpl_7Uns9Moz98XD7CpRzT2fnEVfHgh7 is READY, target production, and built from exact main SHA 8974ceae.
+- Canonical notsipbook.vercel.app is verified on the new Vercel project prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r; the production deployment alias inventory includes the canonical hostname.
+- The old Vercel project still exists, but its exact project-domain inventory is empty and canonical-domain lookup returns not found. Do not delete the old project without founder confirmation after release gates pass.
+- New-project metadata still reports live:false and its latest-deployment pointer references a preview, while the deployment list shows the exact-main production deployment READY. Treat this as a provider metadata discrepancy; the production-target deployment and alias inventory are the serving evidence.
+- Current Vercel team metadata did not expose the plan. The previous operations snapshot recorded Hobby; verify billing-plan state before commercial use. No upgrade or billing change occurred.
+
+### CI and infrastructure limitations
+- GitHub combined commit status for 8974ceae reports Vercel success and Railway API success.
+- GitHub workflow-runs lookup returned no Actions run for exact main SHA 8974ceae; do not claim a fresh full CI/audit/build run for this SHA.
+- Direct Railway status, environment inventory, service list and 24-hour health calls all returned “User input required” in this non-interactive review. Current Railway service/deployment state, PostgreSQL/Redis direct status, metrics, 5xx/latency, logs, media volumes, backups and Railway billing remain unverified.
+- Vercel project metadata says live:false; do not treat that alone as deployment failure because the exact production deployment and alias inventory are verified.
+- No fresh HTTP health/session probe or authenticated workflow test was performed in this review.
+
+### Open engineering/release blockers
+- Issue #6: media upload/playback latency, durable object storage, range-aware streaming and historical missing-media investigation.
+- Issue #26: authenticated ICE setup and real two-device calls remain unverified; anonymous session response was sanitized in prior live QA, but full call gate remains open.
+- Issue #45: treasury configuration may allow a platform fee debit without a corresponding treasury ledger credit; production variable state remains unknown. No money was moved.
+- PR #44: MTN MoMo explicit enable-flag change remains draft/unmerged and not mergeable at last check. No payment request or real-money test occurred.
+- PR #55: CI/release-gate hardening is open; required-check enforcement must be verified before relying on it.
+- PR #40: documentation/growth branch is 46 commits ahead and 9 behind current main (diverged). Do not merge it without reconciliation; this refresh is prepared separately from current main.
+
+**Release decision: HOLD commercial launch and old-project retirement.** A READY deployment and canonical domain do not prove authenticated calls, durable media, wallet accounting, observability, backups or release-gate enforcement.
+
+### No-action record
+- No production configuration, credentials, database records, media, volumes, domain assignments, billing plans or hosting were changed.
+- No real-money transfer, mobile-money request, investor contact, institutional contact, candidate contact, message, offer, negotiation, hiring or payment was made.
+- No grant/accelerator application was submitted.
+- No ads were purchased and no social content was published.
+- No patient data was used in this review.
