@@ -512,3 +512,54 @@ No production configuration, credentials, database, media, volumes, billing plan
 
 Official sources: https://vercel.com/legal/terms and https://vercel.com/docs/plans/pro-plan
 
+
+
+---
+
+## Daily production operations — 2026-11-11 10:36 Africa/Kigali
+
+### Vercel production and canonical domain
+
+- Current `main`: `8974ceaeaa4fdf3993b57c030ce490793e5809c3` (PR #51).
+- New Vercel production deployment `dpl_7Uns9Moz98XD7CpRzT2fnEVfHgh7` is READY, target `production`, and built from the exact current main SHA.
+- Exact alias lookup maps `notsipbook.vercel.app` to that deployment and new project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r`; project-domain lookup reports verified. The old project was not changed or deleted.
+- Project metadata still reports `live:false`; its latest-deployment pointer is a READY preview on the documentation branch, while the exact production deployment/alias records point to the current main deployment. Treat this as a metadata/pointer inconsistency, not an observed frontend outage.
+- Canonical root, login, manifest, `/api/health`, platform runtime, anonymous session and Socket.IO polling handshake returned HTTP 200. API health via the Vercel proxy reports API OK, PostgreSQL ready and Redis ready/SET. The runtime reports posts, reels, messaging, voice, calls, registration and wallet transfers enabled.
+- Anonymous session is unauthenticated and contains one STUN-only ICE entry; zero `username`, `credential` or `credentialType` fields were present. Socket.IO polling advertises WebSocket upgrade; this is not an authenticated two-device call test.
+- Unknown public `/p/:id` and `/r/:id` IDs return HTTP 404. Root viewport allows normal zoom.
+- Vercel runtime-error aggregation returned no clusters in the last 24 hours; the 30-minute error/fatal runtime-log query returned no records. Build completed; the log contains a Sentry import deprecation warning and a missing build-cache notice. These observations do not establish zero backend errors.
+
+### GitHub CI, release pipeline and security
+
+- Exact-main CI run [42784764054](https://github.com/notsip9/NotsipBook/actions/runs/42784764054) passed, including frozen install, Prisma generation/migrations, unit tests, source validation, production dependency audit and production build.
+- The Vercel production deployment became READY at 08:44:03Z; exact-main CI completed at 08:46:24Z. GitHub reports `main.protected:false`; branch-protection read is denied to this integration and repository-ruleset read is plan-restricted. This deployment was therefore not demonstrably gated on CI completion. Track in [issue #54](https://github.com/notsip9/NotsipBook/issues/54).
+- Manual Release run [42786974023](https://github.com/notsip9/NotsipBook/actions/runs/42786974023) passed source validation but failed the Android App Bundle build. Native static export sets `NEXT_OUTPUT_MODE=export`, which conflicts with force-dynamic public share route `/p/[id]` (and the matching reel route). APK/AAB packaging and upload were skipped; no release artifact was produced. Track in [issue #52](https://github.com/notsip9/NotsipBook/issues/52).
+- The manual Release workflow does not run `pnpm audit --prod` in its shared validation job and contains an Android fallback that generates a temporary keystore when the production keystore secret is absent. Track in [issue #53](https://github.com/notsip9/NotsipBook/issues/53).
+- Draft [PR #55](https://github.com/notsip9/NotsipBook/pull/55) adds the production dependency audit to Release validation and removes the ephemeral Android signing fallback. At this check its PR CI was still in progress; do not merge until CI and review pass. The PR changes only the workflow on a separate branch; main/production were not changed.
+- [Security issue #26](https://github.com/notsip9/NotsipBook/issues/26) remains open: anonymous ICE sanitisation and exact-main audit/build are verified, but TURN rotation/revocation evidence and authenticated two-device calling remain outstanding.
+
+### Railway, media and application workflows
+
+- Fresh canonical `/api/health` response (proxied through Vercel) reports PostgreSQL and Redis ready. GitHub's Railway API status check is SUCCESS.
+- Direct Railway project/environment/service reads, deployment inventory, variables, logs, volume inventory, resource metrics, HTTP request counts, 5xx rate and latency percentiles still require interactive authorization in this scheduled run. Do not represent the proxied health response as independent Railway verification.
+- Current 5xx rate and p95/p99 latency are unavailable. The historical 2026-10-13 baseline `169/6,909` (2.45%) remains unresolved.
+- PR #51 adds 4 MB resumable upload chunks for files over 5 MB and retry handling for recoverable direct/presigned upload failures. Its post-deploy >5 MB upload and chat-transfer checks remain unchecked. No authenticated post/reel upload, playback, range-seek, voice-message persistence or two-device call test was run.
+- The missing reel-media `ENOENT` incident and persistent media/object-storage integrity remain unresolved because direct Railway storage inspection was unavailable. No media rows, files, objects, volumes or production data were deleted or modified.
+- Runtime feature flag `wallet.transfers` is enabled. Current source debits the sender for amount plus a 0.1% fee, while treasury credit/fee ledger entry is conditional on `PLATFORM_TREASURY_USER_ID`. Railway variable/account state is unknown, so this is a configuration-dependent risk, not a confirmed loss. [Issue #45](https://github.com/notsip9/NotsipBook/issues/45) remains open; no wallet transfer or financial action was performed.
+
+### Support, cost and operational limits
+
+- Gmail complaint search required interactive authorization; no support messages were reviewed and no customer replies were drafted or sent.
+- Vercel billing charges returned `costs_not_found`; team metadata did not expose the current plan. This is unavailable cost evidence, not zero spend. Railway costs remain unavailable.
+- No production configuration, credentials, database, media, volumes, wallet balances, payment settings, canonical domain, deployment, billing plan, customer communications or old Vercel project were changed.
+- This is a point-in-time inspection, not continuous monitoring.
+
+### Next actions
+
+1. Restore direct Railway read authorization and verify API/PostgreSQL/Redis, current 5xx/latency, logs, volumes and media integrity.
+2. Complete the release workflow audit/signing PR #55 and separately resolve Android static-export compatibility in issue #52.
+3. Enforce a production Vercel promotion gate on the exact successful main CI result (issue #54); do not bypass the dependency audit.
+4. Verify TURN material rotation/revocation, authenticated ICE and real two-device calls.
+5. Complete authenticated post/reel uploads above 5 MB, publication, playback/range seeking, voice messaging and media durability tests.
+6. Verify treasury configuration and ledger reconciliation with the founder/finance owner before treating wallet transfers as production-ready; do not run real-money tests.
+7. Retire the old Vercel project only after all critical release gates pass and the founder confirms.
