@@ -84,9 +84,9 @@ No formal NotsipBook-specific hospital pilot call, approved pilot, endorsement o
 
 | Investor | Published thesis / terms | Stage assessment |
 |---|---|---|
-| **Norrsken Africa Seed** | Independent African tech fund; pre-seed and seed, **US$100k–US$250k**. Its official portfolio page lists a Rwanda healthtech investment. No public deadline or fee schedule found. | **Best first investor to assess after validation.** [Official fund](https://www.norrskenafricaseed.vc/) |
-| **Africa Health Ventures** | Pan-African healthcare seed fund; explicitly says "scale, not pilots." No public ticket range or deadline displayed on the reviewed page. | Relevant sector, but first assemble evidence of scalable demand and repeatable business model. [For founders](https://africahealthventures.com/) |
-| **Seedstars Africa Ventures** | Early-stage capital **US$250k–US$2m**; official page says it looks for post-revenue companies with demonstrated growth. No accelerator prerequisite. | Later-stage prospect after revenue and growth evidence. [Official fund / apply](https://www.seedstars.com/funds/africa-ventures/) |
+| **Norrsken Africa Seed** | Independent African tech fund; pre-seed and seed, **US$100k–US$250k**. Its official portfolio page lists a Rwanda healthtech investment. No public deadline, fee schedule or application form found. | **Best first investor to assess after validation.** [Official fund](https://www.norrskenafricaseed.vc/) |
+| **Africa Health Ventures** | Pan-African healthcare seed fund; explicitly says "scale, not pilots." No public ticket range or deadline displayed on the reviewed page. | Relevant sector, but first assemble evidence of scalable demand and repeatable business model. [Official funding-interest form](https://form.jotform.com/232411567805556) · [Fund thesis](https://africahealthventures.com/) |
+| **Seedstars Africa Ventures** | Early-stage capital **US$250k–US$2m**; official page says it looks for post-revenue companies with demonstrated growth. No accelerator prerequisite. | Later-stage prospect after revenue and growth evidence. [Official application form](https://eu-dealflow.edda.co/form/form-widget/embed/5p4Fjr9SeyWcVmhpm0yL/seedstars_africa_ventures) · [Fund thesis](https://www.seedstars.com/funds/africa-ventures/) |
 
 No investor was contacted. No fundraising ask, valuation, round size, return promise or binding term is proposed.
 
