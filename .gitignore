@@ -14,7 +14,8 @@ coverage/
 !.env.production.example
 .env*.local
 .vercel/
-.railway/
+.railway/*
+!.railway/railway.ts
 .wrangler/
 .neon/
 .upstash/
