@@ -20,7 +20,7 @@ const packageManagerPrefix = activePackageManagerScript
   ? [activePackageManagerScript]
   : [corepackScript, "pnpm"];
 const requestedAction = (process.argv[2] ?? "prepare").toLowerCase();
-const productionBackendOrigin = "https://notsipbook-api-production.up.railway.app";
+const productionBackendOrigin = "https://notsipbook-api-production-871f.up.railway.app";
 const nativeBackendOrigin = (process.env.NATIVE_BACKEND_ORIGIN ?? productionBackendOrigin)
   .trim()
   .replace(/\/$/, "");

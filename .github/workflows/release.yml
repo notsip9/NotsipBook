@@ -34,8 +34,8 @@ env:
   DATABASE_URL: postgresql://release:release@database.invalid:5432/notsipbook_release
   APP_URL: https://notsipbook.vercel.app
   AUTH_URL: https://notsipbook.vercel.app
-  API_URL: https://notsipbook-api-production.up.railway.app
-  API_PROXY_ORIGIN: https://notsipbook-api-production.up.railway.app
+  API_URL: https://notsipbook-api-production-871f.up.railway.app
+  API_PROXY_ORIGIN: https://notsipbook-api-production-871f.up.railway.app
   NEXT_PUBLIC_API_URL: /api/v1
   APP_ORIGINS: https://notsipbook.vercel.app
   COOKIE_SECURE: "true"
@@ -44,8 +44,8 @@ env:
   MEDIA_BACKEND: local
   LOCAL_MEDIA_ROOT: public/storage
   SOCKET_REDIS_ENABLED: "false"
-  WALLET_SERVICE_URL: https://notsipbook-api-production.up.railway.app
-  NATIVE_BACKEND_ORIGIN: https://notsipbook-api-production.up.railway.app
+  WALLET_SERVICE_URL: https://notsipbook-api-production-871f.up.railway.app
+  NATIVE_BACKEND_ORIGIN: https://notsipbook-api-production-871f.up.railway.app
 
 jobs:
   validate:
@@ -388,7 +388,7 @@ jobs:
             --arg target "$RELEASE_TARGET" \
             --arg commit "$GITHUB_SHA" \
             --arg frontend "https://notsipbook.vercel.app" \
-            --arg api "https://notsipbook-api-production.up.railway.app" \
+            --arg api "https://notsipbook-api-production-871f.up.railway.app" \
             --arg releaseRepository "https://github.com/Notsip-995/NotsipBook-Releases" \
             --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             --argjson assets "$ASSETS" \
@@ -412,7 +412,7 @@ jobs:
               echo
             fi
             echo "Frontend: https://notsipbook.vercel.app"
-            echo "API: https://notsipbook-api-production.up.railway.app"
+            echo "API: https://notsipbook-api-production-871f.up.railway.app"
             echo "Downloads: https://github.com/Notsip-995/NotsipBook-Releases/releases"
             echo "Target: $RELEASE_TARGET"
             echo "Commit: $GITHUB_SHA"

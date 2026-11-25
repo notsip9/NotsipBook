@@ -13,6 +13,12 @@ const apiProxyOrigin = (
 const nextConfig = {
   allowedDevOrigins: ['notsip', 'notsip.local', '*.notsip.book'],
   output: isExportBuild ? "export" : undefined,
+  // Native builds are static exports without a server. Keeping the public share
+  // pages on the `web` extension omits them from the bundle; shared links open
+  // in the browser against the deployed web app instead.
+  pageExtensions: isExportBuild
+    ? ["tsx", "ts", "jsx", "js"]
+    : ["web.tsx", "web.ts", "tsx", "ts", "jsx", "js"],
   turbopack: {
     root: __dirname,
   },
