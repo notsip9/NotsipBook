@@ -11,11 +11,24 @@ type ResolvedBackendRuntime = {
 const PRODUCTION_NATIVE_BACKEND_ORIGIN =
   "https://notsipbook-api-production-ccf3a85b.up.railway.app";
 const PRODUCTION_WEB_ORIGIN = "https://notsipbook.vercel.app";
+// The previous Railway workspace expired and its host returns Railway's
+// "Application not found". Ignore any env value that still points there so a
+// stale deployment variable cannot take the app offline again.
+const RETIRED_BACKEND_HOST = "notsipbook-api-production-871f.up.railway.app";
+
+function withoutRetiredOrigin(value: string | undefined) {
+  const trimmed = value?.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+  return trimmed.includes(RETIRED_BACKEND_HOST) ? undefined : trimmed;
+}
+
 const RAW_API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.trim() || "/api/v1";
-const RAW_SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL?.trim() || undefined;
+const RAW_SOCKET_URL = withoutRetiredOrigin(process.env.NEXT_PUBLIC_SOCKET_URL);
 const RAW_AUTH_MODE = process.env.NEXT_PUBLIC_AUTH_MODE;
 const RAW_NATIVE_BACKEND_ORIGIN =
-  process.env.NEXT_PUBLIC_NATIVE_BACKEND_ORIGIN?.trim() ||
+  withoutRetiredOrigin(process.env.NEXT_PUBLIC_NATIVE_BACKEND_ORIGIN) ||
   PRODUCTION_NATIVE_BACKEND_ORIGIN;
 
 let resolvedRuntime: ResolvedBackendRuntime | null = null;

@@ -5,8 +5,15 @@ import { withSentryConfig } from "@sentry/nextjs"
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const isExportBuild = process.env.NEXT_OUTPUT_MODE === "export"
+const RETIRED_API_HOST = "notsipbook-api-production-871f.up.railway.app";
+const DEFAULT_API_PROXY_ORIGIN = "https://notsipbook-api-production-ccf3a85b.up.railway.app";
+const configuredProxyOrigin = (process.env.API_PROXY_ORIGIN || "").trim();
+// The retired Railway workspace answers with "Application not found". Keep the
+// build working even if the deployment still carries the old project variable.
 const apiProxyOrigin = (
-  process.env.API_PROXY_ORIGIN || "https://notsipbook-api-production-ccf3a85b.up.railway.app"
+  configuredProxyOrigin && !configuredProxyOrigin.includes(RETIRED_API_HOST)
+    ? configuredProxyOrigin
+    : DEFAULT_API_PROXY_ORIGIN
 ).replace(/\/+$/, "")
 
 /** @type {import('next').NextConfig} */
