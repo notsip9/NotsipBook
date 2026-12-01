@@ -1,0 +1,17 @@
+# Upload context control for `railway up`.
+# Keep the backend build inputs; drop heavyweight client/platform trees.
+.git
+android
+ios
+docs
+tests
+release-assets
+node_modules
+.next
+out
+dist-backend
+coverage
+public/storage
+backups
+infra/caddy/native-data*
+*.log
