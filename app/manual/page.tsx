@@ -197,7 +197,7 @@ export default function ManualPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             <ReferenceLink icon={Cloud} href="https://notsipbook.vercel.app" label="Production frontend" />
             <ReferenceLink icon={KeyRound} href="/login?next=/admin" label="Production admin login" />
-            <ReferenceLink icon={Settings2} href="https://notsipbook-api-production-871f.up.railway.app/health" label="API health" />
+            <ReferenceLink icon={Settings2} href="https://notsipbook-api-production-ccf3a85b.up.railway.app/health" label="API health" />
           </div>
         </section>
       </div>

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
-const productionOrigin = "https://notsipbook-api-production-871f.up.railway.app";
+const productionOrigin = "https://notsipbook-api-production-ccf3a85b.up.railway.app";
 const retiredOrigin = "https://notsipbook-api-production.up.railway.app";
 
 const sources = {

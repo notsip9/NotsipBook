@@ -47,7 +47,7 @@ export type PublicReel = {
   };
 };
 
-const DEFAULT_API_ORIGIN = "https://notsipbook-api-production-871f.up.railway.app";
+const DEFAULT_API_ORIGIN = "https://notsipbook-api-production-ccf3a85b.up.railway.app";
 const DEFAULT_SITE_ORIGIN = "https://notsipbook.vercel.app";
 
 function trimOrigin(value: string) {

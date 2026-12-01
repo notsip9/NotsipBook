@@ -24,7 +24,7 @@ Stack: Next.js 16 + Fastify/Socket.IO + Prisma/Postgres + Redis + MinIO + dedica
 
 ## 5. Traction
 - Live web app: https://notsipbook.vercel.app
-- Backend + Postgres + Redis live on Railway: https://notsipbook-api-production-871f.up.railway.app
+- Backend + Postgres + Redis live on Railway: https://notsipbook-api-production-ccf3a85b.up.railway.app
 - Android APK v1.0.0 shipped via CI: https://github.com/Notsip-995/NotsipBook-Releases/releases/tag/v1.0.0
 - 0.1% wallet fee live (revenue flywheel operational)
 - Open source: notsip9/NotsipBook + PilotBrowser integration

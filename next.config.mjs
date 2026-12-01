@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const isExportBuild = process.env.NEXT_OUTPUT_MODE === "export"
 const apiProxyOrigin = (
-  process.env.API_PROXY_ORIGIN || "https://notsipbook-api-production-871f.up.railway.app"
+  process.env.API_PROXY_ORIGIN || "https://notsipbook-api-production-ccf3a85b.up.railway.app"
 ).replace(/\/+$/, "")
 
 /** @type {import('next').NextConfig} */

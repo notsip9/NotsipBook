@@ -9,7 +9,7 @@ type ResolvedBackendRuntime = {
 };
 
 const PRODUCTION_NATIVE_BACKEND_ORIGIN =
-  "https://notsipbook-api-production-871f.up.railway.app";
+  "https://notsipbook-api-production-ccf3a85b.up.railway.app";
 const PRODUCTION_WEB_ORIGIN = "https://notsipbook.vercel.app";
 const RAW_API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.trim() || "/api/v1";
 const RAW_SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL?.trim() || undefined;

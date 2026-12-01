@@ -33,7 +33,7 @@ const androidDownloadUrl =
   "https://github.com/Notsip-995/NotsipBook-Releases/releases/latest/download/notsipbook-android.apk";
 const latestReleaseUrl =
   "https://github.com/Notsip-995/NotsipBook-Releases/releases/latest";
-const apiStatusUrl = "https://notsipbook-api-production-871f.up.railway.app/health";
+const apiStatusUrl = "https://notsipbook-api-production-ccf3a85b.up.railway.app/health";
 
 const productFeatures = [
   {
