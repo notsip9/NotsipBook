@@ -5,7 +5,7 @@
     "dockerfilePath": "Dockerfile.railway"
   },
   "deploy": {
-    "startCommand": "sh -c 'mkdir -p /tmp/notsipbook-media/notsipbook && chown node:node /tmp/notsipbook-media/notsipbook && exec su-exec node:node node scripts/ops/start-unified-service.mjs'",
+    "startCommand": "sh -c 'mkdir -p /tmp/notsipbook-media/notsipbook && exec node scripts/ops/start-unified-service.mjs'",
     "healthcheckPath": "/health",
     "healthcheckTimeout": 300,
     "restartPolicyType": "ON_FAILURE",
