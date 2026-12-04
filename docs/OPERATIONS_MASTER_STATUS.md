@@ -163,10 +163,10 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 
 ### Immediate next actions
 1. Investigate the missing reel-media object and sample 5xx responses. Identify whether these are orphaned historical records, an incorrect path, or missing persisted data; preserve user content and production volumes.
-2. Check the current API error rate and response latency again after filtering to recent traffic and request paths.
-3. Complete disposable end-to-end smoke tests for registration/login/session refresh/logout and post/reel/media workflows on the new Vercel deployment.
-4. After the new project passes the critical workflow gate, coordinate release of the canonical alias from the old project. The current alias assignment cannot succeed while the old project owns it.
-5. Once `notsipbook.vercel.app` points to the new deployment and critical tests pass, use the old project's Vercel deletion confirmation page; final deletion must be confirmed by the founder in Vercel.
+1. Check the current API error rate and response latency again after filtering to recent traffic and request paths.
+2. Complete disposable end-to-end smoke tests for registration/login/session refresh/logout and post/reel/media workflows on the new Vercel deployment.
+3. After the new project passes the critical workflow gate, coordinate release of the canonical alias from the old project. The current alias assignment cannot succeed while the old project owns it.
+4. Once `notsipbook.vercel.app` points to the new deployment and critical tests pass, use the old project's Vercel deletion confirmation page; final deletion must be confirmed by the founder in Vercel.
 
 
 ## Code change in progress — 2026-10-14
@@ -185,19 +185,21 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - New Vercel project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r` under team `team_zA8MHYbMr5dN3WPBtfuIHF7r` exists. Its latest production deployment is `dpl_5SYUrefvNJbXCsPeQnsh54K2UvCm`, READY, from `bf01c86cc91a7132b5232d2c63c824d7be6bb273` (`Show actionable post publishing errors`), branch `main`.
 - The new project's verified domains currently include `notsipbook-ten.vercel.app`; `notsipbook.vercel.app` is not listed on this project's domains. Do not move alias or delete old project yet.
 - Railway production environment has all three services online: API (one running replica), PostgreSQL, and Redis. Environment overview reports no active issues, zero recent failed deployments, and no pending work.
-- Current Railway API HTTP metric query for 24 hours returned 12 requests, zero 5xx, and 7 4xx. Latency samples show p95 50 ms and p99 50 ms in the latest bucket. Traffic volume is too small to prove the historical 5xx incident is resolved.
-- Current package manifest still declares `next: 16.2.11`; lockfile contains many security overrides but this does not substitute for a passing production dependency audit and successful release gate. Keep the dependency-security issue open until the audit is demonstrably green for the exact candidate commit.
-- The recent Railway log query returned startup/deployment messages rather than useful request-level HTTP entries, so it does not establish whether the missing reel-media `ENOENT` persists. No production media rows, files, volumes, or other data were modified.
+- Latest Railway API HTTP metrics (2026-10-16): 10 requests in 24 hours (3 2xx, 7 4xx, 0 5xx), p95/p99 50 ms. Over 7 days, `POST /v1/media/upload` returned 14 requests (11 2xx, 3 5xx), with p95 1,804 ms. Traffic is low and metrics are not segmented by uploaded file size, so they do not prove large-video upload reliability or performance.
+- CI run #114 for media-fix candidate `c231b5a61cc10460bb000950a00f6e48a3563df1` passed frozen-lockfile installation, Prisma generation/migrations, unit tests, source validation, production dependency audit, and production build. The effective main lockfile resolves patched Next.js 16.4.0, Fastify 5.12.7, and sharp 0.35.5. This candidate is still an unmerged PR, not a production deployment. A separate attempt to bump manifest versions and migrate to pnpm 11 failed source validation because the resolved `eslint-config-next` 16.4.0 introduced 40 existing lint errors; that draft was closed rather than bypassing lint.
+- Historical Railway HTTP logs include 18 HTTP 500 responses on 2026-10-13 for one reel-media object URL. The log query for the period after the 2026-10-15 deployment returned no entries, so it cannot establish whether that missing object is now recoverable. The media-fix PR maps local ENOENT reads/stream opens to controlled 404s, but does not restore missing bytes. No production media rows, files, volumes, or other data were modified.
 
-### Outstanding critical blockers
-1. Investigate and remediate the reported exposure of TURN credentials from anonymous session initialization. Treat credentials as potentially exposed; rotate through the authorized TURN provider and fix server-side exposure only after locating the exact implementation and adding regression tests. No credential rotation or code fix has been completed in this check.
-2. Resolve dependency vulnerabilities using the package manager so the lockfile is valid, run the full required CI/audit/build gates, and deploy only a passing candidate. Do not bypass the audit gate.
-3. Run authenticated end-to-end tests for login/session, post publishing, image/video/reel upload and playback, voice messages, and two-device calls. These workflows are not verified by infrastructure status alone.
-4. Reproduce/diagnose the historical missing media object using read-only storage/database diagnostics. Preserve all production records and media volumes.
-5. Only after all critical tests pass, coordinate canonical alias release from the old project, attach it to the new production deployment, verify through the canonical hostname, and then provide the old-project deletion confirmation link for founder action.
+### Outstanding release-readiness gates
+1. Run authenticated end-to-end tests for login/session, post publishing, image/video/reel upload and playback, voice messages, and two-device calls. These workflows are not verified by infrastructure status alone.
+2. Reproduce/diagnose the historical missing media object using read-only storage/database diagnostics and identify a recovery source if bytes are absent. Preserve all production records and media volumes. PR #23 contains a controlled-404 mitigation but is not merged or deployed.
+3. Verify large-video upload and playback performance with known test file sizes; current 7-day metrics show 3 5xx responses out of 14 upload requests and p95 1,804 ms, but do not identify the failed requests or file sizes.
+4. Only after critical tests pass, coordinate canonical alias release from the old project, attach it to the new production deployment, verify through the canonical hostname, and then provide the old-project deletion confirmation link for founder action.
 
-### Operational integrity
-- No production code or configuration was changed during this check; no TURN secrets were rotated.
+### Latest read-only smoke checks — 2026-10-16
+- New Vercel alias `notsipbook-ten.vercel.app`: `/welcome`, `/api/v1/auth/session`, `/api/v1/platform/runtime`, `/api/health`, and `/manifest.webmanifest` returned HTTP 200. Anonymous session correctly reported `authenticated: false`; runtime reports maintenance disabled. These GET checks do not verify login or publishing.
+- Canonical `notsipbook.vercel.app`: root, `/welcome`, `/api/v1/auth/session`, and `/api/v1/platform/runtime` returned HTTP 200 under the old project's Vercel account. The canonical alias remains attached to the old project, not the new project.
+
+## Operational integrity
 - No canonical domain change or project deletion was attempted.
 - Do not claim 24/7 monitoring; current metrics are sampled provider observations, and the latest request count is very low.
 
