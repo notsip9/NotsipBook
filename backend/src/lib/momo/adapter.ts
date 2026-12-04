@@ -41,6 +41,18 @@ export class ProviderRequestError extends AppError {
   }
 }
 
+export function isMomoConfigured(config: {
+  enabled: boolean;
+  subscriptionKey?: string;
+  apiUserId?: string;
+  apiKey?: string;
+}) {
+  return (
+    config.enabled &&
+    Boolean(config.subscriptionKey && config.apiUserId && config.apiKey)
+  );
+}
+
 type TokenCache = {
   accessToken: string;
   expiresAt: number;
@@ -148,7 +160,12 @@ export class MomoCollectionsAdapter implements PaymentProviderAdapter {
   private tokenCache: TokenCache | null = null;
 
   isConfigured() {
-    return Boolean(env.MTN_SUBSCRIPTION_KEY && env.MTN_API_USER_ID && env.MTN_API_KEY);
+    return isMomoConfigured({
+      enabled: env.MTN_MOMO_ENABLED,
+      subscriptionKey: env.MTN_SUBSCRIPTION_KEY,
+      apiUserId: env.MTN_API_USER_ID,
+      apiKey: env.MTN_API_KEY,
+    });
   }
 
   private async getAccessToken() {

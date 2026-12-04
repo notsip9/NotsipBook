@@ -6,6 +6,12 @@ type MomoHelpers = {
   buildCallbackSignature: (referenceId: string) => string;
   verifyCallbackSignature: (referenceId: string, signature: string) => boolean;
   buildCallbackUrl: (referenceId: string) => string | undefined;
+  isMomoConfigured: (config: {
+    enabled: boolean;
+    subscriptionKey?: string;
+    apiUserId?: string;
+    apiKey?: string;
+  }) => boolean;
 };
 
 let helpers: MomoHelpers;
