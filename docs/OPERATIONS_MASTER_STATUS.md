@@ -1,21 +1,43 @@
 # NotsipBook Operations Master Status
 
-Last updated: 2026-11-07 (live QA run 13:44–13:53 UTC).
+Last updated: 2026-11-10 09:59 Kigali (live production inspection and QA refresh).
 
-> **Current authoritative evidence:** [Production QA Status — 2026-11-07](operations/QA_STATUS_2026-11-07.md). The sections below are retained as history; where they conflict with the QA report, the QA report and live probes win.
+> **Current authoritative evidence:** [Production QA Status — 2026-11-10](operations/QA_STATUS_2026-11-10.md). The 10 November snapshot supersedes prior top-state summaries; older dated sections are retained as historical evidence.
 
-## Current state — 2026-11-07
+## Current state — 2026-11-10
 
-- Source of truth: `notsip9/NotsipBook`, `main` at `72bd685ef1d155a9e96d2a28357d8699a2ff6bd0`; PR #35 (`fix/realtime` Socket.IO proxy) is open.
-- Main CI run [42378041249](https://github.com/notsip9/NotsipBook/actions/runs/42378041249) is **green**: 74/74 tests, validation, production dependency audit, production build. Local suite after the socket fix: 77/77.
-- Canonical `https://notsipbook.vercel.app` is live on the new Vercel project. `/login` and `/welcome` serve `width=device-width, initial-scale=1`; accessibility issue #31 is closed.
-- Anonymous `/api/v1/auth/session` returns one STUN entry and **zero** TURN authentication fields. The anonymous disclosure is not reproducible on the canonical route.
-- Live social QA passed: registration/login/session, feed, text post, like/comment, friends, follows, private chat, message read, direct-API realtime typing, media upload, notifications, search, reels and updates feeds.
-- **Wallet is down in production:** every wallet endpoint returns HTTP 503 `WALLET_UNAVAILABLE` (#36). Balance, PIN, transfers, the 0.1% fee, and ledger invariants remain unverified live.
-- **Realtime proxy defect:** Vercel answered `/socket.io/` with a 308, breaking WebSocket upgrades. PR #35 removes the redirect and rewrites the handshake with the trailing slash Railway requires; verified locally for polling and WebSocket. Pending merge/deploy verification.
-- **Operations authorization passed:** a normal `USER` sees empty permissions; dashboard, users, system-health, audit-logs and support return 403; `/admin` and `/operations` redirect.
-- **Recruitment surface is not implemented.** Only verification applications and wallet-agent operations exist.
-- **Still blocked for release gate #26:** TURN rotation evidence, authenticated two-device calls, direct Railway API/Postgres/Redis/log/metrics reads, the 169/6,909 5xx baseline, and media-volume/ENOENT integrity.
+- **Authoritative live snapshot:** [Production QA Status — 2026-11-10](operations/QA_STATUS_2026-11-10.md). This section supersedes the 8 November snapshot; older dated sections remain historical.
+- Source of truth: private `notsip9/NotsipBook`, `main` at `f3e0977656013dc3165712ee645c4382eb31ca36`. New Vercel production deployment [dpl_5S9fPNaxiwjiZne1ZDmZ2fqGT8te](https://vercel.com/notsipbook/notsipbook/5S9fPNaxiwjiZne1ZDmZ2fqGT8te) is READY on that exact SHA.
+- Canonical `notsipbook.vercel.app` is verified on the new Vercel project and exact deployment alias inventory. The old Vercel project remains present, but its exact domain inventory is empty and exact canonical-domain lookup returns not found. Do not delete it before all release gates pass and founder confirmation.
+- Canonical HTTP checks: root, registration, manifest, `/api/health`, platform runtime, anonymous session, and Socket.IO polling handshake returned 200. Invalid public post/reel share IDs returned 404 as expected. Mobile viewport allows browser zoom.
+- `/api/health` reports API `ok`, PostgreSQL `ready`, Redis `ready` with `SET` probe, and TURN configured. Anonymous session returns one STUN entry only and no TURN authentication fields. Authenticated ICE, TURN rotation/revocation, and real two-device calls remain unverified.
+- Current-main CI run [42774222072](https://github.com/notsip9/NotsipBook/actions/runs/42774222072) passed install, Prisma generation, migrations, unit tests, source validation, production dependency audit, and production build. Keep issue #26 open for the remaining security/call evidence.
+- **Production release-control gap:** Vercel deployment became READY at 07:18:33 UTC, before exact-main CI completed at 07:21:13 UTC. GitHub branch API reports `main.protected=false`; branch-protection read returned 403 and ruleset read returned 403 due plan restriction. Current audit passed, but successful audit/build are not demonstrably required before production promotion. Do not bypass the audit.
+- Vercel runtime-error aggregation returned no errors in the last 24 hours; warning/error/fatal runtime logs returned no entries in the last 30 minutes. These limited Vercel windows do not establish zero backend errors.
+- Direct Railway identity, environment/service status, metrics, HTTP request/5xx/latency data, and logs all require interactive input in this scheduled non-interactive run. The proxied health result is not a substitute for direct Railway verification. Current 5xx rate, p95/p99, API/PostgreSQL/Redis direct state, and media-volume integrity remain unverified.
+- Historical 2026-10-13 baseline of 169/6,909 5xx (2.45%) remains unresolved. Media issue #6 remains open: reel-media `ENOENT`, durable object integrity, authenticated upload/playback/range seeking, and large-video performance were not verified. No media rows, files, objects, volumes, or production data were changed.
+- Runtime reports posts, reels, statuses, messaging, voice, calls, wallet, communities, and operations enabled. This is feature-flag evidence, not authenticated end-to-end verification. Wallet issue #36 was closed after earlier disposable-account root/status checks returned 200; PIN, funded transfer, fee, and ledger invariants remain unverified.
+- Vercel billing query for 1–10 November returned `costs_not_found`; this is unavailable cost evidence, not zero spend. Railway costs are unavailable. Gmail support access required interactive authorization; no complaints or customer replies were handled.
+- No production configuration, credentials, database records, media, volumes, billing, or external customer communications were changed in this inspection.
+
+## Prior state — 2026-11-08 (historical)
+
+- Source of truth: `notsip9/NotsipBook`, `main` at `8a7fbb7c5cc8296a72ba58f1e41e0eea307190b9`.
+- Exact-main GitHub Actions run [42393190291](https://github.com/notsip9/NotsipBook/actions/runs/42393190291) completed successfully: `Validate, Test, Build` passed, including production dependency audit and production build. Commit statuses for this SHA report Vercel and Railway API success.
+- Vercel production deployment [dpl_2wrWKyj7ng9FTXXph27DLWXjcWMU](https://vercel.com/notsipbook/notsipbook/2wrWKyj7ng9FTXXph27DLWXjcWMU) is READY on the exact main SHA. The new Vercel project has verified `notsipbook.vercel.app` attached. The project/team is confirmed on the **Hobby** plan.
+- Fresh anonymous canonical `GET /api/v1/auth/session`: HTTP 200, `authenticated:false`, one ICE-server entry, zero entries containing `username`, `credential`, or `credentialType`. No credential values were read or retained.
+- Fresh canonical `GET /api/health`: HTTP 200; API `ok`, PostgreSQL `ready`, Redis `ready` with `SET` probe.
+- Canonical Socket.IO polling handshake `/socket.io/?EIO=4&transport=polling`: HTTP 200. The live WebSocket upgrade and authenticated two-device calling flow were not tested in this check.
+- PR #35 (Socket.IO trailing-slash proxy fix) is merged. PR #38 (wallet/API co-location supervisor) is merged. Issue #36 is closed after a production deployment reported `/api/v1/wallet/status` and `/api/v1/wallet` returning HTTP 200 for a fresh disposable account with zero balance. Transfer PIN setup, funded transfers, 0.1% fee calculation, and balanced ledger entries remain unverified.
+- Vercel runtime-error aggregation returned no grouped errors in the last 24 hours. This is limited telemetry, not proof of zero application errors; the connected team is on Hobby and has shorter log retention.
+- **Commercial-terms risk:** Vercel's current terms restrict Hobby to personal/non-commercial use. NotsipBook is a startup project intended for commercial operation. No plan change or billing action was taken; resolve this before commercial launch or move to a suitable host.
+- **Release gate remains open:** issue #26 still tracks evidence of TURN credential revocation/rotation after the earlier exposure, authenticated TURN and real two-device calls, read-only media-volume/ENOENT integrity, and direct Railway service/log/metrics verification.
+- Railway environment/service/deployment inventory calls still return `User input required` in this non-interactive run. The GitHub Railway status check is SUCCESS, but it is not a substitute for direct service, PostgreSQL, Redis, log, or media-volume inspection.
+- GitHub reports `main` as unprotected with no required checks. The rulesets endpoint returned 403, so enforcement could not be independently inspected. The 8 Nov release evidence records that the Vercel production deployment became READY before the exact-main CI run's final update; the audit eventually passed, but deployment-before-final-CI is an unresolved release-control gap.
+- Existing PRs #32 and #33 remain open drafts based on an older main SHA; this 8 Nov documentation PR is a clean current-main snapshot and does not merge or close those PRs.
+- Growth desk refresh (2026-11-08 13:18 Kigali): `docs/GROWTH_DESK_RESEARCH_2026-11-08.md` now includes Startup Braga's Global Health Accelerator (deadline 23 Nov 2026 23:59 WET / 24 Nov 01:59 Kigali; cost/equity-free but four in-person Braga bootcamps, 75% attendance and documented market-validation evidence required; travel support and country eligibility need confirmation), an NHIC guided-visit discovery route, corrected Microsoft credit milestones and current Fly/Railway/DigitalOcean prices. timbuktoo remains the strongest Pan-African rolling accelerator; no new clearly eligible open cash grant was verified. YouTube and Instagram still have zero connected accounts; no Facebook publishing connector is exposed. No application, outreach, publication, spend or production change occurred.
+- Provider metadata still reports the Vercel project's `live:false` and a latest preview pointer, while the deployment list confirms the exact-main production deployment `dpl_2wrWKyj7ng9FTXXph27DLWXjcWMU` is READY and targeted to production. Preserve this metadata discrepancy for follow-up; canonical smoke evidence remains in the QA report.
+- No product code, credentials, patient data, media, database rows, Railway configuration, Vercel domains, billing, or production infrastructure were changed in this check.
 
 ## Historical status (2026-10-28 and earlier)
 
@@ -301,3 +323,243 @@ These scheduled reviews are periodic checks, not continuous 24/7 monitoring. The
 - Only after those gates pass, promote the verified Vercel candidate, move `notsipbook.vercel.app`, repeat canonical-host smoke tests, and then provide the old-project deletion confirmation link for founder action.
 - No production deployment, credentials, data, media, volumes, or domain assignments were changed in this run. No continuous monitoring is claimed.
 
+
+
+## Weekly engineering, operations, product and growth review — 2026-11-09 08:11 UTC (10:11 Kigali)
+
+### Vercel production and canonical domain — verified
+- Connected Vercel identity selected for the new project: `notsip9@gmail.com`; team slug `notsipbook`. Team metadata did not return a plan field. A previous provider review recorded Hobby; confirm the live plan in the dashboard before commercial use.
+- New project `notsipbook` (`prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r`) has latest production deployment `dpl_9oNyEs67iAHHavTy28Ty5eR912fg`, READY, target `production`, created 2026-11-08T19:21:47.362Z. Deployment source is `main` commit `8b364a6070c8b47f75b4b8e01dcca88e3ac1d2c9` (`fix(wallet): add PLATFORM_FEE ledger entry type (#43)`).
+- The new project's domain inventory returns `notsipbook.vercel.app` as `verified: true`. The old project still exists in the previous Vercel account, but its current project-domain inventory is empty. **Canonical ownership has moved to the new project; the old project has not been deleted.**
+- Project metadata still reports `live: false` even though its latest deployment is READY with `target: production` and the canonical domain is verified. Treat this as a provider metadata discrepancy; do not use `live` alone as the release signal.
+- Canonical `/api/health` returned HTTP 200 with API `ok`, database `ready`, Redis `ready` (SET probe), and WebRTC TURN configured. Canonical `/welcome` and `/login` both returned HTTP 200.
+- Anonymous `GET /api/v1/auth/session` returned HTTP 200 and `authenticated: false`. It contained one ICE-server entry with URL(s) only; zero entries contained `username`, `credential`, or `credentialType`. The anonymous ICE-auth exposure reported on 28 October was **not reproduced on the canonical host on 9 November**. Keep issue [#26](https://github.com/notsip9/NotsipBook/issues/26) open until authenticated ICE setup, two-device calls, and the full release/security checks are verified.
+- The current `/welcome` and `/login` HTML uses `width=device-width, initial-scale=1`; no `maximum-scale=1` or `user-scalable=no` restriction was present in the inspected viewport meta. This verifies the viewport declaration only, not a complete accessibility audit.
+- Vercel runtime-error aggregation returned no error clusters in the selected seven-day window; a 30-minute error/warning/fatal runtime-log query returned no entries. These are bounded observations, not proof of zero errors. A 24-hour runtime-log query is outside the Hobby retention window (one hour).
+- Vercel billing returned `costs_not_found`; no actual bill or usage total was established.
+
+### GitHub, CI and deployments
+- Latest `main` commit is `8b364a6070c8b47f75b4b8e01dcca88e3ac1d2c9`. Merged PRs: #41 (recruitment + MTN MoMo Collections), #42 (chat-transfer idempotency and 0.1% treasury fee), and #43 (PLATFORM_FEE ledger enum). The current Vercel production deployment is built from this commit.
+- Current main's GitHub combined status reports Vercel and Railway provider checks as success. The last fully inspected GitHub Actions run, #42393190291, passed all 12 substantive steps including Prisma generation/migrations, unit tests, source validation, production dependency audit, and production build; that run predates the final #42/#43 wallet commits. No GitHub Actions workflow run was returned for the exact current main SHA, so do not claim the latest wallet commits have a fresh full audit/test/build result.
+- Draft PR #44, `fix(payments): require explicit MTN MoMo enable flag`, adds a pure configuration guard and focused tests. CI run #42586270766 completed successfully: install, Prisma generation/migrations, unit tests, source validation, production dependency audit and production build all passed; its Vercel preview check also reports success. PR #44 is not merged or deployed.
+- Existing documentation PRs #39 and #40 remain draft. This update is on PR #40's branch so the current master-status and growth-desk changes remain together; The Vercel preview for growth-doc commit `fd2ba86` succeeded; the subsequent status-only commit is awaiting its own preview check. PR #39 still contains overlapping, older status edits; do not merge both without reconciling them. No production code was changed by these documentation commits.
+
+### Railway, media, messaging and authentication
+- Direct Railway project/environment/service/deployment/log/metrics/staged-change reads returned `User input required` in this non-interactive run. No direct current Railway deployment SHA, API/Postgres/Redis service state, request error rate, latency, volume usage, backup schedule, or Railway bill is claimed.
+- The canonical API health endpoint is reachable through the Vercel proxy and reports database and Redis ready. This is not a substitute for Railway administrative inspection or authenticated workflow tests.
+- PR #35's Socket.IO proxy trailing-slash correction is in the merged main history. No two-device messaging, reconnect, voice-message, or call test was completed in this run.
+- Login UI and anonymous session were checked; authenticated login, refresh, logout, admin provisioning, and session revocation were not exercised.
+- Media storage integrity, missing reel object recovery, large-video upload/playback, range requests, and storage costs remain unverified because Railway reads and a real upload test were unavailable.
+- Repository backup scripts exist, but scheduled-backup configuration and a successful restore test remain unverified.
+
+### Wallet and mobile-money release safety — urgent
+- Main now calculates a 0.1% chat-transfer fee (`PLATFORM_FEE_BPS = 10`) and debits `amount + fee`. The treasury wallet credit and `PLATFORM_FEE` ledger entry are written only when `PLATFORM_TREASURY_USER_ID` is present. The env schema declares this variable optional. If it is absent, the code path still debits the fee but does not credit a treasury wallet or create a corresponding fee ledger entry. Railway variable presence could not be checked; whether this condition is active in production is unknown. **Verify the variable and accounting ledger before allowing wallet transfers; do not run a real-money test.** Tracked as [issue #45](https://github.com/notsip9/NotsipBook/issues/45). Any decision to disable fees or transfers requires founder/finance approval.
+- `MTN_MOMO_ENABLED` defaults to false in the env schema and `.env.example`, but main's `MomoCollectionsAdapter.isConfigured()` checks only the three provider credentials and does not use the flag. Draft PR #44 makes the declared flag an explicit fail-closed requirement. Verify Railway's intended flag value before merging; no payment request or deposit was made.
+- `.env.example` defaults to MTN sandbox and `MTN_MOMO_ENABLED=false`. Integration documentation distinguishes EUR global-sandbox currency from RWF for Rwanda production. No production payment credentials were read, and no MTN sandbox or live transaction was initiated.
+
+### Recruitment and applicant-data guardrail
+- Canonical public `GET /api/v1/careers/jobs` returned six published contract roles. Public pay-model text includes commission, revenue share, and fixed compensation only when financially sustainable; the page also says no guaranteed earnings. These are live postings, not just draft seed data. No posting was changed and no application was submitted.
+- The public careers form accepts name, email, country, skills, experience summary, portfolio/LinkedIn URLs, resume URL, voice-note URL, and preferred languages. Do not reuse this form for a community-ambassador expression of interest without a published privacy notice, clear purpose, access controls, retention/deletion process, and founder-approved terms. The separate ambassador brief must not promise employment, pay, commission, or equity and should collect only minimal contact/interest information.
+
+### Growth pipeline and next actions
+- Open/near-term: Startup Braga Global Health Accelerator closes 23 November 2026 at 23:59 WET (24 November 01:59 Kigali); timbuktoo HealthTech LaunchPad is rolling for December 2026 Cohort 2; EF Hult Prize 2026/27 is open to 2–4 currently enrolled degree-seeking students (all at least 18 by 28 February 2027), with open-application submissions due 28 February 2027 23:59 GMT. D-Prize's regular deadline is 15 November (extension 6 December) but is a poor fit because it funds new organizations distributing proven poverty interventions rather than a professional-network platform.
+- Closed: 100x Impact's 2 November 2026 cycle and MIT Solve 2027 Global Health Challenge's 6 November 2026 deadline. UNHCR Refugee-led Innovation Fund remains externally closed; no 2026 call was verified. Inkomoko offers tailored advisory, market access and affordable capital for entrepreneurs in displaced communities; it is not a grant or a commitment to lend.
+- Strategic discovery: NHIC's project-intake/visit route; UGHE Innovation Center; HealthTech Hub Africa (growth-stage thematic and impact criteria); Medtronic LABS' Rwanda digital-care ecosystem. No partnership or pilot is claimed.
+- Investor watchlist: Africa Health Ventures (seed-stage, scale rather than pilots); Launch Africa (prefers B2B/B2B2C, commercial pilots and typically at least US$25k net MRR with 10%+ monthly growth); Novastar (large-scale inclusive African businesses, with health portfolio exposure). NotsipBook's pre-public-launch status makes immediate investor outreach premature.
+- Cloud credits are non-cash and conditional: Cloudflare Tier 3 advertises US$10k for bootstrapped/self-funded startups under US$1m raised; AWS Activate Founders US$1k / Portfolio up to US$100k; Google for Startups Cloud offers stage-based credits up to US$350k; Microsoft describes an initial US$200 with earned milestones up to US$150k; Vercel for Startups up to US$30k with approved-partner, stage/timing and matching-domain requirements. No credit application, migration or paid upgrade was made.
+- Detailed official-source pipeline, eligibility, tailored outreach drafts (not sent), three-week organic content calendar, video scripts/captions/creative briefs, and ambassador EOI/form questions are in `docs/GROWTH_DESK_RESEARCH_2026-11-08.md` on this branch.
+- Publishing account check on 9 November: vidIQ returned zero authorized YouTube channels and zero connected Instagram accounts; no Facebook publishing connector was available. No posts were published or scheduled.
+
+### Immediate next actions
+1. Restore non-interactive Railway read access; verify active deployment, API/Postgres/Redis, logs, HTTP metrics, volume usage, backup schedule, and bill.
+2. Verify presence/value-state (never print values) of `PLATFORM_TREASURY_USER_ID` and `MTN_MOMO_ENABLED`; resolve treasury accounting before any wallet transfer. Review PR #44 after CI and only merge once the intended production flag is confirmed.
+3. Keep MTN MoMo disabled until the feature flag, callback security, production currency/merchant configuration, reconciliation, and approval are verified. No real-money tests.
+4. Review the six published contract roles and decide whether their compensation language is approved; keep ambassador EOI separate and minimal.
+5. Run authenticated login/session, messaging/reconnect, voice, two-device call, upload/playback/range, and mobile accessibility smoke tests using synthetic data.
+6. Verify backup/restore and storage usage/costs. Only after the full release checklist passes should the old Vercel project be considered for retirement; it remains intact.
+7. Prioritize Startup Braga eligibility/travel validation and timbuktoo; prepare Hult only if the team meets its student eligibility. No external outreach or applications without approval.
+
+No production configuration, deployment, database, wallet, payment, media, volume, billing plan, social post, external message, or application was changed in this review. This is a point-in-time review, not continuous monitoring.
+
+
+---
+
+## Weekly review — 2026-11-09 (Africa/Kigali)
+
+**Current state supersedes the 2026-11-08 snapshot below.** Detailed evidence is in [QA_STATUS_2026-11-09.md](operations/QA_STATUS_2026-11-09.md).
+
+- **Canonical domain:** `notsipbook.vercel.app` is now verified on the new Vercel project and aliases its READY production deployment from main `8b364a6`. The old project has no domain assigned but remains intact. Do not delete it until authenticated workflows, media, messaging/calls, backup/restore and rollback checks pass.
+- **Basic production health:** canonical root/login, API health, anonymous session, platform runtime and Socket.IO polling handshake returned HTTP 200. API reports database and Redis ready. Anonymous ICE response contains STUN only, with no authentication fields. This does not prove authenticated login or calls.
+- **Build/CI:** Vercel production build succeeded. Current main has successful Vercel and Railway provider status checks. PR #44’s 17-step CI run passed tests, production dependency audit and build; PR #44 remains draft and adds the explicit MTN MoMo enable flag.
+- **Financial blocker:** issue #45 remains open. The platform fee may be debited without a treasury ledger credit if treasury configuration is absent. Production configuration is not visible in this run; founder/finance must choose fail-closed versus keeping fees disabled. No payments were tested or initiated.
+- **Media and calls:** issue #6 remains open; no fresh upload/large-video/range-stream test. Socket.IO polling works, but actual WebSocket, authenticated messaging, voice and two-device calls remain untested.
+- **Operations access:** direct Railway reads required interactive authorization. Current volume use, logs/metrics, backup schedule/restore, service revision and bill remain unverified. Vercel billing returned `costs_not_found`, not a zero-cost confirmation.
+- **Plan and recruitment:** Vercel account is Hobby; commercial-use suitability must be resolved before a commercial launch. Production careers API exposes six published roles and a form with optional resume/voice-note URLs; do not promote/collect more applications until the founder reviews data minimization and privacy controls.
+- **Support/publishing:** Gmail support search required interactive authorization; no complaints were reviewed. vidIQ has zero YouTube channels and zero Instagram accounts; no Facebook publishing connector is available. No posts or external messages were sent.
+- **Growth:** updated official opportunity pipeline, tailored outreach drafts, 10–28 November organic content calendar, three short-video scripts and ambassador guardrails are in [GROWTH_DESK_RESEARCH_2026-11-08.md](../GROWTH_DESK_RESEARCH_2026-11-08.md).
+
+### Next actions
+1. Restore Railway read access and verify live service, database, Redis, metrics, volumes, backups and cost.
+2. Resolve the treasury-fee behavior with the founder/finance owner; review PR #44 and confirm the production MoMo flag before any collections.
+3. Test authenticated login/admin, WebSocket/messaging/calls, media upload/playback/range and wallet flows using synthetic accounts only.
+4. Review the public recruitment form and remove unnecessary applicant fields before further promotion.
+5. Confirm Vercel commercial-use plan suitability; do not spend or upgrade without approval.
+6. Preserve the old Vercel project until the new deployment passes the complete release checklist.
+
+
+---
+
+## Growth operations refresh — 2026-11-09 12:16 Africa/Kigali
+
+### Current opportunity decisions
+- **Startup Braga Global Health Accelerator:** open until 23 Nov 2026, 23:59 WET (24 Nov, 01:59 Kigali); five-month hybrid, cost/equity-free, but requires proof of concept plus evidence of market fit/validation, C-suite presence and 75% attendance for final-prize eligibility. Four bootcamps are in Braga; travel/accommodation support is not stated. Assess eligibility and travel before applying.
+- **timbuktoo HealthTech LaunchPad:** rolling applications considered for December 2026 Cohort 2; MVP, committed founding team and defined African healthcare problem; up to 12 months incubation, no guaranteed cash grant/investment.
+- **Hult Prize 2026/27:** possible only if 2–4 currently enrolled degree-seeking students form an eligible team (all 18 by 28 Feb 2027); open application deadline 28 Feb 2027. US$1m winner prize is milestone-based seed funding and may involve a warrant; not an unconditional grant.
+- **CPHIA 2026 exhibition:** 10 Nov deadline; standard 9 sqm booth minimum US$4,500; early-stage pricing on request. Do not spend without written discounted/sponsored quote.
+- **UNICEF Femtech Ventures 2.0:** 11 Nov deadline, up to US$100k equity-free, but requires an open-source frontier-tech solution, initial testing, measurable public real-time data and a specific women/girls health use case; not a fit for current NotsipBook proposition.
+- MIT Solve 2027 closed 6 Nov; no application submitted. New Africa Fund AFI is officially closed. D-Prize's official page confirms the 2026 competition is live and offers up to US$20k for distribution of proven poverty interventions, but the current deadline was not exposed on the official page reviewed; secondary listings state 15 Nov/6 Dec registered extension. It is not a fit for this professional-network product.
+
+### Current cloud/hosting decisions
+- AWS Activate: Founders up to US$5k (starts at US$1k); Portfolio up to US$200k with Activate Provider organisation ID; pre-Series B, founded under 10 years, paid AWS account.
+- Microsoft startup credits progress from US$200 to US$150k only with business verification and sustained paid Azure workload milestones; do not create unnecessary spend.
+- Google Cloud pre-funded Start advertises US$2k/12 months for qualifying <24-month digital-native startups with MVP, clear business model, active website and matching domain email; unfunded stealth founders are told to wait until launch. Higher tiers up to US$350k require qualifying investment. Google’s official FAQ explicitly excludes businesses involving any regulated industry or sector; NotsipBook should not apply without written clarification that its professional-network use case is outside that restriction. An active public website and matching business-domain email are required, and unfunded stealth founders are told to wait until launch.
+- Cloudflare Tier 3 advertises US$10k for bootstrapped/self-funded startups under US$1m raised, but general criteria also list funding within 12 months, live public website/social presence, for-profit status and matching business email. Clarify the conflict before applying.
+- Railway official plans: Free $0/$1 monthly resource credit; Hobby $5 minimum/$5 usage; Pro $20 minimum/$20 usage. DigitalOcean starts $4/512 MiB; current Fly.io prices are $2.19/256 MiB, $4.39/512 MiB and $8.78/1 GiB; African public egress is $0.12/GB and provisioned volumes $0.15/GB-month. Compare full-stack costs using current resource requirements.
+- **No credits, migration, upgrade or spend initiated.** Direct Railway plan/usage/log/backup reads still require interactive authorization.
+
+### Fresh connected Vercel read — 9 Nov 2026
+- Selected the notsip9@gmail.com Vercel connection, matching the repository's existing project owner. Team notsipbook is on **Hobby**.
+- Project notsipbook (prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r) reports live=false and its latest deployment pointer is dpl_7rVer7Ecd6YLYYj731HHMCKvxv1v READY with target=null (preview). This metadata is inconsistent with the actual production deployment record below.
+- Production deployment dpl_9oNyEs67iAHHavTy28Ty5eR912fg is READY, target production, main commit 8b364a6070c8b47f75b4b8e01dcca88e3ac1d2c9; alias notsipbook.vercel.app is verified on the new project.
+- Vercel billing charges read returned costs_not_found; this is **not** evidence of zero spend.
+- Hobby terms restrict use to personal/non-commercial and include model-training/sharing terms for Hobby/trial Pro content. Do not use for commercial launch or confidential health data without an appropriate reviewed arrangement. No plan change or data migration occurred.
+
+### Repository/CI evidence
+- Main commit 8b364a6070c8b47f75b4b8e01dcca88e3ac1d2c9 has successful Vercel and Railway provider status checks. A successful provider status is not a substitute for direct Railway service/volume/backup/log inspection.
+- Before this documentation refresh, PR #40 head 765cabcc83c852af3f636f5be599c55efbb37055 CI run #291 completed **success** with Vercel check success. A subsequent documentation commit advanced the PR to head 1bbd6185fb4963165d66739f5cac37e6d55bb20e (run #292 was in progress), followed by a status clarification at head 1b6f06e6326ab80da45ae1e2f89c6d91e3a32a87 (run #293 pending at the latest check). PR #40 remains open, draft and mergeable.
+- PR #44 (MTN_MOMO_ENABLED explicit gate) remains draft/unmerged; CI run #285 passed all 17 steps including audit/build. Do not merge or enable live collections until the production flag is inspected and the intended value is approved.
+- Issue #45 remains open: missing PLATFORM_TREASURY_USER_ID could allow a platform fee debit without treasury credit/ledger entry. Production variable state remains unknown. No real-money test or transfer.
+- Issue #36 is closed after the read-only zero-balance wallet check, but PIN, funded transfer and balanced-ledger behavior remain unverified. Media issue #6 remains open; authenticated WebSocket/messaging/calls, upload/range/playback, large-video and missing-media recovery remain unverified.
+- Direct Railway reads still require interactive authorization. Current wallet-service configuration, Railway volume use, backups, logs, metrics and actual bill remain unverified.
+
+### Publishing check — 9 Nov 2026
+- vidIQ YouTube connection (danpistondedieu@gmail.com): zero channels.
+- vidIQ Instagram connections: zero accounts.
+- No Facebook publishing connector and no YouTube publishing action exposed. Instagram Reel publishing exists but requires a connected account and explicit approval of exact creative/caption.
+- No publication or scheduling occurred.
+
+### Next actions
+1. Assess Startup Braga validation evidence and travel feasibility; prepare timbuktoo Cohort 2.
+2. Treat Hult Prize as conditional on an eligible student team; do not pursue UNICEF Femtech or D-Prize for the current product.
+3. Ask NHIC whether a non-EMR professional collaboration layer belongs in its project-review scope; request a guided visit before any pilot proposal.
+4. Keep CPHIA only as a pricing inquiry unless a written startup discount/sponsorship makes it affordable.
+5. Restore Railway read access; resolve treasury fee behavior with founder/finance; complete wallet, authenticated call, media and backup/restore checks.
+6. Resolve Vercel Hobby commercial-use suitability before commercial launch. Keep old project intact and do not change domains or production infrastructure.
+
+No external applications, messages, candidate contacts, offers, hiring, payments, advertising, publication, domain changes, hosting migration or production changes were made in this review.
+
+---
+
+## Daily growth and operations review — 2026-11-10 11:56 Africa/Kigali
+
+### Current source and deployment
+
+- Latest main commit: `8974ceaeaa4fdf3993b57c030ce490793e5809c3` (PR #51).
+- PR #51 is merged. It adds 4 MB resumable chunks for uploads over 5 MB, retry handling for recoverable direct/presigned upload steps, idempotency keys for chat transfers, stops forwarding a null client request ID, and prevents login/register redirects based on cookie presence alone.
+- Latest Vercel production deployment: `dpl_7Uns9Moz98XD7CpRzT2fnEVfHgh7`, state READY, target production, source SHA matches current main `8974ceae`.
+- Exact deployment alias inventory includes `notsipbook.vercel.app`; project domain inventory also includes the canonical domain. The current production deployment is therefore verified on the new project.
+- Vercel project metadata still reports `live:false` even though its latest deployment is READY/production and the canonical alias is attached. Treat the exact deployment and alias records as serving evidence; do not treat the `live` metadata field alone as an outage.
+- Vercel runtime-error aggregation returned no runtime errors for the last 24 hours. This does not prove zero backend errors or complete application health.
+- GitHub combined statuses for current main show Vercel success and Railway API success. The workflow-runs lookup returned no GitHub Actions run for exact SHA `8974ceae`; do not claim a full GitHub Actions audit/build pass on this commit. The last explicitly confirmed full CI run was on the preceding main candidate `f3e0977`.
+
+### Open product, security and financial blockers
+
+- **Issue #26 — production security release gate remains open.** Anonymous session sanitisation and dependency audit/build were previously checked on an earlier candidate; authenticated calling and a real two-device call remain unverified. No new authenticated call was run in this review.
+- **Issue #6 — media latency and durable storage remains open.** PR #51 improves chunked upload/retry paths, but no fresh end-to-end upload, publish, playback, byte-range, durable-object or large-video latency test was run. Preserve all existing media.
+- **Issue #45 — treasury configuration remains open.** If `PLATFORM_TREASURY_USER_ID` is absent, code may debit the 0.1% platform fee without a treasury credit/ledger entry. Production variable state remains unknown. No wallet transfer or real-money test was performed.
+- **PR #44 — MTN MoMo explicit enable flag remains open/draft/unmerged.** Do not enable collections until production flag/credentials, callback security and reconciliation are verified and approved. No MTN request or real-money test was performed.
+- **Railway direct read-only inspection remains blocked** by an interactive-input requirement. Current service config, environment variables, CPU/RAM/disk/network metrics, HTTP error rates, deploy/runtime logs, volumes, backups and actual bill remain unverified.
+- Vercel billing returned `costs_not_found`; this is unavailable billing evidence, not proof of zero spend.
+- Last connected plan read (9 Nov) recorded the NotsipBook Vercel team on Hobby; the current team metadata read did not return plan details. Reconfirm before any commercial launch. Vercel Hobby terms restrict use to personal/non-commercial activity.
+
+### Connected publishing accounts
+
+- vidIQ YouTube connection: zero channels.
+- vidIQ Instagram connection: zero accounts.
+- No Facebook publishing connector is exposed.
+- No content was published or scheduled.
+
+### Next actions
+
+1. Assess Startup Braga's market-validation evidence, Rwanda eligibility, legal-entity timing and four in-person travel requirements before its 23 Nov deadline; prepare timbuktoo Cohort 2 in parallel.
+2. Ask NHIC for scope/guided-visit guidance and HTHA SIL whether a non-EMR professional platform is within its standards/sandbox scope.
+3. Correct the Vercel Hobby commercial-use mismatch before any commercial launch; no plan change without founder approval.
+4. Restore authorized Railway reads; inspect service, database, Redis, storage, backups, metrics and costs read-only.
+5. Complete authenticated login/session, two-device calls, media upload/playback/range, voice and wallet tests using synthetic accounts only.
+6. Resolve issue #45 and review PR #44 with founder/finance approval before any payment enablement.
+7. Keep the old Vercel project intact until the full release gate passes and the founder confirms retirement.
+
+No production configuration, credentials, database, media, volumes, billing plan, domains, external messages, applications, agent hiring/payment, advertisements or social publishing were changed in this review.
+
+---
+
+## Vercel healthcare-data terms clarification — 2026-11-10
+
+- The last connected plan check (9 Nov) recorded the NotsipBook Vercel team on Hobby; the current team API read did not return a plan, so re-confirm before launch.
+- Vercel's Terms of Service last updated 19 Oct 2026 restrict Hobby to personal/non-commercial use. Hobby/trial Pro content may be used for AI model training and shared with third parties for that purpose.
+- Vercel's terms prohibit hosting HIPAA-protected health information without prior written approval. The Pro plan lists a US$350/month HIPAA BAA add-on; neither a paid plan nor BAA alone establishes compliance.
+- No patient data is intended for the current product scope, no patient data was used in this review, and no plan upgrade or production change was made.
+
+Official sources: https://vercel.com/legal/terms and https://vercel.com/docs/plans/pro-plan
+
+
+
+---
+
+## Daily production operations — 2026-11-11 10:36 Africa/Kigali
+
+### Vercel production and canonical domain
+
+- Current `main`: `8974ceaeaa4fdf3993b57c030ce490793e5809c3` (PR #51).
+- New Vercel production deployment `dpl_7Uns9Moz98XD7CpRzT2fnEVfHgh7` is READY, target `production`, and built from the exact current main SHA.
+- Exact alias lookup maps `notsipbook.vercel.app` to that deployment and new project `prj_1Wnhts9DBP1p6B3w0Z9AKTKXKu8r`; project-domain lookup reports verified. The old project `prj_fzh2A7ryiLpZEBShMoUXfV7eOWZq` still exists with a READY production deployment, but its exact project-domain inventory is empty and its exact canonical project-domain lookup returns 404; the old project summary still carries a stale `notsipbook.vercel.app` string. The old project was not changed or deleted.
+- Project metadata still reports `live:false`; its latest-deployment pointer is a READY preview on the documentation branch, while the exact production deployment/alias records point to the current main deployment. Treat this as a metadata/pointer inconsistency, not an observed frontend outage.
+- Canonical root, login, manifest, `/api/health`, platform runtime, anonymous session and Socket.IO polling handshake returned HTTP 200. API health via the Vercel proxy reports API OK, PostgreSQL ready and Redis ready/SET. The runtime reports posts, reels, messaging, voice, calls, registration and wallet transfers enabled.
+- Anonymous session is unauthenticated and contains one STUN-only ICE entry; zero `username`, `credential` or `credentialType` fields were present. Socket.IO polling advertises WebSocket upgrade; this is not an authenticated two-device call test.
+- Unknown public `/p/:id` and `/r/:id` IDs return HTTP 404. Root viewport allows normal zoom.
+- Vercel runtime-error aggregation returned no clusters in the last 24 hours; the 30-minute error/fatal runtime-log query returned no records. Build completed; the log contains a Sentry import deprecation warning and a missing build-cache notice. These observations do not establish zero backend errors.
+
+### GitHub CI, release pipeline and security
+
+- Exact-main CI run [42784764054](https://github.com/notsip9/NotsipBook/actions/runs/42784764054) passed, including frozen install, Prisma generation/migrations, unit tests, source validation, production dependency audit and production build.
+- The Vercel production deployment became READY at 08:44:03Z; exact-main CI completed at 08:46:24Z. GitHub reports `main.protected:false`; branch-protection read is denied to this integration and repository-ruleset read is plan-restricted. This deployment was therefore not demonstrably gated on CI completion. Track in [issue #54](https://github.com/notsip9/NotsipBook/issues/54).
+- Manual Release run [42786974023](https://github.com/notsip9/NotsipBook/actions/runs/42786974023) passed source validation but failed the Android App Bundle build. Native static export sets `NEXT_OUTPUT_MODE=export`, which conflicts with force-dynamic public share route `/p/[id]` (and the matching reel route). APK/AAB packaging and upload were skipped; no release artifact was produced. Track in [issue #52](https://github.com/notsip9/NotsipBook/issues/52).
+- The manual Release workflow does not run `pnpm audit --prod` in its shared validation job and contains an Android fallback that generates a temporary keystore when the production keystore secret is absent. Track in [issue #53](https://github.com/notsip9/NotsipBook/issues/53).
+- Draft [PR #55](https://github.com/notsip9/NotsipBook/pull/55) adds the production dependency audit to Release validation and removes the ephemeral Android signing fallback. Its CI run [42989683470](https://github.com/notsip9/NotsipBook/actions/runs/42989683470) failed at the new audit step with one LOW advisory in transitive `fast-xml-parser`: the lockfile resolves `5.7.2`, vulnerable through `5.11.2`, patched from `5.11.3` (AWS SDK S3 dependency tree). Unit tests/source validation passed before the audit; production build was skipped. The earlier main CI pass predates this later advisory result and is no longer sufficient evidence that the current dependency tree is audit-clear. Keep PR #55 draft/unmerged; update the dependency using pnpm and regenerate the lockfile (never hand-edit integrity data). The PR changes only the workflow on a separate branch; main/production were not changed.
+- [Security issue #26](https://github.com/notsip9/NotsipBook/issues/26) remains open: anonymous ICE sanitisation and exact-main audit/build are verified, but TURN rotation/revocation evidence and authenticated two-device calling remain outstanding.
+
+### Railway, media and application workflows
+
+- Fresh canonical `/api/health` response (proxied through Vercel) reports PostgreSQL and Redis ready. GitHub's Railway API status check is SUCCESS.
+- Direct Railway project/environment/service reads, deployment inventory, variables, logs, volume inventory, resource metrics, HTTP request counts, 5xx rate and latency percentiles still require interactive authorization in this scheduled run. Do not represent the proxied health response as independent Railway verification.
+- Current 5xx rate and p95/p99 latency are unavailable. The historical 2026-10-13 baseline `169/6,909` (2.45%) remains unresolved.
+- PR #51 adds 4 MB resumable upload chunks for files over 5 MB and retry handling for recoverable direct/presigned upload failures. Its post-deploy >5 MB upload and chat-transfer checks remain unchecked. No authenticated post/reel upload, playback, range-seek, voice-message persistence or two-device call test was run.
+- The missing reel-media `ENOENT` incident and persistent media/object-storage integrity remain unresolved because direct Railway storage inspection was unavailable. No media rows, files, objects, volumes or production data were deleted or modified.
+- Runtime feature flag `wallet.transfers` is enabled. Current source debits the sender for amount plus a 0.1% fee, while treasury credit/fee ledger entry is conditional on `PLATFORM_TREASURY_USER_ID`. Railway variable/account state is unknown, so this is a configuration-dependent risk, not a confirmed loss. [Issue #45](https://github.com/notsip9/NotsipBook/issues/45) remains open; no wallet transfer or financial action was performed.
+
+### Support, cost and operational limits
+
+- Gmail complaint search required interactive authorization; no support messages were reviewed and no customer replies were drafted or sent.
+- Vercel billing charges returned `costs_not_found`; team metadata did not expose the current plan. This is unavailable cost evidence, not zero spend. Railway costs remain unavailable.
+- No production configuration, credentials, database, media, volumes, wallet balances, payment settings, canonical domain, deployment, billing plan, customer communications or old Vercel project were changed.
+- This is a point-in-time inspection, not continuous monitoring.
+
+### Next actions
+
+1. Restore direct Railway read authorization and verify API/PostgreSQL/Redis, current 5xx/latency, logs, volumes and media integrity.
+2. Complete the release workflow audit/signing PR #55 and separately resolve Android static-export compatibility in issue #52.
+3. Enforce a production Vercel promotion gate on the exact successful main CI result (issue #54); do not bypass the dependency audit.
+4. Verify TURN material rotation/revocation, authenticated ICE and real two-device calls.
+5. Complete authenticated post/reel uploads above 5 MB, publication, playback/range seeking, voice messaging and media durability tests.
+6. Verify treasury configuration and ledger reconciliation with the founder/finance owner before treating wallet transfers as production-ready; do not run real-money tests.
+7. Retire the old Vercel project only after all critical release gates pass and the founder confirms.
