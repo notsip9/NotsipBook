@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { BellRing, Download, Wallet } from "lucide-react"
+import Link from "next/link"
+import { BellRing, Download, LifeBuoy, Wallet } from "lucide-react"
 import { useTheme } from "next-themes"
 import { toast } from "sonner"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -341,6 +342,14 @@ export function SettingsDialog() {
                   {serviceWorkerReady ? "ready" : "not active yet"}.
                 </div>
               </div>
+            </section>
+
+            <section className="flex items-center justify-between gap-3 rounded-2xl border p-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-sm font-medium"><LifeBuoy className="h-4 w-4" /> Help & support</div>
+                <div className="text-xs text-muted-foreground">Send a request and track replies from the NotsipBook team.</div>
+              </div>
+              <Button asChild variant="outline" className="shrink-0"><Link href="/support" onClick={() => setSettingsOpen(false)}>Open support</Link></Button>
             </section>
 
             <div className="flex justify-end gap-2">

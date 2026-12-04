@@ -101,6 +101,11 @@ function supportReference() {
   return `NBS-${randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
 }
 
+const customerSupportRateLimit = {
+  max: 10,
+  timeWindow: "1 minute",
+} as const;
+
 function serializeWalletOperation(operation: {
   amountNotsip: Prisma.Decimal;
   cashAmountRwf: Prisma.Decimal;
@@ -1347,6 +1352,117 @@ const operationsRoutes: FastifyPluginAsync = async (fastify) => {
         metadata: { status: media.moderationStatus },
       });
       return { media };
+    },
+  );
+
+  // Customer-facing support endpoints are separate from moderation and staff operations.
+  fastify.get(
+    "/support/tickets",
+    { preHandler: fastify.authenticate, config: { rateLimit: customerSupportRateLimit } },
+    async (request) => {
+      const userId = request.authUser!.sub;
+      const query = z.object({ limit: z.coerce.number().int().min(1).max(50).default(20) }).parse(request.query);
+      const items = await fastify.prisma.supportTicket.findMany({
+        where: { customerId: userId },
+        include: {
+          messages: {
+            where: { internal: false },
+            include: { author: { select: { id: true, username: true, role: true } } },
+            orderBy: { createdAt: "asc" },
+          },
+        },
+        orderBy: { updatedAt: "desc" },
+        take: query.limit,
+      });
+      return { items };
+    },
+  );
+
+  fastify.post(
+    "/support/tickets",
+    { preHandler: fastify.authenticate, config: { rateLimit: customerSupportRateLimit } },
+    async (request) => {
+      const body = z.object({
+        subject: z.string().trim().min(3).max(180),
+        description: z.string().trim().min(3).max(4000),
+        category: z.string().trim().min(2).max(80).default("General"),
+      }).parse(request.body);
+      const userId = request.authUser!.sub;
+      const ticket = await fastify.prisma.supportTicket.create({
+        data: {
+          reference: supportReference(),
+          createdById: userId,
+          customerId: userId,
+          subject: body.subject,
+          description: body.description,
+          category: body.category,
+          priority: SupportTicketPriority.NORMAL,
+        },
+      });
+      await writeAuditLogSafe(fastify, {
+        request,
+        targetUserId: userId,
+        action: "customer.support.created",
+        entityType: "support_ticket",
+        entityId: ticket.id,
+        metadata: { reference: ticket.reference, category: ticket.category },
+      });
+      return { ticket };
+    },
+  );
+
+  fastify.get(
+    "/support/tickets/:id",
+    { preHandler: fastify.authenticate, config: { rateLimit: customerSupportRateLimit } },
+    async (request) => {
+      const params = z.object({ id: z.string().uuid() }).parse(request.params);
+      const ticket = await fastify.prisma.supportTicket.findFirst({
+        where: { id: params.id, customerId: request.authUser!.sub },
+        include: {
+          messages: {
+            where: { internal: false },
+            include: { author: { select: { id: true, username: true, role: true } } },
+            orderBy: { createdAt: "asc" },
+          },
+        },
+      });
+      if (!ticket) throw notFound("Support ticket not found.");
+      return { ticket };
+    },
+  );
+
+  fastify.post(
+    "/support/tickets/:id/messages",
+    { preHandler: fastify.authenticate, config: { rateLimit: customerSupportRateLimit } },
+    async (request) => {
+      const params = z.object({ id: z.string().uuid() }).parse(request.params);
+      const body = z.object({ body: z.string().trim().min(1).max(4000) }).parse(request.body);
+      const userId = request.authUser!.sub;
+      const ticket = await fastify.prisma.supportTicket.findFirst({
+        where: { id: params.id, customerId: userId },
+        select: { id: true, status: true, reference: true },
+      });
+      if (!ticket) throw notFound("Support ticket not found.");
+      if (ticket.status === SupportTicketStatus.RESOLVED || ticket.status === SupportTicketStatus.CLOSED) {
+        throw badRequest("This support ticket is closed. Open a new request if you still need help.");
+      }
+      const message = await fastify.prisma.supportTicketMessage.create({
+        data: { ticketId: ticket.id, authorId: userId, body: body.body, internal: false },
+        select: { id: true, ticketId: true, authorId: true, body: true, internal: true, createdAt: true },
+      });
+      await fastify.prisma.supportTicket.update({
+        where: { id: ticket.id },
+        data: { status: SupportTicketStatus.OPEN, resolvedAt: null },
+      });
+      await writeAuditLogSafe(fastify, {
+        request,
+        targetUserId: userId,
+        action: "customer.support.message.created",
+        entityType: "support_ticket",
+        entityId: ticket.id,
+        metadata: { reference: ticket.reference },
+      });
+      return { message };
     },
   );
 
