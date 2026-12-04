@@ -70,6 +70,9 @@ jobs:
       - name: Install dependencies
         run: corepack pnpm install --frozen-lockfile --prod=false
 
+      - name: Production dependency audit
+        run: corepack pnpm audit --prod
+
       - name: Generate Prisma client
         run: corepack pnpm db:generate
 
@@ -136,15 +139,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Ensure Android signing configuration
+      - name: Require production Android signing configuration
         run: |
-          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "No signing keys found. Generating temporary production keys..."
-            echo "notsipbook_temp.keystore" > android/release.keystore.path
-            keytool -genkeypair -v -keystore android/release.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=NotsipBook, OU=Ops, O=NotsipBook, L=Kigali, ST=Kigali, C=RW" -noprompt
-            echo "ANDROID_KEYSTORE_PASSWORD=android" >> $GITHUB_ENV
-            echo "ANDROID_KEY_ALIAS=androiddebugkey" >> $GITHUB_ENV
-            echo "ANDROID_KEY_PASSWORD=android" >> $GITHUB_ENV
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] ||
+             [ -z "$ANDROID_KEYSTORE_PASSWORD" ] ||
+             [ -z "$ANDROID_KEY_ALIAS" ] ||
+             [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::Production Android signing secrets are incomplete. Configure the release keystore and passwords before packaging."
+            exit 1
           fi
 
       - name: Setup pnpm
@@ -170,9 +172,8 @@ jobs:
 
       - name: Configure Android signing
         run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/release.keystore
-          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/release.keystore
+          test -s android/release.keystore
           {
             echo "storeFile=release.keystore"
             echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
