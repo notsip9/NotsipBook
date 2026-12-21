@@ -86,6 +86,14 @@ enum InstitutionType {
   NGO
   PHARMACY
   PROFESSIONAL_COUNCIL
+  SCHOOL
+  COURT
+  LAW_FIRM
+  COMPANY
+  BANK
+  COOPERATIVE
+  GOVERNMENT_AGENCY
+  REGULATOR
   OTHER
 }
 
@@ -228,6 +236,13 @@ enum WalletLedgerEntryType {
   AGENT_CASH
   PLATFORM_FEE
   REVERSAL
+  NB_EARN
+  NB_PURCHASE
+  NB_REDEEM
+  NB_STAKE
+  NB_STAKE_RELEASE
+  NB_STAKE_SLASH
+  NB_FEE_BURN
 }
 
 enum WalletOperationType {
@@ -376,6 +391,17 @@ model User {
   supportMessages            SupportTicketMessage[]
   moderationActionsIssued    ModerationAction[]        @relation("ModerationActionActor")
   moderationActionsReceived  ModerationAction[]        @relation("ModerationActionTarget")
+  passkeys                   PasskeyCredential[]
+  deviceBindings             DeviceBinding[]
+  invitesSent                InviteEdge[]              @relation("InviteInviter")
+  invitesReceived            InviteEdge[]              @relation("InviteInvitee")
+  stakeAccount               StakeAccount?
+  trustScore                 TrustScore?
+  nbEarnings                 NbEarningEvent[]          @relation("NbEarningUser")
+  credentials                Credential[]              @relation("CredentialHolder")
+  credentialsReviewed        Credential[]              @relation("CredentialReviewer")
+  employments                Employment[]              @relation("EmploymentHolder")
+  employmentsVerified        Employment[]              @relation("EmploymentVerifier")
 
   @@index([email])
   @@index([username])
@@ -391,15 +417,23 @@ model Institution {
   countryCode   String          @map("country_code")
   authorityName String?         @map("authority_name")
   websiteUrl    String?         @map("website_url")
+  district      String?
+  city          String?
+  registrationNumber String?     @map("registration_number")
+  verificationStatus InstitutionVerificationStatus @default(UNVERIFIED) @map("verification_status")
+  verifiedAt    DateTime?       @map("verified_at")
+  verifiedById  String?         @map("verified_by_id")
   createdById   String?         @map("created_by_id")
   createdAt     DateTime        @default(now()) @map("created_at")
   updatedAt     DateTime        @updatedAt @map("updated_at")
 
   createdBy    User?                     @relation("InstitutionCreator", fields: [createdById], references: [id], onDelete: SetNull)
   applications VerificationApplication[]
+  employments  Employment[]
 
   @@unique([name, countryCode, type])
   @@index([countryCode, type])
+  @@index([verificationStatus])
   @@map("institutions")
 }
 
@@ -416,6 +450,7 @@ model VerificationApplication {
   institutionId             String?                   @map("institution_id")
   institutionName           String?                   @map("institution_name")
   institutionType           InstitutionType?          @map("institution_type")
+  category                  ProfessionCategory?       @map("category")
   studentId                 String?                   @map("student_id")
   programName               String?                   @map("program_name")
   expectedGraduationDate    DateTime?                 @map("expected_graduation_date")
@@ -1520,4 +1555,366 @@ model MobileMoneyTransaction {
   @@index([status, createdAt])
   @@index([payerMsisdn, createdAt])
   @@map("mobile_money_transactions")
+}
+
+// ---------------------------------------------------------------------------
+// Universal identity: no PII, no faces, no third-party login.
+// One account per device-bound key; duplication made expensive and detectable.
+// ---------------------------------------------------------------------------
+
+enum DevicePlatform {
+  IOS
+  ANDROID
+  WEB
+  DESKTOP
+  UNKNOWN
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  SLASHED
+}
+
+enum StakeStatus {
+  ACTIVE
+  RELEASED
+  SLASHED
+}
+
+enum TrustTier {
+  NONE
+  LIMITED
+  STANDARD
+  TRUSTED
+  ANCHOR
+}
+
+model PasskeyCredential {
+  id             String    @id @default(uuid())
+  userId         String    @map("user_id")
+  credentialId   String    @unique @map("credential_id")
+  publicKey      String    @map("public_key")
+  algorithm      Int       @default(-7)
+  signCount      BigInt    @default(0) @map("sign_count")
+  transports     String?
+  aaguid         String?
+  backupEligible Boolean   @default(false) @map("backup_eligible")
+  backupState    Boolean   @default(false) @map("backup_state")
+  nickname       String?
+  lastUsedAt     DateTime? @map("last_used_at")
+  revokedAt      DateTime? @map("revoked_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("passkey_credentials")
+}
+
+// One row per physical device. `deviceHash` is globally unique, so a device that
+// already holds an account cannot silently hold a second one.
+model DeviceBinding {
+  id           String         @id @default(uuid())
+  userId       String         @map("user_id")
+  deviceHash   String         @unique @map("device_hash")
+  platform     DevicePlatform @default(UNKNOWN)
+  label        String?
+  userAgent    String?        @map("user_agent")
+  firstSeenAt  DateTime       @default(now()) @map("first_seen_at")
+  lastSeenAt   DateTime       @default(now()) @map("last_seen_at")
+  trustedAt    DateTime?      @map("trusted_at")
+  revokedAt    DateTime?      @map("revoked_at")
+  revokeReason String?        @map("revoke_reason")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_bindings")
+}
+
+// An invite is a debt the inviter owes the platform. Fraud downstream is paid
+// for upstream, which is what actually stops invite farming.
+model InviteEdge {
+  id               String       @id @default(uuid())
+  inviterId        String       @map("inviter_id")
+  inviteeId        String?      @unique @map("invitee_id")
+  code             String       @unique
+  status           InviteStatus @default(PENDING)
+  stakeAtRiskMinor BigInt       @default(0) @map("stake_at_risk_minor")
+  slashedMinor     BigInt       @default(0) @map("slashed_minor")
+  note             String?
+  acceptedAt       DateTime?    @map("accepted_at")
+  slashedAt        DateTime?    @map("slashed_at")
+  createdAt        DateTime     @default(now()) @map("created_at")
+
+  inviter User  @relation("InviteInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitee User? @relation("InviteInvitee", fields: [inviteeId], references: [id], onDelete: SetNull)
+
+  @@index([inviterId, status])
+  @@map("invite_edges")
+}
+
+// Refundable activation deposit, denominated in earned notsipbooks.
+model StakeAccount {
+  id               String      @id @default(uuid())
+  userId           String      @unique @map("user_id")
+  balanceMinor     BigInt      @default(0) @map("balance_minor")
+  slashedMinor     BigInt      @default(0) @map("slashed_minor")
+  status           StakeStatus @default(ACTIVE)
+  lockedAt         DateTime?   @map("locked_at")
+  releasedAt       DateTime?   @map("released_at")
+  lastSlashedAt    DateTime?   @map("last_slashed_at")
+  lastSlashedReason String?    @map("last_slashed_reason")
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("stake_accounts")
+}
+
+// Trust is a score with components the user can inspect, never an opaque badge.
+model TrustScore {
+  id           String    @id @default(uuid())
+  userId       String    @unique @map("user_id")
+  score        Int       @default(0)
+  tier         TrustTier @default(NONE)
+  components   Json?
+  accountAgeDays Int     @default(0) @map("account_age_days")
+  computedAt   DateTime  @default(now()) @map("computed_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([score])
+  @@map("trust_scores")
+}
+
+// ---------------------------------------------------------------------------
+// notsipbooks: a stable, mineable unit of account.
+// 1 NB = 1 RWF, fixed by policy. Purchased NB is backed by float; earned NB is
+// backed by realized revenue and hard-capped so the peg never needs to move.
+// ---------------------------------------------------------------------------
+
+enum NbEarnSource {
+  EARN_VERIFICATION
+  EARN_MODERATION
+  EARN_REFERRAL
+  EARN_ANSWER
+  EARN_SERVICE
+  EARN_CONTENT
+  GENESIS_GRANT
+}
+
+enum NbBucket {
+  PURCHASED
+  EARNED
+  STAKED
+}
+
+enum NbEarningStatus {
+  PENDING
+  GRANTED
+  PARTIAL
+  REFUSED
+}
+
+enum NbAnchorStatus {
+  PENDING
+  ANCHORED
+  FAILED
+}
+
+// One row holds the whole monetary state so solvency is a single read.
+// All amounts are minor units (1 NB = 100 minor) in a bigint.
+model NbTreasury {
+  id                      String   @id @default(uuid())
+  scope                   String   @unique @default("GLOBAL")
+  currency                String   @default("RWF")
+  floatMinor              BigInt   @default(0) @map("float_minor")
+  revenueReserveMinor     BigInt   @default(0) @map("revenue_reserve_minor")
+  purchasedOutstandingMinor BigInt @default(0) @map("purchased_outstanding_minor")
+  earnedOutstandingMinor  BigInt   @default(0) @map("earned_outstanding_minor")
+  stakedMinor             BigInt   @default(0) @map("staked_minor")
+  totalIssuedEarnedMinor  BigInt   @default(0) @map("total_issued_earned_minor")
+  totalRedeemedMinor      BigInt   @default(0) @map("total_redeemed_minor")
+  totalFeesBurnedMinor    BigInt   @default(0) @map("total_fees_burned_minor")
+  trailing30dRevenueMinor BigInt   @default(0) @map("trailing_30d_revenue_minor")
+  version                 Int      @default(0)
+  lastReconciledAt        DateTime? @map("last_reconciled_at")
+  createdAt               DateTime @default(now()) @map("created_at")
+  updatedAt               DateTime @updatedAt @map("updated_at")
+
+  @@map("nb_treasuries")
+}
+
+model NbIssuancePolicy {
+  id                  String   @id @default(uuid())
+  label               String   @unique @default("PILOT")
+  active              Boolean  @default(true)
+  peg                 Decimal  @default(1) @db.Decimal(18, 4)
+  coverageMonths      Decimal  @default(6) @map("coverage_months") @db.Decimal(6, 2)
+  dailyIssuanceCapMinor BigInt @default(200000) @map("daily_issuance_cap_minor")
+  perUserDailyCapMinor  BigInt @default(5000) @map("per_user_daily_cap_minor")
+  minStakeMinor       BigInt   @default(50000) @map("min_stake_minor")
+  platformFeeBps      Int      @default(10) @map("platform_fee_bps")
+  redemptionFeeBps    Int      @default(50) @map("redemption_fee_bps")
+  genesisPoolMinor    BigInt   @default(0) @map("genesis_pool_minor")
+  genesisRemainingMinor BigInt @default(0) @map("genesis_remaining_minor")
+  effectiveFrom       DateTime @default(now()) @map("effective_from")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@map("nb_issuance_policies")
+}
+
+// Every minted notsipbook points at the work that paid for it. No work
+// reference, no issuance - this is the anti-farming invariant.
+model NbEarningEvent {
+  id                  String          @id @default(uuid())
+  userId              String          @map("user_id")
+  source              NbEarnSource
+  workRef             String          @map("work_ref")
+  idempotencyKey      String          @unique @map("idempotency_key")
+  amountRequestedMinor BigInt         @map("amount_requested_minor")
+  amountGrantedMinor  BigInt          @default(0) @map("amount_granted_minor")
+  status              NbEarningStatus @default(PENDING)
+  refusReason         String?         @map("refus_reason")
+  bucket              NbBucket        @default(EARNED)
+  policyLabel         String?         @map("policy_label")
+  stateSnapshot       Json?           @map("state_snapshot")
+  issuedAt            DateTime?       @map("issued_at")
+  createdAt           DateTime        @default(now()) @map("created_at")
+
+  user User @relation("NbEarningUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, source, workRef])
+  @@index([userId, createdAt])
+  @@index([source, createdAt])
+  @@map("nb_earning_events")
+}
+
+// Daily Merkle root of the ledger, anchored with OpenTimestamps. Zero cost,
+// tamper-evident, no token contract.
+model NbAnchorManifest {
+  id          String         @id @default(uuid())
+  anchorDate  DateTime       @unique @map("anchor_date") @db.Date
+  entryCount  Int            @map("entry_count")
+  root        String
+  algorithm   String         @default("sha256-merkle")
+  status      NbAnchorStatus @default(PENDING)
+  proofRef    String?        @map("proof_ref")
+  anchoredAt  DateTime?      @map("anchored_at")
+  failureNote String?        @map("failure_note")
+  createdAt   DateTime       @default(now()) @map("created_at")
+
+  @@index([status])
+  @@map("nb_anchor_manifests")
+}
+
+// ---------------------------------------------------------------------------
+// Credentials and employment, generalised beyond health.
+// A person can hold several credentials and several jobs; verification is a
+// per-claim fact with an issuer, a validity window and a reviewer, not a single
+// status flag on the user row.
+// ---------------------------------------------------------------------------
+
+enum ProfessionCategory {
+  HEALTH
+  LAW
+  ENGINEERING
+  EDUCATION
+  FINANCE
+  TRADES
+  BUSINESS
+  AGRICULTURE
+  PUBLIC_SERVICE
+  STUDENT
+  OTHER
+}
+
+enum CredentialStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  REVOKED
+}
+
+enum EmploymentStatus {
+  PENDING
+  ACTIVE
+  ON_LEAVE
+  ENDED
+}
+
+enum InstitutionVerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+model Credential {
+  id             String             @id @default(uuid())
+  userId         String             @map("user_id")
+  category       ProfessionCategory
+  title          String
+  licensingBody  String?            @map("licensing_body")
+  licenceNumber  String?            @map("licence_number")
+  jurisdiction   String             @map("jurisdiction")
+  issuedAt       DateTime?          @map("issued_at")
+  expiresAt      DateTime?          @map("expires_at")
+  evidenceUrl    String?            @map("evidence_url")
+  status         CredentialStatus   @default(PENDING)
+  publicSummary  String?            @map("public_summary")
+  reviewerId     String?            @map("reviewer_id")
+  reviewedAt     DateTime?          @map("reviewed_at")
+  reviewNote     String?            @map("review_note")
+  revokedAt      DateTime?          @map("revoked_at")
+  revokedReason  String?            @map("revoked_reason")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+
+  user     User  @relation("CredentialHolder", fields: [userId], references: [id], onDelete: Cascade)
+  reviewer User? @relation("CredentialReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, category, title, jurisdiction])
+  @@index([userId, status])
+  @@index([category, jurisdiction, status])
+  @@map("credentials")
+}
+
+model Employment {
+  id              String             @id @default(uuid())
+  userId          String             @map("user_id")
+  institutionId   String?            @map("institution_id")
+  institutionName String             @map("institution_name")
+  roleTitle       String             @map("role_title")
+  department      String?
+  category        ProfessionCategory
+  status          EmploymentStatus   @default(PENDING)
+  countryCode     String             @map("country_code")
+  district        String?
+  city            String?
+  startedAt       DateTime           @map("started_at")
+  endedAt         DateTime?          @map("ended_at")
+  verifiedAt      DateTime?          @map("verified_at")
+  verifiedById    String?            @map("verified_by_id")
+  confirmationRef String?            @map("confirmation_ref")
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+
+  user       User         @relation("EmploymentHolder", fields: [userId], references: [id], onDelete: Cascade)
+  institution Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+  verifiedBy User?        @relation("EmploymentVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+  @@index([institutionId, status])
+  @@index([countryCode, category, status])
+  @@map("employments")
 }

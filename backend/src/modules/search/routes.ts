@@ -12,6 +12,26 @@ const searchQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(50).default(20),
   friendsOnly: z.enum(["true", "false"]).optional(),
+  /** Restrict to people with at least one currently approved credential. */
+  verifiedOnly: z.enum(["true", "false"]).optional(),
+  /** Restrict to a profession category, e.g. HEALTH, LAW, ENGINEERING. */
+  category: z
+    .enum([
+      "HEALTH",
+      "LAW",
+      "ENGINEERING",
+      "EDUCATION",
+      "FINANCE",
+      "TRADES",
+      "BUSINESS",
+      "AGRICULTURE",
+      "PUBLIC_SERVICE",
+      "STUDENT",
+      "OTHER",
+    ])
+    .optional(),
+  /** Restrict to people whose confirmed position is in this country. */
+  country: z.string().length(2).optional(),
 });
 
 const searchRoutes: FastifyPluginAsync = async (fastify) => {
@@ -38,6 +58,7 @@ const searchRoutes: FastifyPluginAsync = async (fastify) => {
       const rankedUserIds = await fastify.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
         SELECT u.id
         FROM users u
+        LEFT JOIN trust_scores t ON t.user_id = u.id
         WHERE to_tsvector('simple', coalesce(u.username, '') || ' ' || coalesce(u.email, '') || ' ' || coalesce(u.bio, ''))
           @@ websearch_to_tsquery('simple', ${query.q})
           AND NOT EXISTS (
@@ -54,9 +75,44 @@ const searchRoutes: FastifyPluginAsync = async (fastify) => {
           ${query.friendsOnly === "true"
             ? Prisma.sql`AND u.id IN (${Prisma.join(friendIds)})`
             : Prisma.empty}
-        ORDER BY ts_rank(
-          to_tsvector('simple', coalesce(u.username, '') || ' ' || coalesce(u.email, '') || ' ' || coalesce(u.bio, '')),
-          websearch_to_tsquery('simple', ${query.q})
+          ${query.verifiedOnly === "true"
+            ? Prisma.sql`AND EXISTS (
+                SELECT 1 FROM credentials c
+                WHERE c.user_id = u.id
+                  AND c.status = 'APPROVED'
+                  AND (c.expires_at IS NULL OR c.expires_at > now())
+              )`
+            : Prisma.empty}
+          ${query.category
+            ? Prisma.sql`AND EXISTS (
+                SELECT 1 FROM credentials c
+                WHERE c.user_id = u.id
+                  AND c.category = ${query.category}::"ProfessionCategory"
+                  AND c.status = 'APPROVED'
+                  AND (c.expires_at IS NULL OR c.expires_at > now())
+              )`
+            : Prisma.empty}
+          ${query.country
+            ? Prisma.sql`AND EXISTS (
+                SELECT 1 FROM employments e
+                WHERE e.user_id = u.id
+                  AND e.status = 'ACTIVE'
+                  AND e.country_code = ${query.country.toUpperCase()}
+              )`
+            : Prisma.empty}
+        ORDER BY (
+          ts_rank(
+            to_tsvector('simple', coalesce(u.username, '') || ' ' || coalesce(u.email, '') || ' ' || coalesce(u.bio, '')),
+            websearch_to_tsquery('simple', ${query.q})
+          )
+          + CASE WHEN u.verification_status = 'APPROVED' THEN 0.15 ELSE 0 END
+          + CASE WHEN EXISTS (
+              SELECT 1 FROM credentials c
+              WHERE c.user_id = u.id
+                AND c.status = 'APPROVED'
+                AND (c.expires_at IS NULL OR c.expires_at > now())
+            ) THEN 0.2 ELSE 0 END
+          + coalesce(t.score, 0)::float / 1000.0
         ) DESC,
         u.username ASC,
         u.created_at DESC

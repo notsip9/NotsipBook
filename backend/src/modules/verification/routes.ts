@@ -15,6 +15,7 @@ import { badRequest, conflict, notFound } from "../../lib/errors";
 import { relativeOrAbsoluteUrlSchema } from "../../lib/url";
 import { writeAuditLogSafe } from "../../lib/audit-log";
 import { operationsPermissions } from "../../lib/operations-permissions";
+import { issueEarningForWork } from "../../../../wallet-service/src/lib/nb-treasury";
 
 const documentSchema = z.object({
   documentType: z.nativeEnum(VerificationDocumentType),
@@ -477,6 +478,36 @@ const verificationRoutes: FastifyPluginAsync = async (fastify) => {
           reviewerNote: application.reviewerNote,
         },
       });
+
+      // Approved verification is paid work, so it mints earned notsipbooks.
+      // The application id is the work reference: the reward cannot be claimed
+      // twice for the same review. A monetary refusal (coverage cap reached) must
+      // never fail the verification itself, so the reward is best-effort here.
+      if (nextStatus === VerificationStatus.APPROVED) {
+        try {
+          const earning = await issueEarningForWork(fastify.prisma, {
+            userId: existing.userId,
+            source: "EARN_VERIFICATION",
+            workRef: application.id,
+            metadata: { issuedBy: reviewerId, kind: "verification_approved" },
+          });
+          if (earning.grantedMinor > 0n) {
+            await createNotification(fastify, {
+              userId: existing.userId,
+              actorId: reviewerId,
+              type: "SYSTEM",
+              data: {
+                kind: "notsipbooks_earned",
+                amount: earning.granted,
+                reason: "EARN_VERIFICATION",
+                applicationId: application.id,
+              },
+            });
+          }
+        } catch (error) {
+          request.log.warn({ err: error, applicationId: application.id }, "verification reward not issued");
+        }
+      }
       await writeAuditLogSafe(fastify, {
         request,
         actorId: reviewerId,
