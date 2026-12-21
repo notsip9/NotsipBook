@@ -1,0 +1,64 @@
+name: Diagnose live web login
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probe Vercel proxy and bundle config
+        run: |
+          set -uo pipefail
+          WEB="https://notsipbook.vercel.app"
+          API="$WEB/api"
+          echo "=== GET $WEB/login ==="
+          curl -sS -L --max-time 40 -o /tmp/login.html -w "status=%{http_code} size=%{size_download}\n" "$WEB/login"
+          echo "=== script chunks ==="
+          grep -oE '/_next/static/[^"<>\\]+\.js' /tmp/login.html | sort -u > /tmp/chunks.txt || true
+          wc -l /tmp/chunks.txt
+          mkdir -p /tmp/js
+          i=0
+          while IFS= read -r c; do
+            i=$((i+1))
+            curl -sS --max-time 40 -o "/tmp/js/$i.js" "$WEB$c" || true
+            echo "$i $c" >> /tmp/js/index.txt
+          done < /tmp/chunks.txt
+          echo "=== bundle hits: railway / api base / publishable ==="
+          grep -lE 'railway\.app|NEXT_PUBLIC_API_URL|/api/v1' /tmp/js/*.js 2>/dev/null | while read -r f; do
+            n=$(basename "$f" .js)
+            echo "--- chunk $n: $(grep "^$n " /tmp/js/index.txt) ---"
+            grep -oE '.{0,140}(railway\.app|NEXT_PUBLIC_API_URL|api/v1).{0,140}' "$f" | sort -u | head -20
+          done
+
+          echo "=== POST $API/v1/auth/login (bad creds, via Vercel) ==="
+          printf '{"identifier":"nosuchuser99","password":"wrongpassword123"}' > /tmp/login.json
+          curl -sS --max-time 40 -D /tmp/login.hdr -o /tmp/login.res -w "status=%{http_code} time=%{time_total}\n" \
+            -X POST "$API/v1/auth/login" \
+            -H 'Content-Type: application/json' \
+            -H "Origin: $WEB" \
+            --data-binary @/tmp/login.json || echo "curl failed $?"
+          head -30 /tmp/login.hdr || true
+          echo "BODY:"; head -c 600 /tmp/login.res || true; echo
+
+          echo "=== GET $API/v1/auth/session via Vercel ==="
+          curl -sS --max-time 40 -w "\nstatus=%{http_code}\n" "$API/v1/auth/session" | head -c 600
+
+          echo "=== POST $API/v1/identity/handles/check via Vercel ==="
+          printf '{"handle":"diagnosecheck99"}' > /tmp/check.json
+          curl -sS --max-time 40 -w "\nstatus=%{http_code}\n" \
+            -X POST "$API/v1/identity/handles/check" \
+            -H 'Content-Type: application/json' \
+            -H "Origin: $WEB" \
+            --data-binary @/tmp/check.json | head -c 600
+
+          echo "=== direct Railway POST /v1/auth/login ==="
+          curl -sS --max-time 40 -w "\nstatus=%{http_code}\n" \
+            -X POST "https://notsipbook-api-production-ccf3a85b.up.railway.app/v1/auth/login" \
+            -H 'Content-Type: application/json' \
+            -H "Origin: $WEB" \
+            --data-binary @/tmp/login.json | head -c 600
