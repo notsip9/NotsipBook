@@ -1,0 +1,30 @@
+name: Timing probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probe timings
+        run: |
+          set -uo pipefail
+          WEB="https://notsipbook.vercel.app"
+          API="https://notsipbook-api-production-ccf3a85b.up.railway.app"
+          printf '{"identifier":"piston","password":"wrongpassword123"}' > /tmp/login.json
+          printf '{"handle":"piston"}' > /tmp/handle.json
+          for i in 1 2 3; do
+            echo "=== round $i $(date -u +%T) ==="
+            echo -n "vercel /api/health: "; curl -sS --max-time 30 -o /tmp/r -w "http=%{http_code} time=%{time_total} edge=%header{x-railway-edge}\n" "$WEB/api/health" || echo "curl fail $?"
+            echo -n "vercel /api/v1/auth/session: "; curl -sS --max-time 30 -o /tmp/r -w "http=%{http_code} time=%{time_total} edge=%header{x-railway-edge}\n" "$WEB/api/v1/auth/session" || echo "curl fail $?"
+            echo -n "vercel POST login: "; curl -sS --max-time 30 -o /tmp/r -w "http=%{http_code} time=%{time_total} edge=%header{x-railway-edge}\n" -X POST "$WEB/api/v1/auth/login" -H 'Content-Type: application/json' -H "Origin: $WEB" --data-binary @/tmp/login.json || echo "curl fail $?"
+            echo -n "vercel GET profile piston: "; curl -sS --max-time 30 -o /tmp/r -w "http=%{http_code} time=%{time_total} edge=%header{x-railway-edge}\n" "$WEB/api/v1/profiles/piston" || echo "curl fail $?"
+            echo -n "direct /health: "; curl -sS --max-time 30 -o /tmp/r -w "http=%{http_code} time=%{time_total}\n" "$API/health" || echo "curl fail $?"
+            echo -n "direct POST login: "; curl -sS --max-time 30 -o /tmp/r -w "http=%{http_code} time=%{time_total}\n" -X POST "$API/v1/auth/login" -H 'Content-Type: application/json' -H "Origin: $WEB" --data-binary @/tmp/login.json || echo "curl fail $?"
+            sleep 2
+          done
