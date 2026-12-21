@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { BadgeCheck, Building2, GraduationCap, ShieldAlert, ShieldCheck } from "lucide-react"
+import { BadgeCheck, Building2, ShieldAlert, ShieldCheck, Wallet } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
@@ -95,31 +95,31 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string
         <section className="space-y-6">
           <div className="inline-flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm font-medium text-primary">
             <ShieldCheck className="h-4 w-4" />
-            Verified medical community
+            Universal identity and payments
           </div>
           <div className="space-y-4">
             <h1 className="max-w-2xl text-4xl font-semibold leading-tight text-foreground md:text-5xl">
-              Trusted access for clinicians, health-science students, and care institutions.
+              One identity for people, money, trading, and business.
             </h1>
             <p className="max-w-xl text-base leading-7 text-muted-foreground">
-              NotsipBook starts with identity. For the Rwanda pilot, the founder manually reviews RDMC and institutional credentials before verified access expands.
+              NotsipBook is open to every profession and business. Build a profile others can check before they deal with you, and use notsipbooks — a fully backed 1:1 RWF wallet you can send, spend, and earn.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-lg border bg-card p-4">
               <BadgeCheck className="mb-3 h-5 w-5 text-primary" />
-              <div className="text-sm font-medium">Credential gated</div>
-              <div className="mt-1 text-xs leading-5 text-muted-foreground">Manual reviewer approval before trusted status.</div>
-            </div>
-            <div className="rounded-lg border bg-card p-4">
-              <GraduationCap className="mb-3 h-5 w-5 text-primary" />
-              <div className="text-sm font-medium">Students included</div>
-              <div className="mt-1 text-xs leading-5 text-muted-foreground">Built for medical and health-science training paths.</div>
+              <div className="text-sm font-medium">Any profession, any business</div>
+              <div className="mt-1 text-xs leading-5 text-muted-foreground">One identity for people, trading, services, and business — not just medicine.</div>
             </div>
             <div className="rounded-lg border bg-card p-4">
               <Building2 className="mb-3 h-5 w-5 text-primary" />
-              <div className="text-sm font-medium">Institutions ready</div>
-              <div className="mt-1 text-xs leading-5 text-muted-foreground">Hospitals, NGOs, universities, and ministries.</div>
+              <div className="text-sm font-medium">Verified as, active at</div>
+              <div className="mt-1 text-xs leading-5 text-muted-foreground">See what someone is verified as, where they are active, and which institution or government body stands behind it.</div>
+            </div>
+            <div className="rounded-lg border bg-card p-4">
+              <Wallet className="mb-3 h-5 w-5 text-primary" />
+              <div className="text-sm font-medium">Backed notsipbooks</div>
+              <div className="mt-1 text-xs leading-5 text-muted-foreground">Send, receive, and earn notsipbooks: 1 NB = 1 RWF, fully backed and auditable.</div>
             </div>
           </div>
         </section>
@@ -138,7 +138,7 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string
           <div className="space-y-2 text-center">
             <h2 className="text-2xl font-bold text-primary">NotsipBook</h2>
             <p className="text-sm text-muted-foreground">
-              {isLogin ? "Sign in to the verified medical workspace." : "Create your NotsipBook identity for manual review."}
+              {isLogin ? "Sign in to your NotsipBook account." : "Create your NotsipBook account."}
             </p>
           </div>
 
@@ -165,7 +165,7 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string
                     name="bio"
                     value={form.bio}
                     onChange={(event) => setForm((current) => ({ ...current, bio: event.target.value }))}
-                    placeholder="Medical student, clinician, pharmacist..."
+                    placeholder="Doctor, teacher, trader, student, business owner..."
                     autoComplete="off"
                   />
                 </div>
@@ -174,13 +174,13 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string
 
             {isLogin && (
               <div className="space-y-2">
-                <label htmlFor="auth-identifier" className="text-sm font-medium">Email or username</label>
+                <label htmlFor="auth-identifier" className="text-sm font-medium">Username or NotsipBook handle</label>
                 <Input
                   id="auth-identifier"
                   name="identifier"
                   value={form.identifier}
                   onChange={(event) => setForm((current) => ({ ...current, identifier: event.target.value }))}
-                  placeholder="user1@notsip.book"
+                  placeholder="user1 or user1@notsip.book"
                   autoComplete="username"
                   required
                 />
