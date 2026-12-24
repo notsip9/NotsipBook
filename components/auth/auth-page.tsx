@@ -14,6 +14,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
       mode={mode}
       nextPath={searchParams.get("next") ?? undefined}
       initialStation={initialStation}
+      initialLighting={searchParams.get("lighting") === "day" ? "day" : "night"}
     />
   );
 }

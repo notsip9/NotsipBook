@@ -28,15 +28,17 @@ export function AuthNexus({
   mode,
   nextPath,
   initialStation = 0,
+  initialLighting = "night",
 }: {
   mode: AuthNexusMode
   nextPath?: string
   initialStation?: number
+  initialLighting?: "night" | "day"
 }) {
   const startStation = Math.max(0, Math.min(LAST_STATION, initialStation))
   const [active, setActive] = useState(startStation)
   const [terminalOpen, setTerminalOpen] = useState(false)
-  const [lighting, setLighting] = useState<"night" | "day">("night")
+  const [lighting, setLighting] = useState<"night" | "day">(initialLighting)
   const [tour, setTour] = useState(false)
 
   const rootRef = useRef<HTMLDivElement>(null)
