@@ -1,9 +1,9 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { AuthForm } from "@/components/auth/auth-form";
+import { AuthNexus } from "@/components/auth/auth-nexus";
 
 export function AuthPage({ mode }: { mode: "login" | "register" }) {
   const searchParams = useSearchParams();
-  return <AuthForm mode={mode} nextPath={searchParams.get("next") ?? undefined} />;
+  return <AuthNexus mode={mode} nextPath={searchParams.get("next") ?? undefined} />;
 }

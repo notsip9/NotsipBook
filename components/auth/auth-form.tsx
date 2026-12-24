@@ -3,11 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { BadgeCheck, Building2, ShieldAlert, ShieldCheck, Wallet } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import { ArrowRight, Loader2, ShieldAlert } from "lucide-react"
 import { apiFetch, ApiError } from "@/lib/api/client"
 import { getUserFacingErrorMessage } from "@/lib/errors/user-facing"
 import { warmRuntimeConfig } from "@/lib/api/runtime"
@@ -21,7 +17,7 @@ type AuthResponse = {
   runtime: RuntimeConfig
 }
 
-export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string }) {
+export function AuthTerminal({ mode, nextPath }: { mode: AuthMode; nextPath?: string }) {
   const router = useRouter()
   const { applySession, refresh } = useAuth()
   const { secureContext } = usePwa()
@@ -35,7 +31,9 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string
   })
 
   const isLogin = mode === "login"
-  const destination = nextPath?.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/"
+  const safeNext = nextPath?.startsWith("/") && !nextPath.startsWith("//") ? nextPath : undefined
+  const destination = safeNext ?? "/"
+  const swapHref = `${isLogin ? "/register" : "/login"}${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ""}`
 
   useEffect(() => {
     void warmRuntimeConfig().catch(() => undefined)
@@ -90,137 +88,143 @@ export function AuthForm({ mode, nextPath }: { mode: AuthMode; nextPath?: string
   }
 
   return (
-    <div className="min-h-screen bg-background px-4 py-8">
-      <div className="mx-auto grid min-h-[84vh] w-full max-w-5xl items-center gap-6 md:grid-cols-[1.05fr_0.95fr]">
-        <section className="space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm font-medium text-primary">
-            <ShieldCheck className="h-4 w-4" />
-            Universal identity and payments
-          </div>
-          <div className="space-y-4">
-            <h1 className="max-w-2xl text-4xl font-semibold leading-tight text-foreground md:text-5xl">
-              One identity for people, money, trading, and business.
-            </h1>
-            <p className="max-w-xl text-base leading-7 text-muted-foreground">
-              NotsipBook is open to every profession and business. Build a profile others can check before they deal with you, and use notsipbooks — a fully backed 1:1 RWF wallet you can send, spend, and earn.
+    <div className="nexus-terminal-body">
+      {!secureContext && (
+        <div className="nexus-warn" role="status">
+          <ShieldAlert className="mt-0.5 h-4 w-4 flex-none" />
+          <div>
+            <div className="font-semibold">Open the secure HTTPS runtime</div>
+            <p className="mt-0.5 text-xs leading-5 opacity-80">
+              Login persistence, realtime calls, and installability only work on a trusted HTTPS URL for this app.
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border bg-card p-4">
-              <BadgeCheck className="mb-3 h-5 w-5 text-primary" />
-              <div className="text-sm font-medium">Any profession, any business</div>
-              <div className="mt-1 text-xs leading-5 text-muted-foreground">One identity for people, trading, services, and business — not just medicine.</div>
-            </div>
-            <div className="rounded-lg border bg-card p-4">
-              <Building2 className="mb-3 h-5 w-5 text-primary" />
-              <div className="text-sm font-medium">Verified as, active at</div>
-              <div className="mt-1 text-xs leading-5 text-muted-foreground">See what someone is verified as, where they are active, and which institution or government body stands behind it.</div>
-            </div>
-            <div className="rounded-lg border bg-card p-4">
-              <Wallet className="mb-3 h-5 w-5 text-primary" />
-              <div className="text-sm font-medium">Backed notsipbooks</div>
-              <div className="mt-1 text-xs leading-5 text-muted-foreground">Send, receive, and earn notsipbooks: 1 NB = 1 RWF, fully backed and auditable.</div>
-            </div>
-          </div>
-        </section>
+        </div>
+      )}
 
-        <Card className="w-full space-y-6 rounded-lg p-6">
-          {!secureContext && (
-            <Alert className="border-amber-500/30 bg-amber-500/10 text-amber-950 dark:text-amber-100">
-              <ShieldAlert className="h-4 w-4" />
-              <AlertTitle>Open the secure HTTPS runtime</AlertTitle>
-              <AlertDescription>
-                Login persistence, realtime calls, and installability only work on a trusted HTTPS URL for this app, such as your HTTPS LAN hostname or IP.
-              </AlertDescription>
-            </Alert>
-          )}
+      <div>
+        <h2 className="text-[22px] font-semibold leading-tight tracking-tight text-white">
+          {isLogin ? "Sign in to your account." : "Create your account."}
+        </h2>
+        <p className="mt-1.5 text-[13px] leading-5 text-white/55">
+          {isLogin
+            ? "Use your NotsipBook username or @notsip.book handle."
+            : "One account per person. No faces, no government ID, no Google sign-in."}
+        </p>
+      </div>
 
-          <div className="space-y-2 text-center">
-            <h2 className="text-2xl font-bold text-primary">NotsipBook</h2>
-            <p className="text-sm text-muted-foreground">
-              {isLogin ? "Sign in to your NotsipBook account." : "Create your NotsipBook account."}
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
-              <>
-                <div className="space-y-2">
-                  <label htmlFor="auth-username" className="text-sm font-medium">Username</label>
-                  <Input
-                    id="auth-username"
-                    name="username"
-                    value={form.username}
-                    onChange={(event) => setForm((current) => ({ ...current, username: event.target.value }))}
-                    placeholder="user1"
-                    autoComplete="username"
-                    required
-                  />
-                  <p className="text-xs text-muted-foreground">Your account becomes `{form.username || "username"}@notsip.book`.</p>
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="auth-bio" className="text-sm font-medium">Bio</label>
-                  <Input
-                    id="auth-bio"
-                    name="bio"
-                    value={form.bio}
-                    onChange={(event) => setForm((current) => ({ ...current, bio: event.target.value }))}
-                    placeholder="Doctor, teacher, trader, student, business owner..."
-                    autoComplete="off"
-                  />
-                </div>
-              </>
-            )}
-
-            {isLogin && (
-              <div className="space-y-2">
-                <label htmlFor="auth-identifier" className="text-sm font-medium">Username or NotsipBook handle</label>
-                <Input
-                  id="auth-identifier"
-                  name="identifier"
-                  value={form.identifier}
-                  onChange={(event) => setForm((current) => ({ ...current, identifier: event.target.value }))}
-                  placeholder="user1 or user1@notsip.book"
-                  autoComplete="username"
-                  required
-                />
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <label htmlFor="auth-password" className="text-sm font-medium">Password</label>
-              <Input
-                id="auth-password"
-                name="password"
-                type="password"
-                value={form.password}
-                onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
-                placeholder="Enter your password"
-                autoComplete={isLogin ? "current-password" : "new-password"}
+      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        {!isLogin && (
+          <>
+            <div>
+              <label htmlFor="auth-username" className="nexus-label">
+                Username
+              </label>
+              <input
+                id="auth-username"
+                name="username"
+                value={form.username}
+                onChange={(event) => setForm((current) => ({ ...current, username: event.target.value }))}
+                placeholder="user1"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
                 required
-                minLength={8}
+                className="nexus-input"
+              />
+              <p className="mt-1.5 text-[11px] text-white/40">
+                Your handle:{" "}
+                <span className="font-mono text-cyan-300/90">
+                  {(form.username.trim() || "username").replace(/^@+/, "")}@notsip.book
+                </span>
+              </p>
+            </div>
+            <div>
+              <label htmlFor="auth-bio" className="nexus-label">
+                Bio <span className="normal-case tracking-normal text-white/30">optional</span>
+              </label>
+              <input
+                id="auth-bio"
+                name="bio"
+                value={form.bio}
+                onChange={(event) => setForm((current) => ({ ...current, bio: event.target.value }))}
+                placeholder="Doctor, teacher, trader, student, business owner..."
+                autoComplete="off"
+                className="nexus-input"
               />
             </div>
+          </>
+        )}
 
-            {error && <p className="text-sm text-destructive">{error}</p>}
+        {isLogin && (
+          <div>
+            <label htmlFor="auth-identifier" className="nexus-label">
+              Username or NotsipBook handle
+            </label>
+            <input
+              id="auth-identifier"
+              name="identifier"
+              value={form.identifier}
+              onChange={(event) => setForm((current) => ({ ...current, identifier: event.target.value }))}
+              placeholder="user1 or user1@notsip.book"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              className="nexus-input"
+            />
+          </div>
+        )}
 
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Please wait..." : isLogin ? "Sign in" : "Create account"}
-            </Button>
-          </form>
+        <div>
+          <label htmlFor="auth-password" className="nexus-label">
+            Password
+          </label>
+          <input
+            id="auth-password"
+            name="password"
+            type="password"
+            value={form.password}
+            onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
+            placeholder="Enter your password"
+            autoComplete={isLogin ? "current-password" : "new-password"}
+            required
+            minLength={8}
+            className="nexus-input"
+          />
+        </div>
 
-          <p className="text-center text-sm text-muted-foreground">
-            {isLogin ? "Need a NotsipBook account?" : "Already have an account?"}{" "}
-            <Link href={isLogin ? "/register" : "/login"} className="font-medium text-primary">
-              {isLogin ? "Register" : "Login"}
-            </Link>
-          </p>
-          <p className="text-center text-xs text-muted-foreground">
-            <Link href="/welcome" className="font-medium hover:text-foreground">
-              Product, downloads, and manual
-            </Link>
-          </p>
-        </Card>
+        {error && (
+          <div role="alert" className="nexus-error">
+            {error}
+          </div>
+        )}
+
+        <button type="submit" className="nexus-submit" disabled={loading}>
+          {loading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" /> Please wait...
+            </>
+          ) : (
+            <>
+              {isLogin ? "Sign in" : "Create account"}
+              <ArrowRight className="h-4 w-4" />
+            </>
+          )}
+        </button>
+      </form>
+
+      <div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-center">
+        <p className="text-[13px] text-white/55">
+          {isLogin ? "Need a NotsipBook account?" : "Already have an account?"}{" "}
+          <Link href={swapHref} className="font-semibold text-cyan-300 hover:text-cyan-200">
+            {isLogin ? "Register" : "Login"}
+          </Link>
+        </p>
+        <p className="text-[11px] text-white/35">
+          <Link href="/welcome" className="hover:text-white/70">
+            Product, downloads, and manual
+          </Link>
+        </p>
       </div>
     </div>
   )
