@@ -24,8 +24,17 @@ function isMobileViewport() {
   return typeof window !== "undefined" && window.matchMedia(MOBILE_QUERY).matches
 }
 
-export function AuthNexus({ mode, nextPath }: { mode: AuthNexusMode; nextPath?: string }) {
-  const [active, setActive] = useState(0)
+export function AuthNexus({
+  mode,
+  nextPath,
+  initialStation = 0,
+}: {
+  mode: AuthNexusMode
+  nextPath?: string
+  initialStation?: number
+}) {
+  const startStation = Math.max(0, Math.min(LAST_STATION, initialStation))
+  const [active, setActive] = useState(startStation)
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [lighting, setLighting] = useState<"night" | "day">("night")
   const [tour, setTour] = useState(false)
@@ -33,9 +42,9 @@ export function AuthNexus({ mode, nextPath }: { mode: AuthNexusMode; nextPath?: 
   const rootRef = useRef<HTMLDivElement>(null)
   const worldRef = useRef<HTMLDivElement>(null)
   const mapDotRef = useRef<HTMLSpanElement>(null)
-  const cameraTargetRef = useRef(0)
-  const cameraPosRef = useRef(0)
-  const activeRef = useRef(0)
+  const cameraTargetRef = useRef(startStation)
+  const cameraPosRef = useRef(startStation)
+  const activeRef = useRef(startStation)
   const pointerTargetRef = useRef({ x: 0, y: 0 })
   const touchStartRef = useRef<{ x: number; y: number; id: number } | null>(null)
 
