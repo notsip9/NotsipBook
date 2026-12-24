@@ -240,7 +240,7 @@ export function AuthNexus({ mode, nextPath }: { mode: AuthNexusMode; nextPath?: 
         <div className="flex items-center gap-2">
           <div className="nexus-glass hidden items-center gap-2 rounded-full px-3.5 py-2.5 font-mono text-[10px] uppercase tracking-[0.2em] text-white/70 xl:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
-            Universal identity Â· 1 NB = 1 RWF
+            Universal identity · 1 NB = 1 RWF
           </div>
 
           <button
@@ -273,7 +273,7 @@ export function AuthNexus({ mode, nextPath }: { mode: AuthNexusMode; nextPath?: 
       >
         <div className="flex items-center justify-between gap-3">
           <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.28em] text-[color:var(--accent)]">
-            {station.code} Â· {station.name}
+            {station.code} · {station.name}
           </span>
           <span className="font-mono text-[10px] tracking-[0.2em] text-white/40">
             {String(active + 1).padStart(2, "0")} / 0{NEXUS_STATIONS.length}

@@ -85,7 +85,7 @@ function IdentityCore() {
       <div className="nx-hex">
         <span>N</span>
       </div>
-      <div className="nx-caption">Identity Core Â· One account per person</div>
+      <div className="nx-caption">Identity Core · One account per person</div>
     </div>
   )
 }
@@ -109,7 +109,7 @@ function CredentialCard() {
         <div className="nx-idrows">
           <div className="nx-idrow">
             <span>Verified as</span>
-            <strong>Profession Â· licence Â· role</strong>
+            <strong>Profession · licence · role</strong>
           </div>
           <div className="nx-idrow">
             <span>Active at</span>
@@ -149,7 +149,7 @@ function VaultCoin() {
           </defs>
           <text className="nx-coin-textpath">
             <textPath href="#nx-coin-path" startOffset="0">
-              NOTSIPBOOK â€¢ 1 NB = 1 RWF â€¢ FULLY BACKED â€¢ SEND â€¢ SPEND â€¢ EARN â€¢ NOTSIPBOOK â€¢ 1 NB = 1 RWF â€¢ FULLY BACKED â€¢
+              NOTSIPBOOK • 1 NB = 1 RWF • FULLY BACKED • SEND • SPEND • EARN • NOTSIPBOOK • 1 NB = 1 RWF • FULLY BACKED •
             </textPath>
           </text>
         </svg>
