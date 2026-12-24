@@ -37,7 +37,7 @@ jobs:
             const mobile = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
             {
-              const { context, page } = await open(desktop, 'https://notsipbook.vercel.app/login?v=cbfef93');
+              const { context, page } = await open(desktop, 'https://notsipbook.vercel.app/login');
               await page.screenshot({ path: 'shots/desktop-zone1.png' });
               await page.locator('nav button[aria-label^="Credential Hall"]').click();
               await page.waitForTimeout(1500);
@@ -45,7 +45,7 @@ jobs:
               await context.close();
             }
             {
-              const { context, page } = await open(mobile, 'https://notsipbook.vercel.app/login?v=cbfef93');
+              const { context, page } = await open(mobile, 'https://notsipbook.vercel.app/login');
               await page.screenshot({ path: 'shots/mobile-login.png' });
               await page.locator('nav button[aria-label^="Access Terminal"]').tap();
               await page.waitForTimeout(900);
@@ -53,7 +53,7 @@ jobs:
               await context.close();
             }
             {
-              const { context, page } = await open(mobile, 'https://notsipbook.vercel.app/register?zone=3&v=cbfef93');
+              const { context, page } = await open(mobile, 'https://notsipbook.vercel.app/register?zone=3');
               await page.screenshot({ path: 'shots/mobile-register-vault.png' });
               await context.close();
             }
