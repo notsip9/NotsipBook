@@ -34,12 +34,27 @@ import {
   releaseStake,
   slashStake,
   solvency,
+  stressScenarios,
   type LedgerEvent,
   type MonetaryPolicy,
   type MonetaryState,
   type NbBucket,
   type NbSource,
 } from "./nb-monetary";
+import {
+  FEE_ALLOCATION_BPS,
+  TRANSFER_FEE_TIERS,
+  applyTransferFeeToState,
+  quoteTransferFee,
+  splitFeeAllocation,
+  planTransferDebits,
+} from "./nb-fees";
+import {
+  MINING_RULES,
+  miningBaseRewardMinor,
+  miningDayIndex,
+  miningRewardMinor,
+} from "./nb-mining";
 
 type PrismaLike = PrismaClient | Prisma.TransactionClient;
 
@@ -53,6 +68,7 @@ export interface MonetaryConfig {
   policy: MonetaryPolicy;
   version: number;
   genesisRemainingMinor: bigint;
+  createdAt: Date;
 }
 
 function toState(treasury: {
@@ -128,6 +144,7 @@ export async function ensureMonetaryConfig(prisma: PrismaLike): Promise<Monetary
     policy: toPolicy(policy),
     version: treasury.version,
     genesisRemainingMinor: policy.genesisRemainingMinor,
+    createdAt: treasury.createdAt,
   };
 }
 
@@ -237,8 +254,8 @@ export async function issueEarningForWork(
     throw badRequest("A work reference is required before any notsipbook can be minted.");
   }
 
-  const amount = input.amountMinor ?? rewardFor(input.source);
-  if (amount <= 0n) {
+  const requestedAmount = input.amountMinor ?? rewardFor(input.source);
+  if (requestedAmount <= 0n) {
     throw badRequest("Reward amount must be positive.");
   }
 
@@ -270,13 +287,24 @@ export async function issueEarningForWork(
         const config = await ensureMonetaryConfig(tx);
         const issuedToUserToday = await earnedIssuedToUserToday(tx, input.userId);
         const issuedToday = await earnedIssuedToday(tx);
-
-        const decision = decideIssuance(config.state, config.policy, {
-          source: input.source,
-          amount,
-          issuedToUserToday,
-          issuedToday,
+        const now = new Date();
+        const dayIndex = miningDayIndex(config.createdAt, now);
+        const miningCap = miningRewardMinor({
+          dayIndex,
+          poolRemainingMinor: config.genesisRemainingMinor,
         });
+        const amount = requestedAmount < miningCap ? requestedAmount : miningCap;
+
+        const decision =
+          amount <= 0n
+            ? { allowed: false as const, allowedAmount: 0n, reason: "ISSUANCE_CAP" as const }
+            : decideIssuance(config.state, config.policy, {
+                source: input.source,
+                amount,
+                issuedToUserToday,
+                issuedToday,
+              });
+        const refusalReason = amount <= 0n ? "MINING_POOL_EMPTY" : decision.reason;
 
         const event = await tx.nbEarningEvent.create({
           data: {
@@ -284,12 +312,12 @@ export async function issueEarningForWork(
             source: input.source,
             workRef: input.workRef,
             idempotencyKey: randomUUID(),
-            amountRequestedMinor: amount,
+            amountRequestedMinor: requestedAmount,
             amountGrantedMinor: decision.allowedAmount,
             status: decision.allowed ? (decision.allowedAmount === amount ? "GRANTED" : "PARTIAL") : "REFUSED",
-            refusReason: decision.reason,
+            refusReason: refusalReason,
             stateSnapshot: snapshot(config.state) as Prisma.InputJsonValue,
-            issuedAt: decision.allowed ? new Date() : null,
+            issuedAt: decision.allowed ? now : null,
           },
         });
 
@@ -299,7 +327,7 @@ export async function issueEarningForWork(
             grantedMinor: 0n,
             granted: "0.00",
             status: "REFUSED" as const,
-            reason: decision.reason,
+            reason: refusalReason,
             balanceAfter: formatNb(notsipToMinor(wallet?.balanceNotsip ?? new Prisma.Decimal(0))),
             eventId: event.id,
             duplicate: false,
@@ -312,12 +340,22 @@ export async function issueEarningForWork(
           totalIssuedEarned: config.state.totalIssuedEarned + decision.allowedAmount,
         };
         await persistState(tx, config.treasuryId, config.version, nextState);
+        await tx.nbIssuancePolicy.update({
+          where: { label: POLICY_LABEL },
+          data: { genesisRemainingMinor: { decrement: decision.allowedAmount } },
+        });
 
         const credit = await creditWallet(tx, {
           userId: input.userId,
           amountMinor: decision.allowedAmount,
           entryType: "NB_EARN",
-          metadata: { source: input.source, workRef: input.workRef, eventId: event.id },
+          metadata: {
+            source: input.source,
+            workRef: input.workRef,
+            eventId: event.id,
+            miningDay: dayIndex,
+            miningCapMinor: miningCap.toString(),
+          },
         });
 
         return {
@@ -1330,28 +1368,60 @@ export async function transferInternal(
             include: { senderWallet: true, recipientWallet: true },
           });
           if (existing) {
+            const feeEvent = await tx.nbRevenueEvent.findUnique({
+              where: { source_reference: { source: "TRANSFER_FEE", reference: existing.reference } },
+            });
+            const feeMinor = feeEvent?.amountMinor ?? 0n;
+            const feeAllocation = splitFeeAllocation(feeMinor);
+            const feeMetadata = (feeEvent?.metadata ?? {}) as Record<string, unknown>;
+            const metadataBigInt = (key: string) => {
+              const value = feeMetadata[key];
+              return typeof value === "string" && /^\d+$/.test(value) ? BigInt(value) : 0n;
+            };
             return {
               transfer: existing,
               senderWallet: existing.senderWallet,
               recipientWallet: existing.recipientWallet,
               split: { earned: 0n, purchased: 0n },
+              feeMinor,
+              feeSplit: {
+                earned: metadataBigInt("feeEarnedMinor"),
+                purchased: metadataBigInt("feePurchasedMinor"),
+              },
+              feeAllocation,
+              totalDebitMinor: notsipToMinor(existing.amountNotsip) + feeMinor,
               duplicate: true,
             };
           }
         }
 
+        let quote;
+        try {
+          quote = quoteTransferFee(input.amountMinor);
+        } catch (error) {
+          if (error instanceof MonetaryError) {
+            throw badRequest(error.message);
+          }
+          throw error;
+        }
+        const config = await ensureMonetaryConfig(tx);
         const senderWallet = await ensureWallet(tx, input.senderId);
         const recipientWallet = await ensureWallet(tx, input.recipientId);
         const earned = await bucketBalance(tx, senderWallet.id, ["NB_EARN"]);
         const purchased = await bucketBalance(tx, senderWallet.id, ["NB_PURCHASE"]);
-        let split: { earned: bigint; purchased: bigint };
+        let debits: ReturnType<typeof planTransferDebits>;
         try {
-          split = planBucketDebit(input.amountMinor, earned, purchased);
+          debits = planTransferDebits(input.amountMinor, quote.feeMinor, earned, purchased);
         } catch (error) {
-          throw badRequest(
-            error instanceof Error ? error.message : "You do not have enough NotsipBooks for that transfer.",
-          );
+          if (error instanceof MonetaryError) {
+            throw badRequest(
+              `Insufficient balance: sending ${formatNb(input.amountMinor)} NB requires ${formatNb(quote.feeMinor)} NB fee on top.`,
+            );
+          }
+          throw error;
         }
+        const split = debits.amount;
+        const feeAllocation = splitFeeAllocation(quote.feeMinor);
         const reference = input.reference ?? `NBX-${randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
         const transfer = await tx.walletTransfer.create({
           data: {
@@ -1403,6 +1473,62 @@ export async function transferInternal(
         await move("EARNED", split.earned);
         await move("PURCHASED", split.purchased);
 
+        const feeLedgerMetadata = (bucket: "EARNED" | "PURCHASED"): Prisma.InputJsonValue => ({
+          ...baseMetadata,
+          kind: "TRANSFER_FEE",
+          reference,
+          bucket,
+          feeMinor: quote.feeMinor.toString(),
+          allocation: {
+            opsMinor: feeAllocation.opsMinor.toString(),
+            communityMinor: feeAllocation.communityMinor.toString(),
+            ownerMinor: feeAllocation.ownerMinor.toString(),
+            gameBankrollMinor: feeAllocation.gameBankrollMinor.toString(),
+          },
+        });
+        if (debits.fee.earned > 0n) {
+          await debitBucketEntry(tx, {
+            userId: input.senderId,
+            bucket: "EARNED",
+            amountMinor: debits.fee.earned,
+            transferId: transfer.id,
+            metadata: feeLedgerMetadata("EARNED"),
+          });
+        }
+        if (debits.fee.purchased > 0n) {
+          await debitBucketEntry(tx, {
+            userId: input.senderId,
+            bucket: "PURCHASED",
+            amountMinor: debits.fee.purchased,
+            transferId: transfer.id,
+            metadata: feeLedgerMetadata("PURCHASED"),
+          });
+        }
+
+        const nextState = applyTransferFeeToState(config.state, debits.fee.earned, debits.fee.purchased);
+        await persistState(tx, config.treasuryId, config.version, nextState);
+        await recordRevenueInTx(tx, {
+          source: "TRANSFER_FEE",
+          amountMinor: quote.feeMinor,
+          reference,
+          metadata: {
+            transferId: transfer.id,
+            senderId: input.senderId,
+            recipientId: input.recipientId,
+            kind: input.kind,
+            tierIndex: quote.tierIndex,
+            feeMinor: quote.feeMinor.toString(),
+            feeEarnedMinor: debits.fee.earned.toString(),
+            feePurchasedMinor: debits.fee.purchased.toString(),
+            allocation: {
+              opsMinor: feeAllocation.opsMinor.toString(),
+              communityMinor: feeAllocation.communityMinor.toString(),
+              ownerMinor: feeAllocation.ownerMinor.toString(),
+              gameBankrollMinor: feeAllocation.gameBankrollMinor.toString(),
+            },
+          },
+        });
+
         const [freshSender, freshRecipient] = await Promise.all([
           tx.walletAccount.findUniqueOrThrow({ where: { id: senderWallet.id } }),
           tx.walletAccount.findUniqueOrThrow({ where: { id: recipientWallet.id } }),
@@ -1412,6 +1538,10 @@ export async function transferInternal(
           senderWallet: freshSender,
           recipientWallet: freshRecipient,
           split,
+          feeMinor: quote.feeMinor,
+          feeSplit: debits.fee,
+          feeAllocation,
+          totalDebitMinor: quote.totalDebitMinor,
           duplicate: false,
         };
       },
@@ -1498,6 +1628,12 @@ export async function getWalletOverview(prisma: PrismaClient, userId: string) {
   const spendable = earned + purchased;
   const staked = stake?.balanceMinor ?? 0n;
   const remainingToday = config.policy.perUserDailyCap - issuedToday;
+  const now = new Date();
+  const miningDay = miningDayIndex(config.createdAt, now);
+  const miningCap = miningRewardMinor({
+    dayIndex: miningDay,
+    poolRemainingMinor: config.genesisRemainingMinor,
+  });
 
   return {
     wallet: {
@@ -1531,6 +1667,28 @@ export async function getWalletOverview(prisma: PrismaClient, userId: string) {
       rules: Object.entries(EARN_RULES).map(([source, amount]) => ({
         source,
         amount: formatNb(amount),
+      })),
+    },
+    mining: {
+      dayIndex: miningDay,
+      rewardCap: formatNb(miningCap),
+      baseReward: formatNb(miningBaseRewardMinor(miningDay)),
+      poolRemaining: formatNb(config.genesisRemainingMinor),
+      formula: "min(25 NB, pool remaining, max(1 NB, 8 NB - day x 0.08 NB))",
+      decayPerDay: formatNb(MINING_RULES.decayPerDayMinor),
+      minReward: formatNb(MINING_RULES.minRewardMinor),
+      maxReward: formatNb(MINING_RULES.maxRewardMinor),
+      perUserDailyCap: formatNb(MINING_RULES.perUserDailyCapMinor),
+    },
+    transferFees: {
+      minSend: formatNb(1n * NB_MINOR_PER_UNIT),
+      maxSend: formatNb(2_000_000n * NB_MINOR_PER_UNIT),
+      senderPaysFeeOnTop: true,
+      allocationBps: FEE_ALLOCATION_BPS,
+      schedule: TRANSFER_FEE_TIERS.map((tier) => ({
+        min: formatNb(tier.minMinor),
+        max: formatNb(tier.maxMinor),
+        fee: formatNb(tier.feeMinor),
       })),
     },
     activity,
@@ -1904,12 +2062,102 @@ export interface MonetaryReport {
       redemptionFeeBps: number;
     };
   };
+  fees: {
+    schedule: Array<{ min: string; max: string; fee: string }>;
+    minSend: string;
+    maxSend: string;
+    senderPaysFeeOnTop: boolean;
+    allocation: {
+      totalFees: string;
+      ops: string;
+      community: string;
+      owner: string;
+      gameBankroll: string;
+      bps: { ops: number; community: number; owner: number; gameBankroll: number };
+    };
+  };
+  mining: {
+    dayIndex: number;
+    baseReward: string;
+    rewardCap: string;
+    poolRemaining: string;
+    formula: string;
+    decayPerDay: string;
+    minReward: string;
+    maxReward: string;
+    perUserDailyCap: string;
+  };
+  stressTests: Array<{
+    key: string;
+    label: string;
+    description: string;
+    assets: string;
+    liabilities: string;
+    coverageRatio: number;
+    fullyCovered: boolean;
+    shortfall: string;
+    earnedCoverageMonths: number;
+    policyBreach: boolean;
+  }>;
   computedAt: string;
+}
+
+function parseMinorString(value: unknown): bigint | null {
+  return typeof value === "string" && /^\d+$/.test(value) ? BigInt(value) : null;
 }
 
 export async function monetaryReport(prisma: PrismaClient): Promise<MonetaryReport> {
   const config = await ensureMonetaryConfig(prisma);
   const report = solvency(config.state, config.policy);
+  const now = new Date();
+  const miningDay = miningDayIndex(config.createdAt, now);
+  const miningCap = miningRewardMinor({
+    dayIndex: miningDay,
+    poolRemainingMinor: config.genesisRemainingMinor,
+  });
+  const feeEvents = await prisma.nbRevenueEvent.findMany({
+    where: { source: "TRANSFER_FEE" },
+    select: { amountMinor: true, metadata: true },
+  });
+  let feesTotal = 0n;
+  let opsTotal = 0n;
+  let communityTotal = 0n;
+  let ownerTotal = 0n;
+  let gameBankrollTotal = 0n;
+  for (const event of feeEvents) {
+    const fallback = splitFeeAllocation(event.amountMinor);
+    const metadata =
+      event.metadata && typeof event.metadata === "object" && !Array.isArray(event.metadata)
+        ? (event.metadata as Record<string, unknown>)
+        : {};
+    const allocation =
+      metadata.allocation && typeof metadata.allocation === "object" && !Array.isArray(metadata.allocation)
+        ? (metadata.allocation as Record<string, unknown>)
+        : {};
+    const parsedOps = parseMinorString(allocation.opsMinor);
+    const parsedCommunity = parseMinorString(allocation.communityMinor);
+    const parsedOwner = parseMinorString(allocation.ownerMinor);
+    const parsedGame = parseMinorString(allocation.gameBankrollMinor);
+    const useStored =
+      parsedOps !== null && parsedCommunity !== null && parsedOwner !== null && parsedGame !== null;
+    feesTotal += event.amountMinor;
+    opsTotal += useStored ? parsedOps : fallback.opsMinor;
+    communityTotal += useStored ? parsedCommunity : fallback.communityMinor;
+    ownerTotal += useStored ? parsedOwner : fallback.ownerMinor;
+    gameBankrollTotal += useStored ? parsedGame : fallback.gameBankrollMinor;
+  }
+  const stressTests = stressScenarios(config.state, config.policy).map((scenario) => ({
+    key: scenario.key,
+    label: scenario.label,
+    description: scenario.description,
+    assets: formatNb(scenario.assetsMinor),
+    liabilities: formatNb(scenario.liabilitiesMinor),
+    coverageRatio: Number(scenario.coverageRatio.toFixed(4)),
+    fullyCovered: scenario.fullyCovered,
+    shortfall: formatNb(scenario.shortfallMinor),
+    earnedCoverageMonths: Number(scenario.earnedCoverageMonths.toFixed(2)),
+    policyBreach: scenario.policyBreach,
+  }));
 
   return {
     pegRwfPerNotsipbook: 1,
@@ -1947,7 +2195,37 @@ export async function monetaryReport(prisma: PrismaClient): Promise<MonetaryRepo
         redemptionFeeBps: config.policy.redemptionFeeBps,
       },
     },
-    computedAt: new Date().toISOString(),
+    fees: {
+      schedule: TRANSFER_FEE_TIERS.map((tier) => ({
+        min: formatNb(tier.minMinor),
+        max: formatNb(tier.maxMinor),
+        fee: formatNb(tier.feeMinor),
+      })),
+      minSend: formatNb(1n * NB_MINOR_PER_UNIT),
+      maxSend: formatNb(2_000_000n * NB_MINOR_PER_UNIT),
+      senderPaysFeeOnTop: true,
+      allocation: {
+        totalFees: formatNb(feesTotal),
+        ops: formatNb(opsTotal),
+        community: formatNb(communityTotal),
+        owner: formatNb(ownerTotal),
+        gameBankroll: formatNb(gameBankrollTotal),
+        bps: FEE_ALLOCATION_BPS,
+      },
+    },
+    mining: {
+      dayIndex: miningDay,
+      baseReward: formatNb(miningBaseRewardMinor(miningDay)),
+      rewardCap: formatNb(miningCap),
+      poolRemaining: formatNb(config.genesisRemainingMinor),
+      formula: "min(25 NB, pool remaining, max(1 NB, 8 NB - day x 0.08 NB))",
+      decayPerDay: formatNb(MINING_RULES.decayPerDayMinor),
+      minReward: formatNb(MINING_RULES.minRewardMinor),
+      maxReward: formatNb(MINING_RULES.maxRewardMinor),
+      perUserDailyCap: formatNb(MINING_RULES.perUserDailyCapMinor),
+    },
+    stressTests,
+    computedAt: now.toISOString(),
   };
 }
 

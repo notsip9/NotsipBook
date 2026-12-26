@@ -76,6 +76,24 @@ type WalletOverview = {
     dailyIssuanceCap: string;
     rules: Array<{ source: string; amount: string }>;
   };
+  mining?: {
+    dayIndex: number;
+    rewardCap: string;
+    baseReward: string;
+    poolRemaining: string;
+    formula: string;
+    decayPerDay: string;
+    minReward: string;
+    maxReward: string;
+    perUserDailyCap: string;
+  };
+  transferFees?: {
+    minSend: string;
+    maxSend: string;
+    senderPaysFeeOnTop: boolean;
+    allocationBps: { ops: number; community: number; owner: number; gameBankroll: number };
+    schedule: Array<{ min: string; max: string; fee: string }>;
+  };
   activity: Array<{
     id: string;
     direction: "CREDIT" | "DEBIT";
@@ -150,6 +168,7 @@ type SendResult = {
     reference: string;
     amountNotsip: string;
     feeNotsip: string;
+    totalDebitNotsip?: string;
     note: string | null;
     createdAt: string;
   };
@@ -177,6 +196,24 @@ type RedeemResult = {
 
 type WalletStep = "unlock" | "setup" | "wallet";
 type WalletTab = "send" | "redeem" | "stake" | "contacts" | "activity" | "earn";
+
+const FALLBACK_TRANSFER_FEES = [
+  { min: "1.00", max: "1000.00", fee: "10.00" },
+  { min: "1000.01", max: "10000.00", fee: "50.00" },
+  { min: "10000.01", max: "150000.00", fee: "125.00" },
+  { min: "150000.01", max: "2000000.00", fee: "750.00" },
+];
+
+function quoteSendFee(
+  amount: string,
+  schedule: Array<{ min: string; max: string; fee: string }> = FALLBACK_TRANSFER_FEES,
+) {
+  const value = Number(amount);
+  if (!Number.isFinite(value) || value < 1 || value > 2_000_000) {
+    return null;
+  }
+  return schedule.find((tier) => value <= Number(tier.max))?.fee ?? null;
+}
 
 const REDEMPTION_STATUS: Record<
   RedemptionItem["status"],
@@ -465,9 +502,29 @@ export function WalletDialog() {
       toast.error("Enter a positive NB amount with at most 2 decimals.");
       return;
     }
+    if (Number(amount) < 1) {
+      toast.error("The minimum transfer amount is 1 NB.");
+      return;
+    }
+    if (Number(amount) > 2_000_000) {
+      toast.error("The maximum transfer amount is 2,000,000 NB.");
+      return;
+    }
     if (!/^\d{6}$/.test(sendPin)) {
       toast.error("Enter your 6-digit wallet PIN to send.");
       return;
+    }
+
+    const quotedFee = quoteSendFee(amount, overview?.transferFees?.schedule ?? FALLBACK_TRANSFER_FEES);
+    if (quotedFee !== null && overview) {
+      const totalCents = Math.round(Number(amount) * 100 + Number(quotedFee) * 100);
+      const balanceCents = Math.round(Number(overview.wallet.balanceNotsip) * 100);
+      if (Number.isFinite(balanceCents) && totalCents > balanceCents) {
+        toast.error(
+          `Sending ${amount} NB needs ${(totalCents / 100).toFixed(2)} NB including the ${quotedFee} NB fee; your spendable balance is ${overview.wallet.balanceNotsip} NB.`,
+        );
+        return;
+      }
     }
 
     if (!sendRequestIdRef.current) {
@@ -635,6 +692,15 @@ export function WalletDialog() {
     setActiveTab("send");
   }
 
+  const transferFeeSchedule = overview?.transferFees?.schedule ?? FALLBACK_TRANSFER_FEES;
+  const sendAmountText = sendAmount.trim();
+  const sendAmountIsValid = /^\d+(\.\d{1,2})?$/.test(sendAmountText) && Number(sendAmountText) >= 1 && Number(sendAmountText) <= 2_000_000;
+  const sendFee = sendAmountIsValid ? quoteSendFee(sendAmountText, transferFeeSchedule) : null;
+  const sendTotal =
+    sendFee !== null
+      ? (Math.round(Number(sendAmountText) * 100 + Number(sendFee) * 100) / 100).toFixed(2)
+      : null;
+
   return (
     <Dialog open={walletOpen} onOpenChange={setWalletOpen}>
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl">
@@ -644,7 +710,7 @@ export function WalletDialog() {
             NotsipBooks wallet
           </DialogTitle>
           <DialogDescription>
-            Custodial e-money pegged at 1 NB = 1 RWF. Free peer-to-peer sends, no token, no speculation.
+            Custodial e-money pegged at 1 NB = 1 RWF. Published fixed send fees, no token, no speculation.
           </DialogDescription>
         </DialogHeader>
 
@@ -829,7 +895,8 @@ export function WalletDialog() {
                             id="nb-send-amount"
                             type="number"
                             inputMode="decimal"
-                            min="0.01"
+                            min="1"
+                            max="2000000"
                             step="0.01"
                             value={sendAmount}
                             onChange={(event) => updateSendField(setSendAmount, event.target.value)}
@@ -863,14 +930,53 @@ export function WalletDialog() {
                         />
                       </div>
 
+                      <div className="rounded-2xl border bg-muted/30 px-4 py-3 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-muted-foreground">Transfer fee (sender pays, on top)</span>
+                          <span className="font-semibold tabular-nums">{sendFee !== null ? `${sendFee} NB` : "1 to 2,000,000 NB"}</span>
+                        </div>
+                        {sendTotal !== null ? (
+                          <div className="mt-1 flex items-center justify-between gap-2">
+                            <span className="text-muted-foreground">Total debit from your balance</span>
+                            <span className="font-semibold tabular-nums">{sendTotal} NB</span>
+                          </div>
+                        ) : null}
+                        <div className="mt-1.5 text-muted-foreground">
+                          The recipient gets 100% of the amount. Every fee splits 40% operations · 30% community · 20% owner · 10% game bankroll.
+                        </div>
+                      </div>
+
                       <Button type="submit" className="w-full" disabled={sendSubmitting}>
                         {sendSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                        {sendSubmitting ? "Sending..." : "Send NB"}
+                        {sendSubmitting
+                          ? "Sending..."
+                          : sendTotal !== null
+                            ? `Send NB · ${sendTotal} NB total`
+                            : "Send NB"}
                       </Button>
-                      <p className="text-xs text-muted-foreground">
-                        Peer sends are free and keep the same earned or purchased bucket. The recipient gets 100% of the
-                        amount; no fee is deducted.
-                      </p>
+                      <div className="space-y-1.5">
+                        <div className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                          Published fixed transfer fees
+                        </div>
+                        <div className="grid gap-1.5 sm:grid-cols-2">
+                          {transferFeeSchedule.map((tier) => (
+                            <div
+                              key={`${tier.min}-${tier.max}`}
+                              className="flex items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-xs"
+                            >
+                              <span className="text-muted-foreground">
+                                {tier.min}–{tier.max} NB
+                              </span>
+                              <span className="font-semibold tabular-nums">{tier.fee} NB fee</span>
+                            </div>
+                          ))}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Fixed bands priced in NB at half of MTN Rwanda&apos;s published RWF transfer bands. Minimum send 1 NB,
+                          maximum 2,000,000 NB; the sender pays the fee on top and the recipient gets the full amount. Sends
+                          move earned NB first, then purchased NB, keeping each bucket intact.
+                        </p>
+                      </div>
                     </form>
 
                     {lastSend ? (
@@ -882,6 +988,7 @@ export function WalletDialog() {
                           </div>
                           <div className="mt-0.5 text-xs text-muted-foreground">
                             Ref: {lastSend.transfer.reference} · Fee: {lastSend.transfer.feeNotsip} NB
+                            {lastSend.transfer.totalDebitNotsip ? ` · Total debit: ${lastSend.transfer.totalDebitNotsip} NB` : ""}
                           </div>
                         </div>
                       </div>
@@ -1212,6 +1319,12 @@ export function WalletDialog() {
                         {overview.activity.map((entry) => {
                           const reference = extractReference(entry.metadata);
                           const credit = entry.direction === "CREDIT";
+                          const activityKind =
+                            entry.metadata && typeof entry.metadata.kind === "string" ? entry.metadata.kind : null;
+                          const activityLabel =
+                            activityKind === "TRANSFER_FEE"
+                              ? "Transfer fee"
+                              : ENTRY_TYPE_LABEL[entry.entryType] ?? entry.entryType.replaceAll("_", " ");
                           return (
                             <div key={entry.id} className="flex items-start gap-3 rounded-2xl border px-4 py-3">
                               <div
@@ -1223,7 +1336,7 @@ export function WalletDialog() {
                                 {credit ? <ArrowDownLeft className="h-3.5 w-3.5" /> : <ArrowUpRight className="h-3.5 w-3.5" />}
                               </div>
                               <div className="min-w-0 flex-1">
-                                <div className="font-medium">{ENTRY_TYPE_LABEL[entry.entryType] ?? entry.entryType.replaceAll("_", " ")}</div>
+                                <div className="font-medium">{activityLabel}</div>
                                 <div className="mt-0.5 text-xs text-muted-foreground">
                                   {formatWhen(entry.createdAt)} · Balance after: {entry.balanceAfter} NB
                                 </div>
@@ -1272,6 +1385,24 @@ export function WalletDialog() {
                         </div>
                       </div>
                     </div>
+
+                    {overview.mining ? (
+                      <div className="rounded-2xl border px-4 py-3">
+                        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          <Sparkles className="h-4 w-4 text-primary" />
+                          Useful-work mining schedule
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                          <span className="text-2xl font-semibold">{overview.mining.rewardCap} NB</span>
+                          <span className="text-xs text-muted-foreground">current reward cap · day {overview.mining.dayIndex}</span>
+                        </div>
+                        <div className="mt-1 text-xs text-muted-foreground">
+                          Formula: {overview.mining.formula}. Work pool remaining: {overview.mining.poolRemaining} NB. Rewards still
+                          require verified work and respect the {overview.mining.perUserDailyCap} NB member/day cap,
+                          the {overview.earning.dailyIssuanceCap} NB platform/day cap, and revenue coverage.
+                        </div>
+                      </div>
+                    ) : null}
 
                     <div className="space-y-2">
                       <div className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">

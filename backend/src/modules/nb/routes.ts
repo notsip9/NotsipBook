@@ -236,7 +236,7 @@ const nbRoutes: FastifyPluginAsync = async (fastify) => {
   /* P2P send                                                                  */
   /* ------------------------------------------------------------------------ */
 
-  /** Free, bucket-preserving peer send by username or `user@notsip.book`. */
+  /** Bucket-preserving peer send by username or `user@notsip.book`; sender pays the published fixed fee on top. */
   fastify.post(
     "/nb/send",
     { preHandler: fastify.authenticate, config: { rateLimit: sendRateLimit } },

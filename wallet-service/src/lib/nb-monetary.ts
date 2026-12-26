@@ -508,6 +508,122 @@ export function slashStake(
   };
 }
 
+export interface StressScenario {
+  key: string;
+  label: string;
+  description: string;
+  assetsMinor: bigint;
+  liabilitiesMinor: bigint;
+  coverageRatio: number;
+  fullyCovered: boolean;
+  shortfallMinor: bigint;
+  earnedCoverageMonths: number;
+  policyBreach: boolean;
+}
+
+function stressScenario(
+  key: string,
+  label: string,
+  description: string,
+  state: MonetaryState,
+  options: { earnedCoverageMonths?: number; policyBreach?: boolean } = {},
+): StressScenario {
+  const liabilities = state.purchasedOutstanding + state.earnedOutstanding + state.staked;
+  const assets = state.float + state.revenueReserve;
+  const shortfall = liabilities > assets ? liabilities - assets : ZERO;
+  const earnedCoverageMonths =
+    options.earnedCoverageMonths ??
+    (state.trailing30dRevenue === ZERO ? 0 : Number(state.earnedOutstanding) / Number(state.trailing30dRevenue));
+  return {
+    key,
+    label,
+    description,
+    assetsMinor: assets,
+    liabilitiesMinor: liabilities,
+    coverageRatio: liabilities === ZERO ? 1 : Number(assets) / Number(liabilities),
+    fullyCovered: assets >= liabilities,
+    shortfallMinor: shortfall,
+    earnedCoverageMonths,
+    policyBreach: options.policyBreach ?? false,
+  };
+}
+
+/**
+ * Deterministic, public stress tests. These are accounting scenarios on the
+ * current live treasury, not predictions: they show exactly where a shortfall
+ * would appear if backing or revenue moved against the platform.
+ */
+export function stressScenarios(state: MonetaryState, policy: MonetaryPolicy): StressScenario[] {
+  const baseline = stressScenario(
+    "baseline",
+    "Current ledger",
+    "Live backing against every outstanding, staked and spendable notsipbook.",
+    state,
+  );
+
+  const reserveHaircut = (state.revenueReserve * 75n) / 100n;
+  const haircutState: MonetaryState = { ...state, revenueReserve: reserveHaircut };
+  const reserveHaircutScenario = stressScenario(
+    "reserve_haircut_25",
+    "Revenue reserve haircut 25%",
+    "What if one quarter of the realized-revenue reserve were lost or written off?",
+    haircutState,
+  );
+
+  const halfRevenue: MonetaryState = {
+    ...state,
+    trailing30dRevenue: state.trailing30dRevenue / 2n,
+  };
+  const revenueCap = maxEarnedOutstanding(halfRevenue, policy);
+  const revenueStress = stressScenario(
+    "revenue_drop_50",
+    "Trailing revenue falls 50%",
+    "Earned liabilities stay the same while the revenue-coverage cap halves.",
+    state,
+    {
+      earnedCoverageMonths:
+        halfRevenue.trailing30dRevenue === ZERO
+          ? 0
+          : Number(state.earnedOutstanding) / Number(halfRevenue.trailing30dRevenue),
+      policyBreach: state.earnedOutstanding > revenueCap,
+    },
+  );
+
+  const redeemPurchasedQuarter = state.purchasedOutstanding / 4n;
+  const redeemEarnedQuarter = state.earnedOutstanding / 4n;
+  const redeemPurchased = redeemPurchasedQuarter < state.float ? redeemPurchasedQuarter : state.float;
+  const redeemEarned = redeemEarnedQuarter < state.revenueReserve ? redeemEarnedQuarter : state.revenueReserve;
+  const massRedemptionState: MonetaryState = {
+    ...state,
+    float: state.float - redeemPurchased,
+    purchasedOutstanding: state.purchasedOutstanding - redeemPurchased,
+    revenueReserve: state.revenueReserve - redeemEarned,
+    earnedOutstanding: state.earnedOutstanding - redeemEarned,
+  };
+  const massRedemption = stressScenario(
+    "mass_redemption_25",
+    "25% of all NB redeemed at once",
+    "A quarter of purchased and earned balances are redeemed from their backing buckets, up to available backing.",
+    massRedemptionState,
+  );
+
+  const payoutEarned = state.earnedOutstanding;
+  const allEarnedRedeemedState: MonetaryState = {
+    ...state,
+    revenueReserve:
+      state.revenueReserve - (state.revenueReserve < payoutEarned ? state.revenueReserve : payoutEarned),
+    earnedOutstanding: 0n,
+  };
+  const allEarnedRedeemed = stressScenario(
+    "all_earned_redeemed",
+    "All spendable earned NB redeemed",
+    "Every earned notsipbook is redeemed from the revenue reserve; staked NB stays locked.",
+    allEarnedRedeemedState,
+  );
+
+  return [baseline, reserveHaircutScenario, revenueStress, massRedemption, allEarnedRedeemed];
+}
+
 export interface Solvency {
   /** Cash backing / total liability. 1.00 means fully covered. */
   ratio: number;

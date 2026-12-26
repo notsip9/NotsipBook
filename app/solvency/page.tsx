@@ -68,6 +68,43 @@ type MonetaryReport = {
       redemptionFeeBps: number;
     };
   };
+  fees?: {
+    schedule: Array<{ min: string; max: string; fee: string }>;
+    minSend: string;
+    maxSend: string;
+    senderPaysFeeOnTop: boolean;
+    allocation: {
+      totalFees: string;
+      ops: string;
+      community: string;
+      owner: string;
+      gameBankroll: string;
+      bps: { ops: number; community: number; owner: number; gameBankroll: number };
+    };
+  };
+  mining?: {
+    dayIndex: number;
+    baseReward: string;
+    rewardCap: string;
+    poolRemaining: string;
+    formula: string;
+    decayPerDay: string;
+    minReward: string;
+    maxReward: string;
+    perUserDailyCap: string;
+  };
+  stressTests?: Array<{
+    key: string;
+    label: string;
+    description: string;
+    assets: string;
+    liabilities: string;
+    coverageRatio: number;
+    fullyCovered: boolean;
+    shortfall: string;
+    earnedCoverageMonths: number;
+    policyBreach: boolean;
+  }>;
   computedAt: string;
 };
 
@@ -522,6 +559,185 @@ export default function SolvencyPage() {
                     </div>
                   </div>
                 </section>
+
+                {/* Fees, mining and public stress tests */}
+                <section className="grid gap-4 lg:grid-cols-2">
+                  <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                    <div className="flex items-center gap-2 text-sm font-semibold">
+                      <Coins className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                      Published transfer fees
+                    </div>
+                    <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                      Fixed sender-paid bands priced in NB at half of MTN Rwanda&apos;s published RWF transfer bands. The
+                      recipient receives 100% of the amount.
+                    </p>
+                    {report.fees ? (
+                      <>
+                        <div className="mt-4 space-y-1.5">
+                          {report.fees.schedule.map((tier) => (
+                            <div
+                              key={`${tier.min}-${tier.max}`}
+                              className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 px-3 py-2 text-xs dark:border-zinc-800"
+                            >
+                              <span className="text-zinc-500 dark:text-zinc-400">
+                                {formatNb(tier.min)}–{formatNb(tier.max)} NB
+                              </span>
+                              <span className="font-semibold tabular-nums">{formatNb(tier.fee)} NB fee</span>
+                            </div>
+                          ))}
+                        </div>
+                        <p className="mt-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+                          Send range {formatNb(report.fees.minSend)}–{formatNb(report.fees.maxSend)} NB; sender pays the fee
+                          on top.
+                        </p>
+                        <div className="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-semibold">Realized transfer fees</span>
+                            <span className="font-bold tabular-nums">{formatNb(report.fees.allocation.totalFees)} NB</span>
+                          </div>
+                          <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                            <MiniStat
+                              label={`Operations · ${formatBps(report.fees.allocation.bps.ops)}`}
+                              value={`${formatNb(report.fees.allocation.ops)} NB`}
+                            />
+                            <MiniStat
+                              label={`Community · ${formatBps(report.fees.allocation.bps.community)}`}
+                              value={`${formatNb(report.fees.allocation.community)} NB`}
+                            />
+                            <MiniStat
+                              label={`Owner · ${formatBps(report.fees.allocation.bps.owner)}`}
+                              value={`${formatNb(report.fees.allocation.owner)} NB`}
+                            />
+                            <MiniStat
+                              label={`Game bankroll · ${formatBps(report.fees.allocation.bps.gameBankroll)}`}
+                              value={`${formatNb(report.fees.allocation.gameBankroll)} NB`}
+                            />
+                          </div>
+                          <p className="mt-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+                            Every fee is retired from circulation, recorded as realized revenue, and split by this published
+                            rule. Purchased-NB fees move matching cash from float into the revenue reserve, keeping float equal
+                            to purchased outstanding.
+                          </p>
+                        </div>
+                      </>
+                    ) : (
+                      <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">Fee schedule is loading from a previous report version.</p>
+                    )}
+                  </div>
+
+                  <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                    <div className="flex items-center gap-2 text-sm font-semibold">
+                      <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                      Useful-work mining
+                    </div>
+                    <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                      NotsipBooks are mined by verified useful work, not proof-of-work hashing. The schedule declines toward a
+                      1 NB floor and is always bounded by the work pool and monetary policy.
+                    </p>
+                    {report.mining ? (
+                      <>
+                        <dl className="mt-4 grid gap-2 sm:grid-cols-2">
+                          <PolicyRow
+                            label="Formula"
+                            value="min(25, pool, max(1, 8 − day × 0.08))"
+                            hint={`Day ${report.mining.dayIndex} · decays ${formatNb(report.mining.decayPerDay)} NB/day`}
+                          />
+                          <PolicyRow
+                            label="Current reward cap"
+                            value={`${formatNb(report.mining.rewardCap)} NB`}
+                            hint={`Base ${formatNb(report.mining.baseReward)} NB · floor ${formatNb(report.mining.minReward)} NB`}
+                          />
+                          <PolicyRow
+                            label="Work pool remaining"
+                            value={`${formatNb(report.mining.poolRemaining)} NB`}
+                            hint="Rewards stop when this pool is exhausted."
+                          />
+                          <PolicyRow
+                            label="Hard limits"
+                            value={`${formatNb(report.mining.perUserDailyCap)} NB/day`}
+                            hint={`Per member; also capped at ${formatNb(report.mining.maxReward)} NB per reward and platform daily issuance.`}
+                          />
+                        </dl>
+                        <p className="mt-3 text-[11px] text-zinc-500 dark:text-zinc-400">{report.mining.formula}</p>
+                      </>
+                    ) : (
+                      <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">Mining schedule is loading from a previous report version.</p>
+                    )}
+                  </div>
+                </section>
+
+                {report.stressTests && report.stressTests.length > 0 ? (
+                  <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-2 text-sm font-semibold">
+                          <Scale className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                          Public stress tests
+                        </div>
+                        <p className="mt-1 max-w-3xl text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                          Deterministic accounting scenarios on the live ledger — not forecasts. They show exactly where a
+                          shortfall or policy breach would appear if backing or revenue moved against the platform.
+                        </p>
+                      </div>
+                      <Badge variant="outline">What-if scenarios</Badge>
+                    </div>
+                    <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                      {report.stressTests.map((scenario) => (
+                        <div
+                          key={scenario.key}
+                          className="rounded-xl border border-zinc-200 px-4 py-3 dark:border-zinc-800"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="text-sm font-semibold">{scenario.label}</div>
+                            <Badge
+                              variant="outline"
+                              className={cn(
+                                "gap-1",
+                                scenario.fullyCovered
+                                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                                  : "border-destructive/40 bg-destructive/10 text-destructive",
+                              )}
+                            >
+                              {scenario.fullyCovered ? (
+                                <CheckCircle2 className="h-3 w-3" />
+                              ) : (
+                                <AlertTriangle className="h-3 w-3" />
+                              )}
+                              {(scenario.coverageRatio * 100).toLocaleString(undefined, {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                              })}
+                              %
+                            </Badge>
+                          </div>
+                          <p className="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                            {scenario.description}
+                          </p>
+                          <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
+                            <div>
+                              <div className="uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Assets</div>
+                              <div className="font-semibold tabular-nums">{formatNb(scenario.assets)} RWF</div>
+                            </div>
+                            <div>
+                              <div className="uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Liabilities</div>
+                              <div className="font-semibold tabular-nums">{formatNb(scenario.liabilities)} RWF</div>
+                            </div>
+                          </div>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {Number(scenario.shortfall) > 0 ? (
+                              <Badge variant="destructive">Shortfall {formatNb(scenario.shortfall)} RWF</Badge>
+                            ) : (
+                              <Badge variant="secondary">No shortfall</Badge>
+                            )}
+                            {scenario.policyBreach ? (
+                              <Badge variant="destructive">Revenue-cap breach</Badge>
+                            ) : null}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                ) : null}
 
                 {/* Rules */}
                 <section className="grid gap-4 md:grid-cols-3">

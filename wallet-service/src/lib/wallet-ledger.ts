@@ -202,8 +202,8 @@ export async function unlockWalletSummary(
 
 /**
  * Chat transfer. Money moves through the unified NB ledger
- * (`transferInternal`, bucket-preserving, with no fee) instead of mutating
- * `WalletAccount.balanceNotsip` directly.
+ * (`transferInternal`, bucket-preserving) with the published transfer fee
+ * charged to the sender on top of the amount. The recipient receives 100%.
  */
 export async function createChatWalletTransfer(
   prisma: PrismaClient,
@@ -290,6 +290,8 @@ export async function createChatWalletTransfer(
         id: result.transfer.id,
         reference: result.transfer.reference,
         amountNotsip: result.transfer.amountNotsip.toFixed(2),
+        feeNotsip: formatNb(result.feeMinor),
+        totalDebitNotsip: formatNb(notsipToMinor(result.transfer.amountNotsip) + result.feeMinor),
         senderId: result.transfer.senderId,
         recipientId: result.transfer.recipientId,
         createdAt: result.transfer.createdAt,
@@ -361,6 +363,8 @@ export async function createChatWalletTransfer(
       id: result.transfer.id,
       reference: result.transfer.reference,
       amountNotsip: result.transfer.amountNotsip.toFixed(2),
+      feeNotsip: formatNb(result.feeMinor),
+      totalDebitNotsip: formatNb(notsipToMinor(result.transfer.amountNotsip) + result.feeMinor),
       senderId: result.transfer.senderId,
       recipientId: result.transfer.recipientId,
       createdAt: result.transfer.createdAt,
@@ -406,8 +410,9 @@ export async function creditExternalDeposit(
 
 /**
  * Peer-to-peer send by username or `user@notsip.book` handle. Money moves
- * through the unified NB ledger (`transferInternal`, bucket-preserving, no
- * fee), protected by the sender's 6-digit wallet PIN and existing block graph.
+ * through the unified NB ledger (`transferInternal`, bucket-preserving) with
+ * the published fixed fee charged to the sender on top; protected by the
+ * sender's 6-digit wallet PIN and existing block graph.
  */
 export async function sendP2PTransfer(
   prisma: PrismaClient,
@@ -479,9 +484,9 @@ export async function sendP2PTransfer(
           data: {
             title: `You received ${formatNb(amountMinor)} NB`,
             message: `From @${sender.username}`,
-            details: `FT Id: ${result.transfer.reference} · Fee: 0.00 NB · Code: NB-EN`,
+            details: `FT Id: ${result.transfer.reference} · Fee: ${formatNb(result.feeMinor)} NB (paid by sender) · Code: NB-EN`,
             transferReference: result.transfer.reference,
-            feeNotsip: "0.00",
+            feeNotsip: formatNb(result.feeMinor),
             templateCode: "NB-EN",
           },
         },
@@ -500,7 +505,8 @@ export async function sendP2PTransfer(
       id: result.transfer.id,
       reference: result.transfer.reference,
       amountNotsip: result.transfer.amountNotsip.toFixed(2),
-      feeNotsip: "0.00",
+      feeNotsip: formatNb(result.feeMinor),
+      totalDebitNotsip: formatNb(notsipToMinor(result.transfer.amountNotsip) + result.feeMinor),
       senderId: result.transfer.senderId,
       recipientId: result.transfer.recipientId,
       note: result.transfer.note,

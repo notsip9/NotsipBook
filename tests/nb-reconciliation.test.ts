@@ -32,6 +32,11 @@ import {
   openTimestampsCalendars,
   wrapDetachedTimestamp,
 } from "../wallet-service/src/lib/nb-ots";
+import {
+  applyTransferFeeToState,
+  planTransferDebits,
+  quoteTransferFee,
+} from "../wallet-service/src/lib/nb-fees";
 
 const nb = (units: number) => BigInt(units) * NB_MINOR_PER_UNIT;
 const rwf = (units: number) => nb(units);
@@ -109,14 +114,20 @@ class LedgerSim {
   }
 
   transfer(from: string, to: string, amount: bigint) {
+    const quote = quoteTransferFee(amount);
     const sender = this.user(from);
     const recipient = this.user(to);
-    const split = planBucketDebit(amount, sender.earned, sender.purchased);
-    sender.earned -= split.earned;
-    sender.purchased -= split.purchased;
-    recipient.earned += split.earned;
-    recipient.purchased += split.purchased;
-    // The treasury state does not change: a transfer moves no liability.
+    const debits = planTransferDebits(amount, quote.feeMinor, sender.earned, sender.purchased);
+    sender.earned -= debits.amount.earned + debits.fee.earned;
+    sender.purchased -= debits.amount.purchased + debits.fee.purchased;
+    recipient.earned += debits.amount.earned;
+    recipient.purchased += debits.amount.purchased;
+    // The amount only moves between users; the fee is retired from
+    // circulation and realized as revenue, moving purchased backing to the
+    // revenue reserve so float still equals purchased outstanding.
+    this.state = applyTransferFeeToState(this.state, debits.fee.earned, debits.fee.purchased);
+    this.recordRevenue(quote.feeMinor);
+    return quote;
   }
 
   lockStake(userId: string, amount: bigint) {
@@ -212,7 +223,7 @@ class LedgerSim {
   }
 }
 
-test("purchased float, free bucket-preserving transfers, and purchases reconcile", () => {
+test("purchased float, fee-charging bucket-preserving transfers, and purchases reconcile", () => {
   const sim = new LedgerSim();
   sim.assertReconciled("genesis");
 
@@ -221,18 +232,44 @@ test("purchased float, free bucket-preserving transfers, and purchases reconcile
   assert.equal(sim.state.float, rwf(1_000));
   assert.equal(sim.state.purchasedOutstanding, rwf(1_000));
 
-  // P2P send is free: alice sends 300 to bob, no liability or float changes.
-  const before = sim.state;
-  sim.transfer("alice", "bob", nb(300));
-  assert.deepEqual(sim.state, before, "transfer must not change treasury state");
-  assert.deepEqual(sim.user("alice"), { earned: 0n, purchased: nb(700) });
+  // P2P send keeps the recipient whole; the sender pays the published 10 NB
+  // fee on top (300 NB sits in the 1–1,000 NB band).
+  const quote = sim.transfer("alice", "bob", nb(300));
+  assert.equal(quote.feeMinor, nb(10));
+  assert.equal(quote.totalDebitMinor, nb(310));
+  assert.deepEqual(sim.user("alice"), { earned: 0n, purchased: nb(690) });
   assert.deepEqual(sim.user("bob"), { earned: 0n, purchased: nb(300) });
-  sim.assertReconciled("after p2p transfer");
+  assert.equal(sim.state.purchasedOutstanding, nb(990), "10 NB fee retired from circulation");
+  assert.equal(sim.state.float, nb(990), "matching cash moved from float to revenue reserve");
+  assert.equal(sim.state.revenueReserve, nb(10));
+  assert.equal(sim.state.trailing30dRevenue, nb(10));
+  assert.equal(sim.state.totalFeesBurned, nb(10));
+  sim.assertReconciled("after p2p transfer with fee");
 
   // A second purchase by bob stacks on top of his received purchased bucket.
   sim.purchase("bob", 250n);
   assert.deepEqual(sim.user("bob"), { earned: 0n, purchased: nb(550) });
   sim.assertReconciled("after bob purchase");
+});
+
+test("transfer fees spend earned first, keep recipient amount whole, and reconcile", () => {
+  const sim = new LedgerSim(
+    emptyState({ trailing30dRevenue: rwf(1_000), revenueReserve: rwf(1_000) }),
+  );
+  sim.purchase("alice", 1_000n);
+  sim.earnAcrossDays("alice", nb(100));
+  sim.assertReconciled("before fee transfer");
+
+  const quote = sim.transfer("alice", "bob", nb(50));
+  assert.equal(quote.feeMinor, nb(10));
+  // Amount (50) and fee (10) both come from earned first: alice keeps 40 earned.
+  assert.deepEqual(sim.user("alice"), { earned: nb(40), purchased: nb(1_000) });
+  assert.deepEqual(sim.user("bob"), { earned: nb(50), purchased: 0n });
+  assert.equal(sim.state.earnedOutstanding, nb(90));
+  assert.equal(sim.state.purchasedOutstanding, nb(1_000));
+  assert.equal(sim.state.float, nb(1_000));
+  assert.equal(sim.state.trailing30dRevenue, rwf(1_000) + nb(10));
+  sim.assertReconciled("after mixed fee transfer");
 });
 
 test("earned issuance needs realized revenue coverage; reserve funding is not revenue", () => {
