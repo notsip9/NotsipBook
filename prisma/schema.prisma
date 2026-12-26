@@ -1807,12 +1807,83 @@ model NbAnchorManifest {
   algorithm   String         @default("sha256-merkle")
   status      NbAnchorStatus @default(PENDING)
   proofRef    String?        @map("proof_ref")
+  proofBase64 String?        @map("proof_base64")
+  proofCalendar String?      @map("proof_calendar")
   anchoredAt  DateTime?      @map("anchored_at")
   failureNote String?        @map("failure_note")
   createdAt   DateTime       @default(now()) @map("created_at")
 
   @@index([status])
   @@map("nb_anchor_manifests")
+}
+
+enum NbRedemptionStatus {
+  QUEUED
+  PENDING_PAYOUT
+  PAID
+  REJECTED
+}
+
+// A user's request to turn NotsipBooks into RWF. Cash payout rails are manual
+// in the pilot, so the request is the durable queue: debit + backing only move
+// once the backing bucket can cover the redemption, and an operator marks PAID
+// after sending the francs.
+model NbRedemptionRequest {
+  id                String             @id @default(uuid())
+  reference         String             @unique
+  userId            String             @map("user_id")
+  walletAccountId   String             @map("wallet_account_id")
+  amountMinor       BigInt             @map("amount_minor")
+  feeMinor          BigInt             @default(0) @map("fee_minor")
+  payoutRwf         BigInt             @map("payout_rwf")
+  earnedMinor       BigInt             @default(0) @map("earned_minor")
+  purchasedMinor    BigInt             @default(0) @map("purchased_minor")
+  status            NbRedemptionStatus @default(QUEUED)
+  payoutMethod      String?            @map("payout_method")
+  payoutDestination String?            @map("payout_destination")
+  externalReference String?            @map("external_reference")
+  note              String?
+  processedById     String?            @map("processed_by_id")
+  processedAt       DateTime?          @map("processed_at")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("nb_redemption_requests")
+}
+
+// Realized revenue is money the platform has actually earned (not merely
+// quoted). It drives trailing-30-day revenue and the earned-issuance cap.
+model NbRevenueEvent {
+  id          String   @id @default(uuid())
+  source      String
+  amountMinor BigInt   @map("amount_minor")
+  reference   String
+  metadata    Json     @default("{}")
+  realizedAt  DateTime @default(now()) @map("realized_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@unique([source, reference])
+  @@index([realizedAt])
+  @@index([source, realizedAt])
+  @@map("nb_revenue_events")
+}
+
+// Address book for P2P sends. Stores a handle, never a PIN or payment secret.
+model WalletContact {
+  id           String   @id @default(uuid())
+  ownerId      String   @map("owner_id")
+  label        String
+  addressType  String   @default("USERNAME") @map("address_type")
+  addressValue String   @map("address_value")
+  note         String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@unique([ownerId, addressValue])
+  @@index([ownerId, label])
+  @@map("wallet_contacts")
 }
 
 // ---------------------------------------------------------------------------

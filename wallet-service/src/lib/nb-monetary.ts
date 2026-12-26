@@ -265,27 +265,35 @@ export function issueEarned(
 }
 
 /** Someone pays francs in. Cash and liability move together, 1:1. */
+export function issuePurchasedMinor(
+  state: MonetaryState,
+  policy: MonetaryPolicy,
+  amountMinor: bigint,
+): { state: MonetaryState; event: LedgerEvent } {
+  assertPositive(amountMinor);
+  return {
+    state: {
+      ...state,
+      float: state.float + amountMinor,
+      purchasedOutstanding: state.purchasedOutstanding + amountMinor,
+    },
+    event: {
+      kind: "ISSUE_PURCHASED",
+      bucket: "PURCHASED",
+      amount: amountMinor,
+      at: new Date().toISOString(),
+    },
+  };
+}
+
+/** Whole-franc convenience wrapper around `issuePurchasedMinor`. */
 export function issuePurchased(
   state: MonetaryState,
   policy: MonetaryPolicy,
   amountRwf: bigint,
 ): { state: MonetaryState; event: LedgerEvent } {
   assertPositive(amountRwf);
-  const amount = wholeRwfToNb(amountRwf);
-
-  return {
-    state: {
-      ...state,
-      float: state.float + amount,
-      purchasedOutstanding: state.purchasedOutstanding + amount,
-    },
-    event: {
-      kind: "ISSUE_PURCHASED",
-      bucket: "PURCHASED",
-      amount,
-      at: new Date().toISOString(),
-    },
-  };
+  return issuePurchasedMinor(state, policy, wholeRwfToNb(amountRwf));
 }
 
 export interface RedemptionResult {
@@ -296,20 +304,41 @@ export interface RedemptionResult {
   /** Francs the user receives, net of the redemption fee. */
   payoutRwf?: bigint;
   feeRwf?: bigint;
+  /** Same amounts in minor units, so callers never round twice. */
+  payoutMinor?: bigint;
+  feeMinor?: bigint;
+}
+
+/** Fee on a redemption, rounded down to whole francs. */
+export function redemptionFeeMinor(amountMinor: bigint, policy: MonetaryPolicy): bigint {
+  assertNonNegative(amountMinor);
+  const raw = (amountMinor * BigInt(policy.redemptionFeeBps)) / 10_000n;
+  return (raw / NB_MINOR_PER_UNIT) * NB_MINOR_PER_UNIT;
 }
 
 /**
  * Redeem NB for francs. Purchased NB is paid from float, earned NB from the
  * revenue reserve. If a bucket is short we queue the request and change
  * nothing - a delayed payout is survivable, a broken peg is not.
+ *
+ * The redemption fee is retained as realized revenue backing:
+ *   - purchased: cash leaves float only for the payout; the fee is moved to
+ *     `revenueReserve`, so assets and liabilities both fall honestly.
+ *   - earned: cash leaves revenueReserve only for the payout; the fee stays
+ *     in the reserve automatically.
+ * Redemptions are whole NotsipBooks so francs always leave in whole units.
  */
 export function redeem(
   state: MonetaryState,
   policy: MonetaryPolicy,
   amount: bigint,
   bucket: NbBucket,
+  options?: { allowFractional?: boolean },
 ): RedemptionResult {
   assertPositive(amount);
+  if (!options?.allowFractional && amount % NB_MINOR_PER_UNIT !== 0n) {
+    throw new MonetaryError("INVALID_AMOUNT", "Redemption must be in whole notsipbooks.");
+  }
 
   const outstanding = bucket === "PURCHASED" ? state.purchasedOutstanding : state.earnedOutstanding;
   if (amount > outstanding) {
@@ -321,29 +350,32 @@ export function redeem(
     return { state, queued: true };
   }
 
-  const fee = (amount * BigInt(policy.redemptionFeeBps)) / 10_000n;
-  const payout = amount - fee;
+  const feeMinor = redemptionFeeMinor(amount, policy);
+  const payoutMinor = amount - feeMinor;
 
   const next: MonetaryState =
     bucket === "PURCHASED"
       ? {
           ...state,
           float: state.float - amount,
+          revenueReserve: state.revenueReserve + feeMinor,
           purchasedOutstanding: state.purchasedOutstanding - amount,
-          totalRedeemed: state.totalRedeemed + payout,
+          totalRedeemed: state.totalRedeemed + payoutMinor,
         }
       : {
           ...state,
-          revenueReserve: state.revenueReserve - amount,
+          revenueReserve: state.revenueReserve - payoutMinor,
           earnedOutstanding: state.earnedOutstanding - amount,
-          totalRedeemed: state.totalRedeemed + payout,
+          totalRedeemed: state.totalRedeemed + payoutMinor,
         };
 
   return {
     state: next,
     queued: false,
-    payoutRwf: nbToWholeRwf(payout),
-    feeRwf: nbToWholeRwf(fee),
+    payoutMinor,
+    feeMinor,
+    payoutRwf: nbToWholeRwf(payoutMinor),
+    feeRwf: nbToWholeRwf(feeMinor),
     event: {
       kind: "REDEEM",
       bucket,
@@ -351,6 +383,30 @@ export function redeem(
       at: new Date().toISOString(),
     },
   };
+}
+
+export interface BucketSplit {
+  earned: bigint;
+  purchased: bigint;
+}
+
+/**
+ * Split a spend across a wallet's two buckets. Earned NB is spent first so
+ * purchased float stays untouched for as long as possible.
+ */
+export function planBucketDebit(
+  amount: bigint,
+  earnedAvailable: bigint,
+  purchasedAvailable: bigint,
+): BucketSplit {
+  assertPositive(amount);
+  const earnedAvail = earnedAvailable > ZERO ? earnedAvailable : ZERO;
+  const purchasedAvail = purchasedAvailable > ZERO ? purchasedAvailable : ZERO;
+  if (earnedAvail + purchasedAvail < amount) {
+    throw new MonetaryError("INVALID_AMOUNT", "Insufficient notsipbook balance.");
+  }
+  const earned = amount <= earnedAvail ? amount : earnedAvail;
+  return { earned, purchased: amount - earned };
 }
 
 export interface SettlementResult {
@@ -488,21 +544,119 @@ export function solvency(state: MonetaryState, policy: MonetaryPolicy): Solvency
  * events into one root and anchor it with OpenTimestamps. Anyone can later
  * prove a balance existed at a point in time, for the price of nothing.
  */
-export function anchorRoot(entryHashes: readonly string[]): string {
+interface MerkleLevels {
+  root: string;
+  /** levels[0] are the hashed leaves; each next level is the parent level. */
+  levels: string[][];
+  /** For each level, which child position (LEFT/RIGHT) each node occupied. */
+  positions: Array<Array<"LEFT" | "RIGHT">>;
+}
+
+function merkleLevels(entryHashes: readonly string[]): MerkleLevels {
   if (entryHashes.length === 0) {
-    return createHash("sha256").update("empty").digest("hex");
+    return { root: anchorRoot(entryHashes), levels: [[anchorRoot(entryHashes)]], positions: [] };
   }
+
   let level = entryHashes.map((hash) => createHash("sha256").update(hash, "utf8").digest("hex"));
+  const levels: string[][] = [level];
+  const positions: Array<Array<"LEFT" | "RIGHT">> = [level.map((_, index) => (index % 2 === 0 ? "LEFT" : "RIGHT"))];
+
   while (level.length > 1) {
     const next: string[] = [];
+    const nextPositions: Array<"LEFT" | "RIGHT"> = [];
     for (let i = 0; i < level.length; i += 2) {
       const left = level[i] as string;
       const right = level[i + 1] ?? left;
       next.push(createHash("sha256").update(left + right, "utf8").digest("hex"));
+      nextPositions.push(i / 2 % 2 === 0 ? "LEFT" : "RIGHT");
     }
     level = next;
+    levels.push(level);
+    positions.push(nextPositions);
   }
-  return level[0] as string;
+
+  return { root: level[0] as string, levels, positions };
+}
+
+/**
+ * Canonical leaf digest for one earning event. `anchorDay` hashes every day's
+ * events with this exact rule, and inclusion proofs rebuild the same leaves.
+ */
+export function earningEventLeaf(event: {
+  id: string;
+  userId: string;
+  source: string;
+  amountGrantedMinor: bigint;
+  createdAt: Date;
+}): string {
+  return createHash("sha256")
+    .update(
+      `${event.id}:${event.userId}:${event.source}:${event.amountGrantedMinor}:${event.createdAt.toISOString()}`,
+    )
+    .digest("hex");
+}
+
+export function anchorRoot(entryHashes: readonly string[]): string {
+  if (entryHashes.length === 0) {
+    return createHash("sha256").update("empty").digest("hex");
+  }
+  return merkleLevels(entryHashes).root;
+}
+
+export interface MerkleProofSibling {
+  hash: string;
+  position: "LEFT" | "RIGHT";
+}
+
+export interface MerkleProof {
+  algorithm: "sha256-merkle";
+  index: number;
+  leaf: string;
+  leafHash: string;
+  root: string;
+  siblings: MerkleProofSibling[];
+}
+
+/** Build an inclusion proof for one entry hash in a day's Merkle tree. */
+export function merkleProof(entryHashes: readonly string[], index: number): MerkleProof {
+  if (!Number.isInteger(index) || index < 0 || index >= entryHashes.length) {
+    throw new MonetaryError("INVALID_AMOUNT", "Merkle proof index is out of range.");
+  }
+  const tree = merkleLevels(entryHashes);
+  const siblings: MerkleProofSibling[] = [];
+
+  let currentIndex = index;
+  for (let levelIndex = 0; levelIndex < tree.levels.length - 1; levelIndex += 1) {
+    const level = tree.levels[levelIndex] as string[];
+    const siblingIndex = currentIndex % 2 === 0 ? currentIndex + 1 : currentIndex - 1;
+    const siblingHash = level[siblingIndex] ?? level[currentIndex]!;
+    siblings.push({
+      hash: siblingHash,
+      position: currentIndex % 2 === 0 ? "RIGHT" : "LEFT",
+    });
+    currentIndex = Math.floor(currentIndex / 2);
+  }
+
+  return {
+    algorithm: "sha256-merkle",
+    index,
+    leaf: entryHashes[index] as string,
+    leafHash: tree.levels[0]![index] as string,
+    root: tree.root,
+    siblings,
+  };
+}
+
+/** Recompute a root from a leaf and its inclusion proof. */
+export function verifyMerkleProof(proof: MerkleProof): boolean {
+  let current = createHash("sha256").update(proof.leaf, "utf8").digest("hex");
+  for (const sibling of proof.siblings) {
+    current =
+      sibling.position === "RIGHT"
+        ? createHash("sha256").update(current + sibling.hash, "utf8").digest("hex")
+        : createHash("sha256").update(sibling.hash + current, "utf8").digest("hex");
+  }
+  return current === proof.root;
 }
 
 export interface AnchorManifest {

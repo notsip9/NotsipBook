@@ -7,6 +7,7 @@ import { processMediaObject } from "../../backend/src/lib/media-processing";
 import { cleanupOwnedMediaReferences } from "../../backend/src/lib/media-cleanup";
 import { refreshCreatorRollup } from "../../backend/src/lib/creator-rollups";
 import { queueNames, enqueueMediaProcessingJob, enqueueWalletOutboxJob } from "../../backend/src/lib/queues";
+import { runDailyAnchor } from "../../wallet-service/src/lib/nb-anchors";
 import { ensureRedisConnection, getRedisCommandClient, isRedisConfigured, closeRedisConnections } from "../../backend/src/lib/redis";
 import { publishRealtimeRoomEvent } from "../../backend/src/lib/realtime-events";
 import { materializeWalletTransferMessage } from "../../backend/src/lib/wallet-materializer";
@@ -483,11 +484,24 @@ async function start() {
     concurrency: env.GENERAL_JOB_CONCURRENCY,
   });
 
+  const nbAnchorWorker = new Worker(
+    queueNames.nbAnchor,
+    async (job) => {
+      const data = (job.data ?? {}) as { date?: string };
+      await runDailyAnchor(prisma, data.date ? new Date(data.date) : undefined);
+    },
+    {
+      connection,
+      concurrency: 1,
+    },
+  );
+
   await startSweepRuntime("queue", [
     mediaWorker,
     notificationWorker,
     feedRollupWorker,
     walletOutboxWorker,
+    nbAnchorWorker,
   ]);
 }
 

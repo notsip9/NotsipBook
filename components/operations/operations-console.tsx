@@ -10,6 +10,7 @@ import {
   FileClock,
   HandCoins,
   Headphones,
+  Landmark,
   LayoutDashboard,
   Loader2,
   Menu,
@@ -34,6 +35,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { cn } from "@/lib/utils";
 import { AgentsPanel, UsersPanel } from "./operations-management";
 import { CashOperationsPanel, CommissionsPanel, TransactionsPanel } from "./operations-money";
+import { NbTreasuryPanel } from "./operations-nb";
 import { OperationsOverview } from "./operations-overview";
 import { AuditPanel, HealthAnalyticsPanel } from "./operations-oversight";
 import { ModerationPanel, SupportPanel, VerificationReviewPanel } from "./operations-trust";
@@ -54,11 +56,30 @@ type NavigationItem = {
   icon: typeof LayoutDashboard;
   permission?: string;
   permissions?: string[];
+  matchAny?: boolean;
 };
 
 const navigation: NavigationItem[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard, permission: "operations.dashboard.view" },
-  { id: "cash", label: "Cash operations", icon: Banknote, permissions: ["operations.wallet.cash_in", "operations.wallet.cash_out"] },
+  {
+    id: "cash",
+    label: "Cash operations",
+    icon: Banknote,
+    permissions: ["operations.wallet.cash_in", "operations.wallet.cash_out"],
+    matchAny: true,
+  },
+  {
+    id: "nb-treasury",
+    label: "NB treasury",
+    icon: Landmark,
+    permissions: [
+      "operations.wallet.view",
+      "operations.wallet.cash_out",
+      "operations.platform.manage",
+      "operations.moderation.manage",
+    ],
+    matchAny: true,
+  },
   { id: "transactions", label: "Transactions", icon: ReceiptText, permission: "operations.transactions.view" },
   { id: "users", label: "Users", icon: Users, permission: "operations.users.view" },
   { id: "agents", label: "Agents", icon: HandCoins, permission: "operations.agents.view" },
@@ -101,7 +122,7 @@ function itemAllowed(item: NavigationItem, access: OperationsAccess) {
     return access.permissions.includes(item.permission);
   }
   if (item.permissions) {
-    return item.id === "cash"
+    return item.matchAny
       ? item.permissions.some((permission) => access.permissions.includes(permission))
       : item.permissions.every((permission) => access.permissions.includes(permission));
   }
@@ -277,6 +298,7 @@ export function OperationsConsole({ kind }: { kind: ConsoleKind }) {
               }}
             />
           ) : null}
+          {resolvedActiveView === "nb-treasury" ? <NbTreasuryPanel access={access} /> : null}
           {resolvedActiveView === "transactions" ? (
             <TransactionsPanel access={access} refreshKey={operationRefreshKey} />
           ) : null}

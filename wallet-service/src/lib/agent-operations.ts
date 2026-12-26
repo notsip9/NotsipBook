@@ -12,6 +12,11 @@ import {
 import { randomUUID } from "node:crypto";
 import { badRequest, conflict, notFound } from "../../../backend/src/lib/errors";
 import { writeAuditLog } from "../../../backend/src/lib/audit-log";
+import {
+  cashOutToAgentInTx,
+  issuePurchasedForOperation,
+  notsipToMinor,
+} from "./nb-treasury";
 
 const MIN_OPERATION_AMOUNT = new Prisma.Decimal("0.01");
 const MAX_OPERATION_AMOUNT = new Prisma.Decimal("9999999999999999.99");
@@ -344,194 +349,168 @@ export async function createAgentCashOperation(
   const commissionNotsip = calculateCommissionAmount(amountNotsip, commissionBps);
   const type = input.type === "CASH_IN" ? WalletOperationType.CASH_IN : WalletOperationType.CASH_OUT;
   const reference = operationReference(input.type === "CASH_IN" ? "NBCI" : "NBCO");
+  const amountMinor = notsipToMinor(amountNotsip);
 
   let result;
   try {
     result = await prisma.$transaction(async (tx) => {
       const customerWallet = await tx.walletAccount.upsert({
-      where: { userId: customer.id },
-      update: {},
-      create: { userId: customer.id },
-    });
-    const liquidityAccount = await tx.agentLiquidityAccount.upsert({
-      where: { agentId: agent.id },
-      update: {},
-      create: { agentId: agent.id },
-    });
-
-    let customerDirection: WalletLedgerDirection;
-    let customerEntryType: "EXTERNAL_DEPOSIT" | "EXTERNAL_WITHDRAWAL";
-
-    if (type === WalletOperationType.CASH_IN) {
-      const updatedLiquidity = await tx.agentLiquidityAccount.updateMany({
-        where: {
-          id: liquidityAccount.id,
-          floatBalanceNotsip: {
-            gte: amountNotsip,
-          },
-        },
+        where: { userId: customer.id },
+        update: {},
+        create: { userId: customer.id },
+      });
+      const liquidityAccount = await tx.agentLiquidityAccount.upsert({
+        where: { agentId: agent.id },
+        update: {},
+        create: { agentId: agent.id },
+      });
+      const operation = await tx.walletOperation.create({
         data: {
-          floatBalanceNotsip: {
-            decrement: amountNotsip,
-          },
-          cashBalanceRwf: {
-            increment: cashAmountRwf,
+          reference,
+          type,
+          agentId: agent.id,
+          customerId: customer.id,
+          customerWalletId: customerWallet.id,
+          initiatedById: input.initiatedById,
+          clientRequestId: input.clientRequestId,
+          amountNotsip,
+          cashAmountRwf,
+          commissionNotsip,
+          externalReference: input.externalReference?.trim() || null,
+          note: input.note?.trim() || null,
+          metadata: {
+            agentCode: agent.agentCode,
+            commissionBps,
           },
         },
       });
-      if (updatedLiquidity.count !== 1) {
-        throw badRequest("The agent does not have enough float for this deposit.");
+
+      if (type === WalletOperationType.CASH_IN) {
+        const updatedLiquidity = await tx.agentLiquidityAccount.updateMany({
+          where: {
+            id: liquidityAccount.id,
+            floatBalanceNotsip: {
+              gte: amountNotsip,
+            },
+          },
+          data: {
+            floatBalanceNotsip: {
+              decrement: amountNotsip,
+            },
+            cashBalanceRwf: {
+              increment: cashAmountRwf,
+            },
+          },
+        });
+        if (updatedLiquidity.count !== 1) {
+          throw badRequest("The agent does not have enough float for this deposit.");
+        }
+
+        // Customer buys NB with cash. This is a real purchase issuance backed
+        // 1:1 by treasury float and goes into the customer's PURCHASED bucket.
+        await issuePurchasedForOperation(tx, {
+          userId: customer.id,
+          amountMinor,
+          operationId: operation.id,
+          metadata: {
+            reference,
+            agentId: agent.id,
+            agentCode: agent.agentCode,
+            cashAmountRwf: cashAmountRwf.toFixed(2),
+          },
+        });
+      } else {
+        // Customer sells NB for cash at the agent. Earned is debited first,
+        // then purchased, and the matching backing bucket falls with it.
+        await cashOutToAgentInTx(tx, {
+          userId: customer.id,
+          amountMinor,
+          operationId: operation.id,
+        });
+
+        const updatedLiquidity = await tx.agentLiquidityAccount.updateMany({
+          where: {
+            id: liquidityAccount.id,
+            cashBalanceRwf: {
+              gte: cashAmountRwf,
+            },
+          },
+          data: {
+            floatBalanceNotsip: {
+              increment: amountNotsip,
+            },
+            cashBalanceRwf: {
+              decrement: cashAmountRwf,
+            },
+          },
+        });
+        if (updatedLiquidity.count !== 1) {
+          throw badRequest("The agent does not have enough cash for this withdrawal.");
+        }
       }
 
-      await tx.walletAccount.update({
-        where: { id: customerWallet.id },
-        data: {
-          balanceNotsip: {
-            increment: amountNotsip,
+      const [nextCustomerWallet, nextLiquidityAccount] = await Promise.all([
+        tx.walletAccount.findUniqueOrThrow({ where: { id: customerWallet.id } }),
+        tx.agentLiquidityAccount.findUniqueOrThrow({ where: { id: liquidityAccount.id } }),
+      ]);
+
+      await tx.agentLiquidityEntry.createMany({
+        data: [
+          {
+            agentId: agent.id,
+            operationId: operation.id,
+            balanceType: "FLOAT_NOTSIP",
+            direction:
+              type === WalletOperationType.CASH_IN
+                ? WalletLedgerDirection.DEBIT
+                : WalletLedgerDirection.CREDIT,
+            entryType: type,
+            amount: amountNotsip,
+            balanceAfter: nextLiquidityAccount.floatBalanceNotsip,
+            metadata: { reference, customerId: customer.id },
           },
-        },
+          {
+            agentId: agent.id,
+            operationId: operation.id,
+            balanceType: "CASH_RWF",
+            direction:
+              type === WalletOperationType.CASH_IN
+                ? WalletLedgerDirection.CREDIT
+                : WalletLedgerDirection.DEBIT,
+            entryType: type,
+            amount: cashAmountRwf,
+            balanceAfter: nextLiquidityAccount.cashBalanceRwf,
+            metadata: { reference, customerId: customer.id },
+          },
+        ],
       });
-      customerDirection = WalletLedgerDirection.CREDIT;
-      customerEntryType = "EXTERNAL_DEPOSIT";
-    } else {
-      const debitedCustomer = await tx.walletAccount.updateMany({
-        where: {
-          id: customerWallet.id,
-          balanceNotsip: {
-            gte: amountNotsip,
+      if (commissionNotsip.gt(0)) {
+        await tx.agentCommissionEntry.create({
+          data: {
+            agentId: agent.id,
+            operationId: operation.id,
+            amountNotsip: commissionNotsip,
+            metadata: {
+              reference,
+              basisPoints: commissionBps,
+            },
           },
-        },
-        data: {
-          balanceNotsip: {
-            decrement: amountNotsip,
-          },
-        },
-      });
-      if (debitedCustomer.count !== 1) {
-        throw badRequest("The customer does not have enough NotsipBooks for this withdrawal.");
+        });
       }
-
-      const updatedLiquidity = await tx.agentLiquidityAccount.updateMany({
-        where: {
-          id: liquidityAccount.id,
-          cashBalanceRwf: {
-            gte: cashAmountRwf,
-          },
-        },
-        data: {
-          floatBalanceNotsip: {
-            increment: amountNotsip,
-          },
-          cashBalanceRwf: {
-            decrement: cashAmountRwf,
-          },
-        },
-      });
-      if (updatedLiquidity.count !== 1) {
-        throw badRequest("The agent does not have enough cash for this withdrawal.");
-      }
-      customerDirection = WalletLedgerDirection.DEBIT;
-      customerEntryType = "EXTERNAL_WITHDRAWAL";
-    }
-
-    const [nextCustomerWallet, nextLiquidityAccount] = await Promise.all([
-      tx.walletAccount.findUniqueOrThrow({ where: { id: customerWallet.id } }),
-      tx.agentLiquidityAccount.findUniqueOrThrow({ where: { id: liquidityAccount.id } }),
-    ]);
-    const operation = await tx.walletOperation.create({
-      data: {
-        reference,
-        type,
-        agentId: agent.id,
-        customerId: customer.id,
-        customerWalletId: customerWallet.id,
-        initiatedById: input.initiatedById,
-        clientRequestId: input.clientRequestId,
-        amountNotsip,
-        cashAmountRwf,
-        commissionNotsip,
-        externalReference: input.externalReference?.trim() || null,
-        note: input.note?.trim() || null,
-        metadata: {
-          agentCode: agent.agentCode,
-          commissionBps,
-        },
-      },
-    });
-
-    await tx.walletLedgerEntry.create({
-      data: {
-        walletAccountId: customerWallet.id,
-        operationId: operation.id,
-        direction: customerDirection,
-        entryType: customerEntryType,
-        amountNotsip,
-        balanceAfter: nextCustomerWallet.balanceNotsip,
+      await writeAuditLog(tx, {
+        actorId: input.initiatedById,
+        targetUserId: customer.id,
+        action: `wallet.agent.${input.type.toLowerCase()}.completed`,
+        entityType: "wallet_operation",
+        entityId: operation.id,
         metadata: {
           reference,
           agentId: agent.id,
-          agentCode: agent.agentCode,
+          amountNotsip: amountNotsip.toFixed(2),
           cashAmountRwf: cashAmountRwf.toFixed(2),
-        },
-      },
-    });
-    await tx.agentLiquidityEntry.createMany({
-      data: [
-        {
-          agentId: agent.id,
-          operationId: operation.id,
-          balanceType: "FLOAT_NOTSIP",
-          direction:
-            type === WalletOperationType.CASH_IN
-              ? WalletLedgerDirection.DEBIT
-              : WalletLedgerDirection.CREDIT,
-          entryType: type,
-          amount: amountNotsip,
-          balanceAfter: nextLiquidityAccount.floatBalanceNotsip,
-          metadata: { reference, customerId: customer.id },
-        },
-        {
-          agentId: agent.id,
-          operationId: operation.id,
-          balanceType: "CASH_RWF",
-          direction:
-            type === WalletOperationType.CASH_IN
-              ? WalletLedgerDirection.CREDIT
-              : WalletLedgerDirection.DEBIT,
-          entryType: type,
-          amount: cashAmountRwf,
-          balanceAfter: nextLiquidityAccount.cashBalanceRwf,
-          metadata: { reference, customerId: customer.id },
-        },
-      ],
-    });
-    if (commissionNotsip.gt(0)) {
-      await tx.agentCommissionEntry.create({
-        data: {
-          agentId: agent.id,
-          operationId: operation.id,
-          amountNotsip: commissionNotsip,
-          metadata: {
-            reference,
-            basisPoints: commissionBps,
-          },
+          commissionNotsip: commissionNotsip.toFixed(2),
         },
       });
-    }
-    await writeAuditLog(tx, {
-      actorId: input.initiatedById,
-      targetUserId: customer.id,
-      action: `wallet.agent.${input.type.toLowerCase()}.completed`,
-      entityType: "wallet_operation",
-      entityId: operation.id,
-      metadata: {
-        reference,
-        agentId: agent.id,
-        amountNotsip: amountNotsip.toFixed(2),
-        cashAmountRwf: cashAmountRwf.toFixed(2),
-        commissionNotsip: commissionNotsip.toFixed(2),
-      },
-    });
 
       return {
         operation,
@@ -790,79 +769,6 @@ export async function reverseAgentCashOperation(
       throw badRequest("The agent liquidity account is unavailable.");
     }
 
-    let customerDirection: WalletLedgerDirection;
-    if (existing.type === WalletOperationType.CASH_IN) {
-      const customerDebit = await tx.walletAccount.updateMany({
-        where: {
-          id: customerWalletId,
-          balanceNotsip: {
-            gte: existing.amountNotsip,
-          },
-        },
-        data: {
-          balanceNotsip: {
-            decrement: existing.amountNotsip,
-          },
-        },
-      });
-      if (customerDebit.count !== 1) {
-        throw badRequest("The customer balance is too low to reverse this deposit.");
-      }
-      const liquidityUpdate = await tx.agentLiquidityAccount.updateMany({
-        where: {
-          id: liquidity.id,
-          cashBalanceRwf: {
-            gte: existing.cashAmountRwf,
-          },
-        },
-        data: {
-          floatBalanceNotsip: {
-            increment: existing.amountNotsip,
-          },
-          cashBalanceRwf: {
-            decrement: existing.cashAmountRwf,
-          },
-        },
-      });
-      if (liquidityUpdate.count !== 1) {
-        throw badRequest("The agent cash balance is too low to reverse this deposit.");
-      }
-      customerDirection = WalletLedgerDirection.DEBIT;
-    } else {
-      const liquidityUpdate = await tx.agentLiquidityAccount.updateMany({
-        where: {
-          id: liquidity.id,
-          floatBalanceNotsip: {
-            gte: existing.amountNotsip,
-          },
-        },
-        data: {
-          floatBalanceNotsip: {
-            decrement: existing.amountNotsip,
-          },
-          cashBalanceRwf: {
-            increment: existing.cashAmountRwf,
-          },
-        },
-      });
-      if (liquidityUpdate.count !== 1) {
-        throw badRequest("The agent float is too low to reverse this withdrawal.");
-      }
-      await tx.walletAccount.update({
-        where: { id: customerWalletId },
-        data: {
-          balanceNotsip: {
-            increment: existing.amountNotsip,
-          },
-        },
-      });
-      customerDirection = WalletLedgerDirection.CREDIT;
-    }
-
-    const [nextCustomerWallet, nextLiquidity] = await Promise.all([
-      tx.walletAccount.findUniqueOrThrow({ where: { id: customerWalletId } }),
-      tx.agentLiquidityAccount.findUniqueOrThrow({ where: { id: liquidity.id } }),
-    ]);
     const reversal = await tx.walletOperation.create({
       data: {
         reference: operationReference("NBR"),
@@ -882,20 +788,72 @@ export async function reverseAgentCashOperation(
         },
       },
     });
-    await tx.walletLedgerEntry.create({
-      data: {
-        walletAccountId: customerWalletId,
+    const amountMinor = notsipToMinor(existing.amountNotsip);
+
+    if (existing.type === WalletOperationType.CASH_IN) {
+      // Undo a customer purchase: customer returns NB and takes cash back.
+      await cashOutToAgentInTx(tx, {
+        userId: customerId,
+        amountMinor,
         operationId: reversal.id,
-        direction: customerDirection,
-        entryType: "REVERSAL",
-        amountNotsip: existing.amountNotsip,
-        balanceAfter: nextCustomerWallet.balanceNotsip,
-        metadata: {
-          reference: reversal.reference,
-          originalReference: existing.reference,
+        allowFractional: true,
+      });
+      const liquidityUpdate = await tx.agentLiquidityAccount.updateMany({
+        where: {
+          id: liquidity.id,
+          cashBalanceRwf: {
+            gte: existing.cashAmountRwf,
+          },
         },
-      },
-    });
+        data: {
+          floatBalanceNotsip: {
+            increment: existing.amountNotsip,
+          },
+          cashBalanceRwf: {
+            decrement: existing.cashAmountRwf,
+          },
+        },
+      });
+      if (liquidityUpdate.count !== 1) {
+        throw badRequest("The agent cash balance is too low to reverse this deposit.");
+      }
+    } else {
+      // Undo a customer cash-out: customer returns cash and receives NB back.
+      await issuePurchasedForOperation(tx, {
+        userId: customerId,
+        amountMinor,
+        operationId: reversal.id,
+        metadata: {
+          kind: "AGENT_REVERSAL",
+          originalReference: existing.reference,
+          reversalReference: reversal.reference,
+        },
+      });
+      const liquidityUpdate = await tx.agentLiquidityAccount.updateMany({
+        where: {
+          id: liquidity.id,
+          floatBalanceNotsip: {
+            gte: existing.amountNotsip,
+          },
+        },
+        data: {
+          floatBalanceNotsip: {
+            decrement: existing.amountNotsip,
+          },
+          cashBalanceRwf: {
+            increment: existing.cashAmountRwf,
+          },
+        },
+      });
+      if (liquidityUpdate.count !== 1) {
+        throw badRequest("The agent float is too low to reverse this withdrawal.");
+      }
+    }
+
+    const [nextCustomerWallet, nextLiquidity] = await Promise.all([
+      tx.walletAccount.findUniqueOrThrow({ where: { id: customerWalletId } }),
+      tx.agentLiquidityAccount.findUniqueOrThrow({ where: { id: liquidity.id } }),
+    ]);
     await tx.agentLiquidityEntry.createMany({
       data: [
         {

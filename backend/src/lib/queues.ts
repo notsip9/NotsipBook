@@ -7,6 +7,7 @@ export const queueNames = {
   notifications: `${env.QUEUE_PREFIX}-notifications`,
   feedRollups: `${env.QUEUE_PREFIX}-feed-rollups`,
   walletOutbox: `${env.QUEUE_PREFIX}-wallet-outbox`,
+  nbAnchor: `${env.QUEUE_PREFIX}-nb-anchor`,
 } as const;
 
 type QueueName = (typeof queueNames)[keyof typeof queueNames];
@@ -95,6 +96,11 @@ export async function enqueueFeedRollupJob(userId: string) {
 
 export async function enqueueWalletOutboxJob(eventId: string) {
   return enqueue(queueNames.walletOutbox, "wallet.outbox", { eventId }, { jobId: `wallet-outbox-${eventId}` });
+}
+
+export async function enqueueNbAnchorJob(input: { date?: string; manifestId?: string } = {}) {
+  const jobKey = input.manifestId ?? input.date ?? new Date().toISOString().slice(0, 10);
+  return enqueue(queueNames.nbAnchor, "nb.anchor", input, { jobId: `nb-anchor-${jobKey}` });
 }
 
 export async function closeQueues() {

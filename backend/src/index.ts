@@ -2,6 +2,8 @@ import "./instrumentation";
 import * as Sentry from "@sentry/node";
 import { buildApp } from "./app";
 import { env } from "./lib/env";
+import { prisma } from "./lib/prisma";
+import { startNbAnchorScheduler } from "./lib/nb-anchor-scheduler";
 
 async function start() {
   console.log("[railway-startup] entering buildApp");
@@ -11,6 +13,8 @@ async function start() {
     host: env.API_HOST,
     port: Number(process.env.PORT ?? env.API_PORT),
   });
+  startNbAnchorScheduler(prisma);
+  console.log("[railway-startup] NB anchor scheduler started");
 }
 
 start().catch((error) => {

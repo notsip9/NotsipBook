@@ -15,12 +15,15 @@ import {
   issuePurchased,
   lockStake,
   maxEarnedOutstanding,
+  merkleProof,
   nbToWholeRwf,
+  planBucketDebit,
   redeem,
   releaseStake,
   settleMerchantPayment,
   slashStake,
   solvency,
+  verifyMerkleProof,
   wholeRwfToNb,
   type MonetaryState,
   type MonetaryPolicy,
@@ -71,7 +74,10 @@ test("purchased NB redeems from float and charges the redemption fee", () => {
   assert.equal(result.queued, false);
   assert.equal(result.feeRwf, 5n, "50 bps of 1000");
   assert.equal(result.payoutRwf, 995n);
-  assert.equal(result.state.float, 0n);
+  assert.equal(result.feeMinor, nb(5));
+  assert.equal(result.payoutMinor, nb(995));
+  assert.equal(result.state.float, 0n, "float pays only the 995 cash payout");
+  assert.equal(result.state.revenueReserve, nb(5), "retained fee backs earned NB");
   assert.equal(result.state.purchasedOutstanding, 0n);
 });
 
@@ -107,16 +113,34 @@ test("per-user and daily caps both bind", () => {
 
 test("earned NB redeems from the revenue reserve, not from customer float", () => {
   const state = emptyState({
-    trailing30dRevenue: wholeRwfToNb(1_000n),
-    earnedOutstanding: nb(100),
-    revenueReserve: nb(100),
+    trailing30dRevenue: wholeRwfToNb(2_000n),
+    earnedOutstanding: nb(1_000),
+    revenueReserve: nb(1_000),
     float: nb(50),
   });
 
-  const result = redeem(state, PILOT_POLICY, nb(100), "EARNED");
+  const result = redeem(state, PILOT_POLICY, nb(1_000), "EARNED");
   assert.equal(result.queued, false);
-  assert.equal(result.state.revenueReserve, 0n);
+  assert.equal(result.state.revenueReserve, nb(5), "995 of reserve leaves as payout, 5 fee stays");
   assert.equal(result.state.float, nb(50), "customer float untouched");
+  assert.equal(result.state.earnedOutstanding, 0n);
+});
+
+test("redemptions are whole notsipbooks and fees round down to whole francs", () => {
+  const state = emptyState({ purchasedOutstanding: nb(3), float: nb(3) });
+  const result = redeem(state, PILOT_POLICY, nb(3), "PURCHASED");
+
+  assert.equal(result.queued, false);
+  assert.equal(result.feeMinor, 0n, "0.5% of 3 RWF is 0.015 RWF, rounded down to 0");
+  assert.equal(result.payoutRwf, 3n);
+  assert.throws(() => redeem(state, PILOT_POLICY, 150n, "PURCHASED"), /whole notsipbooks/);
+});
+
+test("a spend splits earned first and purchased second", () => {
+  assert.deepEqual(planBucketDebit(nb(100), nb(40), nb(80)), { earned: nb(40), purchased: nb(60) });
+  assert.deepEqual(planBucketDebit(nb(30), nb(40), nb(80)), { earned: nb(30), purchased: 0n });
+  assert.deepEqual(planBucketDebit(nb(100), 0n, nb(180)), { earned: 0n, purchased: nb(100) });
+  assert.throws(() => planBucketDebit(nb(100), nb(20), nb(70)), /Insufficient notsipbook balance/);
 });
 
 test("a thin reserve queues the payout instead of breaking the peg", () => {
@@ -178,6 +202,22 @@ test("the anchor root is deterministic and order-sensitive", () => {
   const manifest = anchorManifest(["a", "b", "c"], "2026-12-13");
   assert.deepEqual(Object.keys(manifest).sort(), ["algorithm", "count", "date", "root"]);
   assert.equal(manifest.count, 3);
+});
+
+test("every leaf has a verifiable inclusion proof", () => {
+  const leaves = ["alpha", "beta", "gamma", "delta", "epsilon"];
+  const root = anchorRoot(leaves);
+
+  for (let index = 0; index < leaves.length; index += 1) {
+    const proof = merkleProof(leaves, index);
+    assert.equal(proof.root, root);
+    assert.equal(verifyMerkleProof(proof), true, `proof for leaf ${index}`);
+    assert.equal(proof.siblings.length, 3, "5 leaves => depth 3");
+  }
+
+  const tampered = merkleProof(leaves, 2);
+  tampered.leaf = "tampered";
+  assert.equal(verifyMerkleProof(tampered), false);
 });
 
 test("a thousand rewards can never push liability past the revenue cap", () => {

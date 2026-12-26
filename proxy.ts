@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/register", "/welcome", "/manual", "/p", "/r", "/u"];
+const PUBLIC_PATHS = ["/login", "/register", "/welcome", "/manual", "/p", "/r", "/u", "/solvency"];
 
 function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));

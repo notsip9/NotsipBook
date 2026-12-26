@@ -1,40 +1,42 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
-import { randomUUID } from "node:crypto";
 import { badRequest, forbidden, notFound } from "../../../backend/src/lib/errors";
 import { enqueueWalletOutboxJob } from "../../../backend/src/lib/queues";
 import { hashPassword, verifyPassword } from "../../../backend/src/lib/security";
 import { hasBlockBetween } from "../../../backend/src/lib/social";
 import { materializeWalletTransferMessage } from "../../../backend/src/lib/wallet-materializer";
-import { writeAuditLog } from "../../../backend/src/lib/audit-log";
-import { env } from "../../../backend/src/lib/env";
+import { formatNb } from "./nb-monetary";
+import { normalizeWalletAddress } from "./wallet-contacts";
+import {
+  creditPurchasedCash,
+  notsipToMinor,
+  transferInternal,
+  walletBuckets,
+  type WalletBuckets,
+} from "./nb-treasury";
 
 const ZERO_DECIMAL = new Prisma.Decimal("0.00");
-const DEVELOPMENT_STARTER_BALANCE = new Prisma.Decimal("1000.00");
 const MIN_TRANSFER_AMOUNT = new Prisma.Decimal("0.01");
 const MAX_TRANSFER_AMOUNT = new Prisma.Decimal("9999999999999999.99");
 const TRANSFER_PIN_PATTERN = /^\d{6}$/;
-const PLATFORM_FEE_BPS = 10; // 0.1%
 
 type PrismaLike = PrismaClient | Prisma.TransactionClient;
 
-function decimal(value: Prisma.Decimal | string | number) {
-  if (value instanceof Prisma.Decimal) {
-    return value;
-  }
-
-  return new Prisma.Decimal(value);
-}
-
-function buildWalletSummary(wallet: {
-  id: string;
-  balanceNotsip: Prisma.Decimal;
-  transferPinHash: string | null;
-  transferPinSetAt: Date | null;
-}) {
+function buildWalletSummary(
+  wallet: {
+    id: string;
+    balanceNotsip: Prisma.Decimal;
+    transferPinHash: string | null;
+    transferPinSetAt: Date | null;
+  },
+  buckets?: WalletBuckets,
+) {
+  const balance = buckets ? new Prisma.Decimal(buckets.total.toString()).div(100) : wallet.balanceNotsip;
   return {
     id: wallet.id,
-    balanceNotsip: wallet.balanceNotsip.toFixed(2),
-    balanceNotsipText: wallet.balanceNotsip.toFixed(2),
+    balanceNotsip: balance.toFixed(2),
+    balanceNotsipText: balance.toFixed(2),
+    earnedNotsip: buckets ? formatNb(buckets.earned) : undefined,
+    purchasedNotsip: buckets ? formatNb(buckets.purchased) : undefined,
     transferPinConfigured: Boolean(wallet.transferPinHash),
     transferPinSetAt: wallet.transferPinSetAt,
   };
@@ -75,13 +77,14 @@ export async function ensureWalletAccount(prisma: PrismaLike, userId: string) {
     update: {},
     create: {
       userId,
-      balanceNotsip: process.env.NODE_ENV === "production" ? ZERO_DECIMAL : DEVELOPMENT_STARTER_BALANCE,
+      balanceNotsip: ZERO_DECIMAL,
     },
   });
 }
 
 export async function getWalletSummary(prisma: PrismaClient, userId: string) {
   const wallet = await ensureWalletAccount(prisma, userId);
+  const buckets = await walletBuckets(prisma, userId);
   const recentTransfers = await prisma.walletTransfer.findMany({
     where: {
       OR: [{ senderId: userId }, { recipientId: userId }],
@@ -107,7 +110,7 @@ export async function getWalletSummary(prisma: PrismaClient, userId: string) {
   });
 
   return {
-    wallet: buildWalletSummary(wallet),
+    wallet: buildWalletSummary(wallet, buckets),
     recentTransfers: recentTransfers.map((transfer) => ({
       id: transfer.id,
       reference: transfer.reference,
@@ -168,9 +171,10 @@ export async function setWalletTransferPin(
       transferPinSetAt: new Date(),
     },
   });
+  const buckets = await walletBuckets(prisma, input.userId);
 
   return {
-    wallet: buildWalletSummary(updatedWallet),
+    wallet: buildWalletSummary(updatedWallet, buckets),
   };
 }
 
@@ -196,6 +200,11 @@ export async function unlockWalletSummary(
   return getWalletSummary(prisma, input.userId);
 }
 
+/**
+ * Chat transfer. Money moves through the unified NB ledger
+ * (`transferInternal`, bucket-preserving, with no fee) instead of mutating
+ * `WalletAccount.balanceNotsip` directly.
+ */
 export async function createChatWalletTransfer(
   prisma: PrismaClient,
   input: {
@@ -208,6 +217,8 @@ export async function createChatWalletTransfer(
 ) {
   assertTransferPinFormat(input.pin);
   const amount = parseTransferAmount(input.amount);
+  const amountMinor = notsipToMinor(amount);
+
   const chat = await prisma.chat.findFirst({
     where: {
       id: input.chatId,
@@ -250,7 +261,6 @@ export async function createChatWalletTransfer(
   }
 
   const senderWallet = await ensureWalletAccount(prisma, input.senderId);
-  const recipientWallet = await ensureWalletAccount(prisma, recipientMember.userId);
 
   if (!senderWallet.transferPinHash) {
     throw badRequest("Create your 6-digit transfer PIN before sending NotsipBooks.");
@@ -263,232 +273,85 @@ export async function createChatWalletTransfer(
 
   const clientRequestId = input.clientRequestId?.trim() || null;
 
-  if (clientRequestId) {
-    const existingTransfer = await prisma.walletTransfer.findFirst({
-      where: {
-        senderId: input.senderId,
-        clientRequestId,
-      },
-      include: {
-        senderWallet: true,
-        recipientWallet: true,
-      },
-    });
-
-    if (existingTransfer) {
-      return {
-        wallet: buildWalletSummary(existingTransfer.senderWallet),
-        transfer: {
-          id: existingTransfer.id,
-          reference: existingTransfer.reference,
-          amountNotsip: existingTransfer.amountNotsip.toFixed(2),
-          senderId: existingTransfer.senderId,
-          recipientId: existingTransfer.recipientId,
-          createdAt: existingTransfer.createdAt,
-        },
-        recipient: recipientMember.user,
-        recipientWallet: buildWalletSummary(existingTransfer.recipientWallet),
-        idempotentReplay: true,
-      };
-    }
-  }
-
-  const feeAmount = amount.mul(PLATFORM_FEE_BPS).div(10_000).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
-  const totalDebit = amount.add(feeAmount);
-
-  if (senderWallet.balanceNotsip.lt(totalDebit)) {
-    throw badRequest(`You do not have enough NotsipBooks. Amount: ${amount.toFixed(2)}, Fee: ${feeAmount.toFixed(2)}, Total: ${totalDebit.toFixed(2)}`);
-  }
-
-  const reference = `NBX-${randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
-
-  const result = await prisma.$transaction(async (tx) => {
-    if (clientRequestId) {
-      const duplicate = await tx.walletTransfer.findFirst({
-        where: {
-          senderId: input.senderId,
-          clientRequestId,
-        },
-        include: {
-          senderWallet: true,
-          recipientWallet: true,
-        },
-      });
-
-      if (duplicate) {
-        return {
-          outboxId: null as string | null,
-          transfer: duplicate,
-          senderWallet: duplicate.senderWallet,
-          recipientWallet: duplicate.recipientWallet,
-        };
-      }
-    }
-
-    const debit = await tx.walletAccount.updateMany({
-      where: {
-        id: senderWallet.id,
-        balanceNotsip: {
-          gte: totalDebit,
-        },
-      },
-      data: {
-        balanceNotsip: {
-          decrement: totalDebit,
-        },
-      },
-    });
-
-    if (debit.count !== 1) {
-      throw badRequest("You do not have enough NotsipBooks for that transfer.");
-    }
-
-    const nextSenderWallet = await tx.walletAccount.findUniqueOrThrow({
-      where: { id: senderWallet.id },
-    });
-
-    const nextRecipientWallet = await tx.walletAccount.update({
-      where: { id: recipientWallet.id },
-      data: {
-        balanceNotsip: {
-          increment: amount,
-        },
-      },
-    });
-    
-    // Platform Fee Collection
-    let nextTreasuryWallet = null;
-    if (env.PLATFORM_TREASURY_USER_ID) {
-      nextTreasuryWallet = await tx.walletAccount.upsert({
-        where: { userId: env.PLATFORM_TREASURY_USER_ID },
-        update: { balanceNotsip: { increment: feeAmount } },
-        create: { userId: env.PLATFORM_TREASURY_USER_ID, balanceNotsip: feeAmount },
-      });
-    }
-
-    const transfer = await tx.walletTransfer.create({
-      data: {
-        reference,
-        senderWalletId: senderWallet.id,
-        recipientWalletId: recipientWallet.id,
-        senderId: input.senderId,
-        recipientId: recipientMember.userId,
-        chatId: input.chatId,
-        clientRequestId,
-        amountNotsip: amount,
-      },
-    });
-
-    const ledgerEntries: any[] = [
-      {
-        walletAccountId: senderWallet.id,
-        transferId: transfer.id,
-        direction: "DEBIT",
-        entryType: "CHAT_TRANSFER",
-        amountNotsip: totalDebit,
-        balanceAfter: nextSenderWallet.balanceNotsip,
-        metadata: { reference, chatId: input.chatId, counterpartyUserId: recipientMember.userId, fee: feeAmount.toFixed(2) },
-      },
-      {
-        walletAccountId: recipientWallet.id,
-        transferId: transfer.id,
-        direction: "CREDIT",
-        entryType: "CHAT_TRANSFER",
-        amountNotsip: amount,
-        balanceAfter: nextRecipientWallet.balanceNotsip,
-        metadata: { reference, chatId: input.chatId, counterpartyUserId: input.senderId },
-      },
-    ];
-
-    if (nextTreasuryWallet) {
-      ledgerEntries.push({
-        walletAccountId: nextTreasuryWallet.id,
-        transferId: transfer.id,
-        direction: "CREDIT",
-        entryType: "PLATFORM_FEE",
-        amountNotsip: feeAmount,
-        balanceAfter: nextTreasuryWallet.balanceNotsip,
-        metadata: { reference },
-      });
-    }
-
-    await tx.walletLedgerEntry.createMany({ data: ledgerEntries as any });
-
-    const outbox = await tx.appOutboxEvent.create({
-      data: {
-        eventType: "wallet.transfer.completed",
-        aggregateType: "wallet_transfer",
-        aggregateId: transfer.id,
-        payload: {
-          transferId: transfer.id,
-          chatId: input.chatId,
-          senderId: input.senderId,
-          recipientId: recipientMember.userId,
-          reference,
-        },
-      },
-    });
-
-    await writeAuditLog(tx, {
-      actorId: input.senderId,
-      targetUserId: recipientMember.userId,
-      action: "wallet.transfer.completed",
-      entityType: "wallet_transfer",
-      entityId: transfer.id,
-      metadata: {
-        reference,
-        chatId: input.chatId,
-        amountNotsip: amount.toFixed(2),
-      },
-    });
-
-    return {
-      outboxId: outbox.id,
-      transfer,
-      senderWallet: nextSenderWallet,
-      recipientWallet: nextRecipientWallet,
-    };
+  const result = await transferInternal(prisma, {
+    senderId: input.senderId,
+    recipientId: recipientMember.userId,
+    amountMinor,
+    kind: "CHAT",
+    chatId: input.chatId,
+    clientRequestId,
+    metadata: { chatId: input.chatId },
   });
 
-  if (result.outboxId) {
-    const queued = await enqueueWalletOutboxJob(result.outboxId);
-    if (!queued) {
-      await prisma.appOutboxEvent.updateMany({
-        where: {
-          id: result.outboxId,
-          status: {
-            in: ["PENDING", "FAILED"],
-          },
+  if (result.duplicate) {
+    return {
+      wallet: buildWalletSummary(result.senderWallet),
+      transfer: {
+        id: result.transfer.id,
+        reference: result.transfer.reference,
+        amountNotsip: result.transfer.amountNotsip.toFixed(2),
+        senderId: result.transfer.senderId,
+        recipientId: result.transfer.recipientId,
+        createdAt: result.transfer.createdAt,
+      },
+      recipient: recipientMember.user,
+      recipientWallet: buildWalletSummary(result.recipientWallet),
+      idempotentReplay: true,
+    };
+  }
+
+  const outbox = await prisma.appOutboxEvent.create({
+    data: {
+      eventType: "wallet.transfer.completed",
+      aggregateType: "wallet_transfer",
+      aggregateId: result.transfer.id,
+      payload: {
+        transferId: result.transfer.id,
+        chatId: input.chatId,
+        senderId: input.senderId,
+        recipientId: recipientMember.userId,
+        reference: result.transfer.reference,
+      },
+    },
+  });
+
+  const queued = await enqueueWalletOutboxJob(outbox.id);
+  if (!queued) {
+    await prisma.appOutboxEvent.updateMany({
+      where: {
+        id: outbox.id,
+        status: {
+          in: ["PENDING", "FAILED"],
         },
+      },
+      data: {
+        status: "PROCESSING",
+        attempts: {
+          increment: 1,
+        },
+        lastError: null,
+      },
+    });
+
+    try {
+      await materializeWalletTransferMessage(prisma, result.transfer.id, null);
+      await prisma.appOutboxEvent.update({
+        where: { id: outbox.id },
         data: {
-          status: "PROCESSING",
-          attempts: {
-            increment: 1,
-          },
+          status: "PROCESSED",
+          processedAt: new Date(),
           lastError: null,
         },
       });
-
-      try {
-        await materializeWalletTransferMessage(prisma, result.transfer.id, null);
-        await prisma.appOutboxEvent.update({
-          where: { id: result.outboxId },
-          data: {
-            status: "PROCESSED",
-            processedAt: new Date(),
-            lastError: null,
-          },
-        });
-      } catch (error) {
-        await prisma.appOutboxEvent.update({
-          where: { id: result.outboxId },
-          data: {
-            status: "FAILED",
-            lastError: error instanceof Error ? error.message : "Inline wallet materialization failed",
-          },
-        });
-        throw error;
-      }
+    } catch (error) {
+      await prisma.appOutboxEvent.update({
+        where: { id: outbox.id },
+        data: {
+          status: "FAILED",
+          lastError: error instanceof Error ? error.message : "Inline wallet materialization failed",
+        },
+      });
+      throw error;
     }
   }
 
@@ -507,6 +370,10 @@ export async function createChatWalletTransfer(
   };
 }
 
+/**
+ * Mobile-money / cash-in credit path. Records the deposit as a purchased NB
+ * issuance against treasury float, never as a free balance credit.
+ */
 export async function creditExternalDeposit(
   prisma: PrismaClient,
   input: {
@@ -518,88 +385,133 @@ export async function creditExternalDeposit(
   },
 ) {
   const amount = parseTransferAmount(input.amountNotsip);
-
-  return prisma.$transaction(async (tx) => {
-    const existing = await tx.walletOperation.findFirst({
-      where: {
-        initiatedById: input.userId,
-        clientRequestId: input.reference,
-      },
-    });
-
-    if (existing) {
-      const wallet = await ensureWalletAccount(tx, input.userId);
-      return {
-        credited: false,
-        alreadyProcessed: true,
-        operationId: existing.id,
-        wallet: buildWalletSummary(wallet),
-      };
-    }
-
-    const wallet = await ensureWalletAccount(tx, input.userId);
-    const nextWallet = await tx.walletAccount.update({
-      where: { id: wallet.id },
-      data: {
-        balanceNotsip: {
-          increment: amount,
-        },
-      },
-    });
-
-    const operation = await tx.walletOperation.create({
-      data: {
-        reference: `MOMO-${randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()}`,
-        type: "CASH_IN",
-        status: "COMPLETED",
-        customerId: input.userId,
-        customerWalletId: wallet.id,
-        initiatedById: input.userId,
-        clientRequestId: input.reference,
-        amountNotsip: amount,
-        cashAmountRwf: amount,
-        externalReference: input.reference,
-        note: "Mobile money deposit",
-        metadata: {
-          provider: input.provider,
-          ...(input.metadata ?? {}),
-        },
-      },
-    });
-
-    await tx.walletLedgerEntry.create({
-      data: {
-        walletAccountId: wallet.id,
-        operationId: operation.id,
-        direction: "CREDIT",
-        entryType: "EXTERNAL_DEPOSIT",
-        amountNotsip: amount,
-        balanceAfter: nextWallet.balanceNotsip,
-        metadata: {
-          reference: input.reference,
-          provider: input.provider,
-        },
-      },
-    });
-
-    await writeAuditLog(tx, {
-      actorId: input.userId,
-      targetUserId: input.userId,
-      action: "wallet.deposit.completed",
-      entityType: "wallet_operation",
-      entityId: operation.id,
-      metadata: {
-        reference: input.reference,
-        provider: input.provider,
-        amountNotsip: amount.toFixed(2),
-      },
-    });
-
-    return {
-      credited: true,
-      alreadyProcessed: false,
-      operationId: operation.id,
-      wallet: buildWalletSummary(nextWallet),
-    };
+  const result = await creditPurchasedCash(prisma, {
+    userId: input.userId,
+    amountMinor: notsipToMinor(amount),
+    reference: input.reference,
+    provider: input.provider,
+    metadata: input.metadata,
   });
+
+  const wallet = await ensureWalletAccount(prisma, input.userId);
+  const buckets = await walletBuckets(prisma, input.userId);
+
+  return {
+    credited: result.credited,
+    alreadyProcessed: result.alreadyProcessed,
+    operationId: result.operationId,
+    wallet: buildWalletSummary(wallet, buckets),
+  };
+}
+
+/**
+ * Peer-to-peer send by username or `user@notsip.book` handle. Money moves
+ * through the unified NB ledger (`transferInternal`, bucket-preserving, no
+ * fee), protected by the sender's 6-digit wallet PIN and existing block graph.
+ */
+export async function sendP2PTransfer(
+  prisma: PrismaClient,
+  input: {
+    senderId: string;
+    recipient: string;
+    amount: unknown;
+    pin: string;
+    note?: string | null;
+    clientRequestId?: string | null;
+  },
+) {
+  assertTransferPinFormat(input.pin);
+  const amount = parseTransferAmount(input.amount);
+  const amountMinor = notsipToMinor(amount);
+  const recipientUsername = normalizeWalletAddress(input.recipient);
+
+  const [sender, recipient] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: input.senderId },
+      select: { id: true, username: true, status: true },
+    }),
+    prisma.user.findUnique({
+      where: { username: recipientUsername },
+      select: { id: true, username: true, profilePictureUrl: true, status: true },
+    }),
+  ]);
+
+  if (!sender || sender.status !== "ACTIVE") {
+    throw forbidden("Your account cannot send NotsipBooks right now.");
+  }
+  if (!recipient || recipient.status !== "ACTIVE") {
+    throw notFound("No active NotsipBook account matches that handle.");
+  }
+  if (recipient.id === input.senderId) {
+    throw badRequest("You cannot send NotsipBooks to yourself.");
+  }
+  if (await hasBlockBetween(prisma, input.senderId, recipient.id)) {
+    throw forbidden("You cannot send NotsipBooks to this account.");
+  }
+
+  const senderWallet = await ensureWalletAccount(prisma, input.senderId);
+  if (!senderWallet.transferPinHash) {
+    throw badRequest("Create your 6-digit transfer PIN before sending NotsipBooks.");
+  }
+  const pinMatches = await verifyPassword(senderWallet.transferPinHash, input.pin);
+  if (!pinMatches) {
+    throw forbidden("That 6-digit transfer PIN is incorrect.");
+  }
+
+  const note = input.note?.trim().slice(0, 280) || null;
+  const result = await transferInternal(prisma, {
+    senderId: input.senderId,
+    recipientId: recipient.id,
+    amountMinor,
+    kind: "P2P",
+    note,
+    clientRequestId: input.clientRequestId?.trim() || null,
+    metadata: { recipientHandle: normalizeWalletAddress(recipient.username) },
+  });
+
+  if (!result.duplicate) {
+    await prisma.notification
+      .create({
+        data: {
+          userId: recipient.id,
+          actorId: input.senderId,
+          type: "SYSTEM",
+          data: {
+            title: `You received ${formatNb(amountMinor)} NB`,
+            message: `From @${sender.username}`,
+            details: `FT Id: ${result.transfer.reference} · Fee: 0.00 NB · Code: NB-EN`,
+            transferReference: result.transfer.reference,
+            feeNotsip: "0.00",
+            templateCode: "NB-EN",
+          },
+        },
+      })
+      .catch(() => undefined);
+  }
+
+  const [senderBuckets, recipientBuckets] = await Promise.all([
+    walletBuckets(prisma, input.senderId),
+    walletBuckets(prisma, recipient.id),
+  ]);
+
+  return {
+    wallet: buildWalletSummary(result.senderWallet, senderBuckets),
+    transfer: {
+      id: result.transfer.id,
+      reference: result.transfer.reference,
+      amountNotsip: result.transfer.amountNotsip.toFixed(2),
+      feeNotsip: "0.00",
+      senderId: result.transfer.senderId,
+      recipientId: result.transfer.recipientId,
+      note: result.transfer.note,
+      createdAt: result.transfer.createdAt,
+    },
+    recipient: {
+      id: recipient.id,
+      username: recipient.username,
+      profilePictureUrl: recipient.profilePictureUrl,
+    },
+    recipientWallet: buildWalletSummary(result.recipientWallet, recipientBuckets),
+    idempotentReplay: result.duplicate,
+  };
 }

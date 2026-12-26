@@ -34,6 +34,7 @@ import {
   getAgentOperationsDashboard,
   reverseAgentWalletOperation,
 } from "../../lib/wallet-client";
+import { issueEarningForWork } from "../../../../wallet-service/src/lib/nb-treasury";
 
 const operationsWriteRateLimit = {
   max: 60,
@@ -1264,6 +1265,10 @@ const operationsRoutes: FastifyPluginAsync = async (fastify) => {
     async (request) => {
       const params = z.object({ id: z.string().uuid() }).parse(request.params);
       const body = z.object({ status: z.nativeEnum(ReportStatus) }).parse(request.body);
+      const existingReport = await fastify.prisma.report.findUnique({
+        where: { id: params.id },
+        select: { status: true },
+      });
       const report = await fastify.prisma.report.update({
         where: { id: params.id },
         data: { status: body.status },
@@ -1276,6 +1281,38 @@ const operationsRoutes: FastifyPluginAsync = async (fastify) => {
         entityId: report.id,
         metadata: { status: report.status },
       });
+
+      // Resolving a report is moderation work. Reward the reviewer once per
+      // report, best-effort: a monetary refusal (daily/coverage cap) must never
+      // block the moderation action itself.
+      if (body.status === ReportStatus.RESOLVED && existingReport?.status !== ReportStatus.RESOLVED) {
+        try {
+          const workRef = `moderation-report:${report.id}`;
+          const alreadyRewarded = await fastify.prisma.nbEarningEvent.findFirst({
+            where: {
+              source: "EARN_MODERATION",
+              workRef,
+              status: { in: ["GRANTED", "PARTIAL"] },
+            },
+            select: { id: true },
+          });
+          if (!alreadyRewarded) {
+            await issueEarningForWork(fastify.prisma, {
+              userId: request.authUser!.sub,
+              source: "EARN_MODERATION",
+              workRef,
+              metadata: {
+                issuedBy: request.authUser!.sub,
+                kind: "moderation_report_resolved",
+                reportId: report.id,
+              },
+            });
+          }
+        } catch (error) {
+          fastify.log.warn({ error, reportId: report.id }, "Unable to issue moderation earning for resolved report.");
+        }
+      }
+
       return { report };
     },
   );
