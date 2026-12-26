@@ -250,7 +250,7 @@ export function AuthNexus({
 
           <button
             type="button"
-            onClick={() => setTour((value) => !value)}
+            onClick={() => setTour((value) => (value ? false : active < LAST_STATION))}
             aria-pressed={tour}
             aria-label={tour ? "Pause guided tour" : "Start guided tour"}
             className="nexus-glass pointer-events-auto flex h-10 items-center gap-2 rounded-full px-3.5 text-xs font-medium text-white/80 transition hover:text-white sm:px-4"
