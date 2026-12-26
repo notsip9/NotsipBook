@@ -203,7 +203,10 @@ export function NbTreasuryPanel({ access }: { access: OperationsAccess }) {
 
   /* Redemptions ----------------------------------------------------------- */
   const [statusFilter, setStatusFilter] = useState<"ALL" | RedemptionStatus>("ALL");
-  const redemptions = redemptionsResource.data?.redemptions ?? [];
+  const redemptions = useMemo(
+    () => redemptionsResource.data?.redemptions ?? [],
+    [redemptionsResource.data],
+  );
   const filteredRedemptions = useMemo(
     () => (statusFilter === "ALL" ? redemptions : redemptions.filter((row) => row.status === statusFilter)),
     [redemptions, statusFilter],
