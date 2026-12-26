@@ -46,7 +46,6 @@ export function AuthNexus({
   const mapDotRef = useRef<HTMLSpanElement>(null)
   const cameraTargetRef = useRef(startStation)
   const cameraPosRef = useRef(startStation)
-  const activeRef = useRef(startStation)
   const pointerTargetRef = useRef({ x: 0, y: 0 })
   const touchStartRef = useRef<{ x: number; y: number; id: number } | null>(null)
 
@@ -56,9 +55,8 @@ export function AuthNexus({
   const goTo = useCallback((index: number, opts?: { fromTour?: boolean }) => {
     const next = Math.max(0, Math.min(LAST_STATION, index))
     cameraTargetRef.current = next
-    activeRef.current = next
     setActive(next)
-    if (!opts?.fromTour) setTour(false)
+    if (!opts?.fromTour || next === LAST_STATION) setTour(false)
     if (next === LAST_STATION && isMobileViewport()) {
       setTerminalOpen(true)
       setTour(false)
@@ -201,13 +199,9 @@ export function AuthNexus({
 
   // Guided auto-tour.
   useEffect(() => {
-    if (!tour) return
-    if (activeRef.current >= LAST_STATION) {
-      setTour(false)
-      return
-    }
+    if (!tour || active >= LAST_STATION) return
     const timer = window.setTimeout(() => {
-      goTo(activeRef.current + 1, { fromTour: true })
+      goTo(active + 1, { fromTour: true })
     }, 5200)
     return () => window.clearTimeout(timer)
   }, [tour, active, goTo])
