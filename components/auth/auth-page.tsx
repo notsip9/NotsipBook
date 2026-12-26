@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { AuthNexus } from "@/components/auth/auth-nexus";
 import { NEXUS_STATIONS } from "@/components/auth/nexus-config";
+
+const emptySubscribe = () => () => {};
 
 export function AuthPage({ mode }: { mode: "login" | "register" }) {
   const searchParams = useSearchParams();
@@ -11,11 +13,11 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
   // scene may only read them after mount. Until then we render a boot screen that
   // matches the prerendered HTML; this keeps hydration agreement for deep links
   // such as ?zone=3 or ?lighting=day and then starts on the requested room.
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    setHydrated(true);
-  }, []);
+  const hydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
   if (!hydrated) {
     return <AuthNexusBoot />;

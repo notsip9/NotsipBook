@@ -50,13 +50,13 @@ export function AuthNexus({
   const pointerTargetRef = useRef({ x: 0, y: 0 })
   const touchStartRef = useRef<{ x: number; y: number; id: number } | null>(null)
 
-  activeRef.current = active
   const station = NEXUS_STATIONS[active]
   const terminalLive = active === LAST_STATION
 
   const goTo = useCallback((index: number, opts?: { fromTour?: boolean }) => {
     const next = Math.max(0, Math.min(LAST_STATION, index))
     cameraTargetRef.current = next
+    activeRef.current = next
     setActive(next)
     if (!opts?.fromTour) setTour(false)
     if (next === LAST_STATION && isMobileViewport()) {

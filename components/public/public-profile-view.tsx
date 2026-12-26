@@ -44,7 +44,6 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
 
       <section className="overflow-hidden rounded-[1.5rem] border border-white/12 bg-white/[0.06]">
         {profile.coverPhotoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={profile.coverPhotoUrl} alt="" className="h-28 w-full object-cover" />
         ) : (
           <div className="h-20 w-full bg-gradient-to-r from-emerald-500/25 via-emerald-400/10 to-transparent" />
@@ -54,7 +53,6 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
           <div className="flex items-start gap-3">
             <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-white/20 bg-white/10">
               {profile.profilePictureUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img src={profile.profilePictureUrl} alt={profile.username} className="h-full w-full object-cover" />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-xl font-black text-white/70">

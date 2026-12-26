@@ -242,7 +242,6 @@ const identityRoutes: FastifyPluginAsync = async (fastify) => {
 
       const { rpID, origin } = webauthnContext(request);
       const verification = await verifyRegistrationResponse({
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         response: body.response as any,
         expectedChallenge: ceremony.challenge,
         expectedOrigin: origin,
@@ -419,7 +418,6 @@ const identityRoutes: FastifyPluginAsync = async (fastify) => {
 
     const { rpID, origin } = webauthnContext(request);
     const verification = await verifyAuthenticationResponse({
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       response: body.response as any,
       expectedChallenge: ceremony.challenge,
       expectedOrigin: origin,
