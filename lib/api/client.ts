@@ -88,7 +88,7 @@ export function isNetworkConnectionError(error: unknown): boolean {
   return "cause" in error && error.cause ? isNetworkConnectionError(error.cause) : false;
 }
 
-function buildFriendlyNetworkMessage(error: unknown, context: { upload: boolean }) {
+function buildFriendlyNetworkMessage(error: unknown, context: { upload: boolean; auth?: boolean }) {
   if (error instanceof RequestTimeoutError) {
     return context.upload
       ? "This upload is taking longer than expected. Keep NotsipBook open and try again on a stronger LAN connection if it does not finish."
@@ -103,6 +103,18 @@ function buildFriendlyNetworkMessage(error: unknown, context: { upload: boolean 
 
   const rawMessage = error instanceof Error ? error.message : typeof error === "string" ? error : "";
   const normalizedMessage = rawMessage.toLowerCase();
+
+  if (
+    context.auth &&
+    (
+      normalizedMessage.includes("failed to fetch") ||
+      normalizedMessage.includes("networkerror") ||
+      normalizedMessage.includes("load failed") ||
+      normalizedMessage.includes("network request failed")
+    )
+  ) {
+    return "Connection unavailable right now. Check your internet connection and try again. If you opened a saved app icon or old page, open the site link directly.";
+  }
 
   if (
     normalizedMessage.includes("failed to fetch") ||
@@ -436,11 +448,19 @@ export async function apiFetch<T>(path: string, init: ApiFetchInit = {}, options
   try {
     response = await performRequest(path, init);
   } catch (error) {
-    const networkContext = { upload: isUploadLikeRequest(path, init) };
     const requestMethod = (init.method ?? "GET").toUpperCase();
+    const networkContext = {
+      upload: isUploadLikeRequest(path, init),
+      auth: path === "/auth/login" || path === "/auth/register",
+    };
     const canRetryNetworkError =
       options.retryOnNetworkError !== false &&
-      (requestMethod === "GET" || requestMethod === "HEAD" || requestMethod === "OPTIONS");
+      (
+        requestMethod === "GET" ||
+        requestMethod === "HEAD" ||
+        requestMethod === "OPTIONS" ||
+        (requestMethod === "POST" && (path === "/auth/login" || path === "/auth/refresh"))
+      );
 
     if (canRetryNetworkError) {
       invalidateRuntimeConfig();
