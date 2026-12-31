@@ -32,8 +32,20 @@ export function AuthTerminal({ mode, nextPath }: { mode: AuthMode; nextPath?: st
 
   const isLogin = mode === "login"
   const safeNext = nextPath?.startsWith("/") && !nextPath.startsWith("//") ? nextPath : undefined
-  const destination = safeNext ?? "/"
   const swapHref = `${isLogin ? "/register" : "/login"}${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ""}`
+
+  function defaultDestinationForRole(role: AuthUser["role"]) {
+    if (role === "AGENT") {
+      return "/agent"
+    }
+    if (role === "ADMIN" || role === "SUPER_ADMIN") {
+      return "/admin"
+    }
+    if (role === "EMPLOYEE" || role === "MODERATOR") {
+      return "/employee"
+    }
+    return "/"
+  }
 
   useEffect(() => {
     void warmRuntimeConfig().catch(() => undefined)
@@ -72,7 +84,7 @@ export function AuthTerminal({ mode, nextPath }: { mode: AuthMode; nextPath?: st
         runtimeConfig: payload.runtime,
       })
       void refresh().catch(() => undefined)
-      router.replace(destination)
+      router.replace(safeNext ?? defaultDestinationForRole(payload.user.role))
       router.refresh()
     } catch (caught) {
       if (caught instanceof ApiError) {

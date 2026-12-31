@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ApiError, apiFetch, clearStoredAuthTokens } from "@/lib/api/client";
+import { ApiError, apiFetch, clearStoredAuthTokens, getStoredRefreshToken, refreshApiSession } from "@/lib/api/client";
+import { isEmbeddedTokenAuthEnabled } from "@/lib/api/runtime";
 import { clearMediaAccessToken, setMediaAccessToken } from "@/lib/api/media-access";
 import {
   clearApiResourceCache,
@@ -239,13 +240,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refresh = useCallback(async () => {
     const refreshStartedForUserId = userRef.current?.id ?? null;
+    const fallbackSnapshot = readPersistedSessionSnapshot();
+    const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+
+    if (isOffline && fallbackSnapshot?.user) {
+      applySession({
+        user: fallbackSnapshot.user,
+        stats: fallbackSnapshot.stats,
+        runtimeConfig: fallbackSnapshot.runtimeConfig,
+      });
+      setLoading(false);
+      setSessionResolved(true);
+      return;
+    }
 
     try {
-      const payload = await apiFetch<SessionPayload>(
-        "/auth/session",
-        undefined,
-        { retryOnUnauthorized: false },
-      );
+      let payload = await apiFetch<SessionPayload>("/auth/session");
+      // Token-auth clients keep the refresh token in local storage instead of a
+      // cookie, so the server cannot rotate it inside GET /auth/session. Refresh
+      // explicitly and retry once before treating the session as signed out.
+      if (
+        !payload.authenticated &&
+        isEmbeddedTokenAuthEnabled() &&
+        getStoredRefreshToken()
+      ) {
+        const refreshOutcome = await refreshApiSession();
+        if (refreshOutcome === "ok") {
+          payload = await apiFetch<SessionPayload>("/auth/session");
+        } else if (refreshOutcome === "unavailable") {
+          throw new ApiError(
+            "Connection unavailable right now. Saved content on this device is still available.",
+            0,
+          );
+        }
+      }
       if (!payload.authenticated) {
         const currentUserId = userRef.current?.id ?? null;
         if (currentUserId && refreshStartedForUserId !== currentUserId) {
@@ -284,12 +312,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const fallbackSnapshot = readPersistedSessionSnapshot();
-      if (fallbackSnapshot?.user) {
+      const latestSnapshot = readPersistedSessionSnapshot() ?? fallbackSnapshot;
+      if (latestSnapshot?.user) {
         applySession({
-          user: fallbackSnapshot.user,
-          stats: fallbackSnapshot.stats,
-          runtimeConfig: fallbackSnapshot.runtimeConfig,
+          user: latestSnapshot.user,
+          stats: latestSnapshot.stats,
+          runtimeConfig: latestSnapshot.runtimeConfig,
         });
       } else {
         applySession({
@@ -351,12 +379,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
+    const handleOnline = () => {
+      refreshQuietly();
+    };
+
     window.addEventListener("focus", refreshQuietly);
+    window.addEventListener("online", handleOnline);
     document.addEventListener("visibilitychange", handleVisibilityChange);
     const interval = window.setInterval(refreshQuietly, SESSION_REFRESH_INTERVAL_MS);
 
     return () => {
       window.removeEventListener("focus", refreshQuietly);
+      window.removeEventListener("online", handleOnline);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.clearInterval(interval);
     };

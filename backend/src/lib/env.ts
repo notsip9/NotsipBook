@@ -118,7 +118,10 @@ const envSchema = z
     JWT_ISSUER: z.string().default("notsip-auth"),
     JWT_AUDIENCE: z.string().default("notsipbook"),
     ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().positive().default(30),
-    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
+    // Sliding sessions: every refresh rotates the token and extends expiry, so a
+    // signed-in mobile user keeps access until they log out or an operator revokes
+    // the session (for example to force a re-login after a release).
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(3650),
     S3_ENDPOINT: z.string().url().optional(),
     S3_REGION: z.string().default("us-east-1"),
     S3_ACCESS_KEY: z.string().optional(),

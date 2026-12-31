@@ -12,7 +12,7 @@ import {
   Settings,
   Plus,
   UsersRound,
-  BriefcaseBusiness,
+  LayoutDashboard,
 } from "lucide-react"
 import Link from "next/link"
 import { toast } from "sonner"
@@ -236,8 +236,12 @@ export function Header() {
               {operationsPath ? (
                 <DropdownMenuItem asChild>
                   <Link href={operationsPath}>
-                    <BriefcaseBusiness className="mr-2 h-4 w-4" />
-                    Operations
+                    <LayoutDashboard className="mr-2 h-4 w-4" />
+                    {user?.role === "AGENT"
+                      ? "Agent dashboard"
+                      : user?.role === "ADMIN" || user?.role === "SUPER_ADMIN"
+                        ? "Admin dashboard"
+                        : "Employee dashboard"}
                   </Link>
                 </DropdownMenuItem>
               ) : null}

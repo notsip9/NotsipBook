@@ -4,7 +4,8 @@ import * as Sentry from "@sentry/nextjs";
 import { invalidateRuntimeConfig, isEmbeddedTokenAuthEnabled, resolveApiBaseUrl } from "@/lib/api/runtime";
 import { normalizeResponsePayload } from "@/lib/api/normalize-response";
 import { isSafeUserFacingMessage } from "@/lib/errors/user-facing";
-let refreshPromise: Promise<boolean> | null = null;
+type SessionRefreshOutcome = "ok" | "invalid" | "unavailable";
+let refreshPromise: Promise<SessionRefreshOutcome> | null = null;
 let sessionPreflightPromise: Promise<boolean> | null = null;
 let lastSessionPreflightAt = 0;
 const SESSION_PREFLIGHT_WINDOW_MS = 5 * 60_000;
@@ -341,7 +342,7 @@ async function performRequest(path: string, init: ApiFetchInit = {}) {
 }
 
 async function ensureSessionReady(path: string) {
-  if (!shouldAttemptRefresh(path)) {
+  if (!shouldAttemptRefresh(path) || path.startsWith("/auth/session")) {
     return true;
   }
 
@@ -382,14 +383,14 @@ async function ensureSessionReady(path: string) {
   return sessionPreflightPromise;
 }
 
-async function refreshSession() {
+async function refreshSession(): Promise<SessionRefreshOutcome> {
   if (!refreshPromise) {
     const apiBaseUrl = await resolveApiBaseUrl();
     const refreshToken = isEmbeddedTokenAuthEnabled() ? getStoredRefreshToken() : null;
 
     if (isEmbeddedTokenAuthEnabled() && !refreshToken) {
       clearStoredAuthTokens();
-      return false;
+      return "invalid";
     }
 
     const headers = new Headers();
@@ -412,21 +413,26 @@ async function refreshSession() {
           })
         : undefined,
     }, AUTH_REQUEST_TIMEOUT_MS)
-      .then((response) => {
+      .then(async (response): Promise<SessionRefreshOutcome> => {
         if (response.ok) {
           lastSessionPreflightAt = Date.now();
-          return response.json().catch(() => null).then((payload) => {
-            storeAuthTokens(payload);
-            return true;
-          });
+          const payload = await response.json().catch(() => null);
+          storeAuthTokens(payload);
+          return "ok";
         }
 
-        if (isEmbeddedTokenAuthEnabled()) {
-          clearStoredAuthTokens();
+        if (response.status === 401 || response.status === 403) {
+          if (isEmbeddedTokenAuthEnabled()) {
+            clearStoredAuthTokens();
+          }
+          return "invalid";
         }
-        return response.ok;
+
+        // Server or gateway trouble is not proof that the stored session was
+        // revoked. Keep the tokens and let the caller fall back to cached data.
+        return "unavailable";
       })
-      .catch(() => false)
+      .catch((): SessionRefreshOutcome => "unavailable")
       .finally(() => {
         refreshPromise = null;
       });
@@ -506,13 +512,24 @@ export async function apiFetch<T>(path: string, init: ApiFetchInit = {}, options
   if (
     response.status === 401 &&
     options.retryOnUnauthorized !== false &&
-    shouldAttemptRefresh(path) &&
-    (await refreshSession())
+    shouldAttemptRefresh(path)
   ) {
-    return apiFetch<T>(path, init, {
-      ...options,
-      retryOnUnauthorized: false,
-    });
+    const refreshOutcome = await refreshSession();
+    if (refreshOutcome === "ok") {
+      return apiFetch<T>(path, init, {
+        ...options,
+        retryOnUnauthorized: false,
+      });
+    }
+
+    if (refreshOutcome === "unavailable") {
+      reportApiFailure(new Error("Session refresh temporarily unavailable"), {
+        path,
+        method: (init.method ?? "GET").toUpperCase(),
+        status: 0,
+      });
+      throw new ApiError(OFFLINE_MESSAGE, 0);
+    }
   }
 
   if (response.status === 204) {
@@ -521,10 +538,6 @@ export async function apiFetch<T>(path: string, init: ApiFetchInit = {}, options
 
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    if (response.status === 401 && isEmbeddedTokenAuthEnabled()) {
-      clearStoredAuthTokens();
-    }
-
     const technicalMessage = payload?.message ?? `Request failed with status ${response.status}.`;
     if (
       response.status >= 500 ||

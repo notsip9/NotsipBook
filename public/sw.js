@@ -1,8 +1,8 @@
-const APP_SHELL_CACHE = "notsipbook-shell-v2";
-const STATIC_CACHE = "notsipbook-static-v2";
+const APP_SHELL_CACHE = "notsipbook-shell-v3";
+const STATIC_CACHE = "notsipbook-static-v3";
 const ACTIVE_CACHES = new Set([APP_SHELL_CACHE, STATIC_CACHE]);
 const OFFLINE_DB_NAME = "notsipbook-offline";
-const OFFLINE_DB_VERSION = 2;
+const OFFLINE_DB_VERSION = 3;
 const OUTBOX_STORE = "outbox";
 const APP_SHELL_URL = "/";
 const CORE_ASSETS = [
@@ -59,6 +59,7 @@ function openOfflineDatabase() {
         "chatOutboxes",
         "chatActions",
         "localQueues",
+        "mediaCache",
       ]) {
         if (!database.objectStoreNames.contains(storeName)) {
           const store = database.createObjectStore(storeName, { keyPath: "key" });

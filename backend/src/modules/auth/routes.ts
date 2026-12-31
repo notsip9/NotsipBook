@@ -7,7 +7,15 @@ import { clearAuthCookies, readAccessToken, readRefreshToken, setAuthCookies } f
 import { assertNotsipEmail, buildNotsipEmail, normalizeLoginIdentifier, normalizeUsername } from "../../lib/domain";
 import { badRequest, conflict, notFound, unauthorized } from "../../lib/errors";
 import { createAuthSession, getActiveSessionUser } from "../../lib/sessions";
-import { hashOpaqueToken, hashPassword, verifyAccessToken, verifyPassword } from "../../lib/security";
+import {
+  createOpaqueToken,
+  getRefreshTokenExpiry,
+  hashOpaqueToken,
+  hashPassword,
+  signAccessToken,
+  verifyAccessToken,
+  verifyPassword,
+} from "../../lib/security";
 import {
   defaultNotificationPreferences,
   defaultPrivacySettings,
@@ -149,40 +157,45 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
         }
       : session.user;
 
-    const revokedSession = await fastify.prisma.refreshSession.updateMany({
+    // Rotate the refresh token in place so the logical session (and its live
+    // socket room) stays stable while the expiry slides forward on every use.
+    const nextRefreshToken = createOpaqueToken();
+    const refreshedSession = await fastify.prisma.refreshSession.updateMany({
       where: {
         id: session.id,
+        tokenHash: session.tokenHash,
         revokedAt: null,
+        expiresAt: {
+          gt: new Date(),
+        },
       },
       data: {
-        revokedAt: new Date(),
+        tokenHash: hashOpaqueToken(nextRefreshToken),
+        expiresAt: getRefreshTokenExpiry(),
+        lastUsedAt: new Date(),
       },
     });
-    if (revokedSession.count !== 1) {
+    if (refreshedSession.count !== 1) {
       return null;
     }
-    fastify.io.in(`session:${session.id}`).disconnectSockets(true);
 
-    const nextSession = await createAuthSession(
-      fastify.prisma,
-      {
-        id: activeUser.id,
-        email: activeUser.email,
-        username: activeUser.username,
-        role: activeUser.role,
-      },
-      request,
-    );
+    const nextAccessToken = await signAccessToken({
+      sub: activeUser.id,
+      email: activeUser.email,
+      username: activeUser.username,
+      role: activeUser.role,
+      sessionId: session.id,
+    });
 
     if (tokenTransport === "cookie") {
-      setAuthCookies(reply, nextSession.accessToken, nextSession.refreshToken);
+      setAuthCookies(reply, nextAccessToken, nextRefreshToken);
     }
 
     return {
       user: await withLiveSelfPresence(activeUser),
-      accessToken: nextSession.accessToken,
-      refreshToken: tokenTransport === "json" ? nextSession.refreshToken : undefined,
-      sessionId: nextSession.session.id,
+      accessToken: nextAccessToken,
+      refreshToken: tokenTransport === "json" ? nextRefreshToken : undefined,
+      sessionId: session.id,
     };
   }
 

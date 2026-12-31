@@ -1,7 +1,7 @@
 "use client";
 
 export const OFFLINE_DB_NAME = "notsipbook-offline";
-export const OFFLINE_DB_VERSION = 2;
+export const OFFLINE_DB_VERSION = 3;
 export const OFFLINE_STORES = {
   outbox: "outbox",
   apiResources: "apiResources",
@@ -9,6 +9,7 @@ export const OFFLINE_STORES = {
   chatOutboxes: "chatOutboxes",
   chatActions: "chatActions",
   localQueues: "localQueues",
+  mediaCache: "mediaCache",
 } as const;
 
 export type OfflineStoreName = (typeof OFFLINE_STORES)[keyof typeof OFFLINE_STORES];
@@ -73,6 +74,7 @@ export function openOfflineDatabase() {
         ensureScopedStore(database, OFFLINE_STORES.chatOutboxes);
         ensureScopedStore(database, OFFLINE_STORES.chatActions);
         ensureScopedStore(database, OFFLINE_STORES.localQueues);
+        ensureScopedStore(database, OFFLINE_STORES.mediaCache);
       });
       request.addEventListener(
         "success",
