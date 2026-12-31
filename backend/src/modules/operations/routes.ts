@@ -439,6 +439,9 @@ const operationsRoutes: FastifyPluginAsync = async (fastify) => {
         }
       }
 
+      const roleChanged = target.role !== body.role;
+      const actorSessionId = request.authUser!.sessionId;
+
       await fastify.prisma.$transaction(async (tx) => {
         await tx.user.update({
           where: { id: target.id },
@@ -464,10 +467,22 @@ const operationsRoutes: FastifyPluginAsync = async (fastify) => {
         } else {
           await tx.staffProfile.deleteMany({ where: { userId: target.id } });
         }
-        await tx.refreshSession.updateMany({
-          where: { userId: target.id, revokedAt: null },
-          data: { revokedAt: new Date() },
-        });
+        if (roleChanged) {
+          // Permissions are resolved from the database on every request, so a
+          // role change takes effect immediately. Revoke other sessions as a
+          // precaution, but never revoke the acting administrator's current
+          // session (or any session when only staff metadata was edited).
+          await tx.refreshSession.updateMany({
+            where: {
+              userId: target.id,
+              revokedAt: null,
+              ...(target.id === request.authUser!.sub && actorSessionId
+                ? { id: { not: actorSessionId } }
+                : {}),
+            },
+            data: { revokedAt: new Date() },
+          });
+        }
       });
       await writeAuditLogSafe(fastify, {
         request,
