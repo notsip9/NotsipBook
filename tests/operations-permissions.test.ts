@@ -20,6 +20,9 @@ describe("operations permissions", () => {
     assert.ok(permissions.includes(operationsPermissions.transactionsView));
     assert.ok(!permissions.includes(operationsPermissions.usersManage));
     assert.ok(!permissions.includes(operationsPermissions.walletReverse));
+    assert.ok(!permissions.includes(operationsPermissions.walletAdjustLiquidity));
+    assert.ok(!permissions.includes(operationsPermissions.treasuryView));
+    assert.ok(!permissions.includes(operationsPermissions.treasuryManage));
   });
 
   it("allows employees to operate without granting administrative mutation rights", () => {
@@ -28,6 +31,8 @@ describe("operations permissions", () => {
     assert.ok(permissions.includes(operationsPermissions.verificationReview));
     assert.ok(permissions.includes(operationsPermissions.moderationManage));
     assert.ok(permissions.includes(operationsPermissions.systemHealthView));
+    assert.ok(permissions.includes(operationsPermissions.treasuryView));
+    assert.ok(permissions.includes(operationsPermissions.treasuryManage));
     assert.ok(!permissions.includes(operationsPermissions.rolesManage));
     assert.ok(!permissions.includes(operationsPermissions.agentsManage));
     assert.ok(!permissions.includes(operationsPermissions.walletAdjustLiquidity));

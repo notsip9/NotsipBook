@@ -308,12 +308,11 @@ const nbRoutes: FastifyPluginAsync = async (fastify) => {
 
     if (query.scope === "all") {
       const allowed = await hasAnyPermission(fastify.prisma, userId, [
-        operationsPermissions.walletView,
-        operationsPermissions.walletCashOut,
+        operationsPermissions.treasuryManage,
         operationsPermissions.platformManage,
       ]);
       if (!allowed) {
-        throw forbidden("Only wallet operations staff can view all redemption requests.");
+        throw forbidden("Only treasury or platform administrators can view all redemption requests.");
       }
       const redemptions = await listRedemptions(fastify.prisma, {
         status: query.status,
@@ -337,11 +336,11 @@ const nbRoutes: FastifyPluginAsync = async (fastify) => {
     async (request) => {
       const callerId = request.authUser!.sub;
       const allowed = await hasAnyPermission(fastify.prisma, callerId, [
-        operationsPermissions.walletCashOut,
+        operationsPermissions.treasuryManage,
         operationsPermissions.platformManage,
       ]);
       if (!allowed) {
-        throw forbidden("Only wallet operations staff can process redemptions.");
+        throw forbidden("Only treasury or platform administrators can process redemptions.");
       }
       const params = z.object({ id: z.string().uuid() }).parse(request.params);
       const body = processRedemptionSchema.parse(request.body);
@@ -473,10 +472,10 @@ const nbRoutes: FastifyPluginAsync = async (fastify) => {
     async (request) => {
       const allowed = await hasAnyPermission(fastify.prisma, request.authUser!.sub, [
         operationsPermissions.platformManage,
-        operationsPermissions.walletCashOut,
+        operationsPermissions.treasuryManage,
       ]);
       if (!allowed) {
-        throw forbidden("Only platform administrators can anchor the ledger.");
+        throw forbidden("Only treasury or platform administrators can anchor the ledger.");
       }
 
       const body = z.object({ date: z.coerce.date().optional() }).parse(request.body ?? {});

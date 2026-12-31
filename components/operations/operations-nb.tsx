@@ -59,8 +59,7 @@ import {
 import { useOperationsResource } from "./use-operations-resource";
 
 const permissions = {
-  walletView: "operations.wallet.view",
-  walletCashOut: "operations.wallet.cash_out",
+  treasuryManage: "operations.treasury.manage",
   platformManage: "operations.platform.manage",
   moderationManage: "operations.moderation.manage",
 } as const;
@@ -163,12 +162,12 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 
 export function NbTreasuryPanel({ access }: { access: OperationsAccess }) {
   const canProcess =
-    access.permissions.includes(permissions.walletCashOut) ||
+    access.permissions.includes(permissions.treasuryManage) ||
     access.permissions.includes(permissions.platformManage);
   const canReserve = access.permissions.includes(permissions.platformManage);
   const canAnchor =
     access.permissions.includes(permissions.platformManage) ||
-    access.permissions.includes(permissions.walletCashOut);
+    access.permissions.includes(permissions.treasuryManage);
   const canSlash =
     access.permissions.includes(permissions.platformManage) ||
     access.permissions.includes(permissions.moderationManage);
