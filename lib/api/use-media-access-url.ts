@@ -26,7 +26,8 @@ export function useMediaAccessUrl(url: string | null | undefined) {
     }
 
     const mediaSource = resolveCachedMediaSource(resolvedUrl);
-    if (!mediaSource.key) {
+    const mediaKey = mediaSource.key;
+    if (!mediaKey) {
       return;
     }
 
@@ -50,7 +51,7 @@ export function useMediaAccessUrl(url: string | null | undefined) {
     };
 
     void (async () => {
-      const cachedBlob = await mediaSource.read(mediaSource.key);
+      const cachedBlob = await mediaSource.read(mediaKey);
       if (cachedBlob) {
         showBlob(cachedBlob);
         return;
@@ -60,7 +61,7 @@ export function useMediaAccessUrl(url: string | null | undefined) {
         return;
       }
 
-      const fetchedBlob = await mediaSource.fetchAndCache(resolvedUrl, mediaSource.key);
+      const fetchedBlob = await mediaSource.fetchAndCache(resolvedUrl, mediaKey);
       if (!fetchedBlob) {
         return;
       }
